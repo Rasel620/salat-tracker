@@ -3,14 +3,16 @@ import Hero from './components/Hero'
 import PrayerCard from './components/PrayerCard'
 import JamaatSettings from './components/JamaatSettings'
 import LocationPicker from './components/LocationPicker'
+import Qibla from './components/Qibla'
 import BottomNav, { type Tab } from './components/BottomNav'
 import AmolTab from './components/AmolTab'
 import StatsTab from './components/StatsTab'
 import DuaLibrary from './components/DuaLibrary'
-import { fetchPrayerTimes, resolveJamaatTimes } from './lib/prayerApi'
-import { dateKey, getDay, getJamaatTimes, getLocation, saveDay, saveJamaatTimes, saveLocation } from './lib/storage'
+import { fetchPrayerTimes, lastThirdStart, resolveJamaatTimes } from './lib/prayerApi'
+import { dateKey, getDay, getJamaatTimes, getLocation, getTheme, saveDay, saveJamaatTimes, saveLocation, saveTheme, toBanglaDigits } from './lib/storage'
 import type { DayLog, JamaatTimes, LocationSetting, PrayerKey, PrayerStatus, PrayerTimes } from './lib/types'
 import { DEFAULT_JAMAAT_TIMES } from './lib/types'
+import type { Theme } from './lib/storage'
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('namaz')
@@ -19,8 +21,14 @@ export default function App() {
   const [showPicker, setShowPicker] = useState(false)
   const [today, setToday] = useState<DayLog>(() => getDay(dateKey()))
   const [jamaatTimes, setJamaatTimes] = useState<JamaatTimes>(() => getJamaatTimes())
-  // Maghrib auto-follows waqt +5 min unless the user set a custom time.
+  const [theme, setTheme] = useState<Theme>(() => getTheme())
   const jamaatResolved = resolveJamaatTimes(times, jamaatTimes)
+
+  useEffect(() => {
+    const root = document.documentElement
+    const dark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+    root.setAttribute('data-theme', dark ? 'dark' : 'light')
+  }, [theme])
 
   useEffect(() => {
     let cancelled = false
@@ -64,9 +72,25 @@ export default function App() {
     saveJamaatTimes(DEFAULT_JAMAAT_TIMES)
   }
 
+  const toggleTheme = () => {
+    const next: Theme = theme === 'dark' ? 'light' : 'dark'
+    setTheme(next)
+    saveTheme(next)
+  }
+
+  const lastThird = times ? lastThirdStart(times.maghrib, times.fajr) : null
+
   return (
     <div className="app">
-      <Hero times={times} jamaat={jamaatResolved} locationLabel={location.label} doneCount={doneCount} onPickLocation={() => setShowPicker(true)} />
+      <Hero
+        times={times}
+        jamaat={jamaatResolved}
+        locationLabel={location.label}
+        doneCount={doneCount}
+        onPickLocation={() => setShowPicker(true)}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
 
       <main className="content">
         {tab === 'namaz' && (
@@ -74,7 +98,11 @@ export default function App() {
             <PrayerCard times={times} jamaat={jamaatResolved} jamaatRaw={jamaatTimes} status={today.prayers} onChange={changePrayer} onChangeJamaat={changeJamaat} />
             <JamaatSettings jamaat={jamaatTimes} onChange={changeJamaat} onReset={resetJamaat} />
             <section className="card">
-              <h2>তাহাজ্জুদ ও বিতর</h2>
+              <h2>🌙 তাহাজ্জুদ ও বিতর</h2>
+              <p className="muted">
+                রাতের শেষ তৃতীয়াংশ শুরু {lastThird ? toBanglaDigits(lastThird) : '…'} — এই সময়ে
+                তাহাজ্জুদ পড়া সবচেয়ে ফজিলতপূর্ণ।
+              </p>
               <div className="toggle-row">
                 <button type="button" className={`toggle-btn ${today.tahajjud ? 'on' : ''}`} onClick={() => changeLog({ ...today, tahajjud: !today.tahajjud })}>
                   🌙 তাহাজ্জুদ {today.tahajjud ? 'পড়েছি' : 'পড়িনি'}
@@ -90,12 +118,13 @@ export default function App() {
                 </label>
               )}
             </section>
+            <Qibla location={location} />
           </>
         )}
         {tab === 'amol' && <AmolTab log={today} onChange={changeLog} />}
         {tab === 'stats' && <StatsTab />}
         {tab === 'dua' && <DuaLibrary />}
-        <p className="footer">নামাজের সময়: Aladhan API · তথ্য শুধু আপনার ডিভাইসেই সংরক্ষিত হয়</p>
+        <p className="footer">নামাজের সময়: Aladhan API · কোনো বিজ্ঞাপন নেই, তথ্য শুধু আপনার ডিভাইসেই থাকে</p>
       </main>
 
       <BottomNav tab={tab} onChange={setTab} />

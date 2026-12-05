@@ -1,24 +1,104 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { DUAS, SURAS, ZIKIRS } from '../lib/types'
-import { toBanglaDigits } from '../lib/storage'
+import { getBookmarks, saveBookmarks, toBanglaDigits } from '../lib/storage'
+
+const CATS: Record<string, string> = {
+  'ঘুম থেকে ওঠার দোয়া': 'সকাল-সন্ধ্যা',
+  'খাবার আগে': 'দৈনন্দিন',
+  'খাবার পরে': 'দৈনন্দিন',
+  'মসজিদে প্রবেশের দোয়া': 'নামাজের পর',
+  'মসজিদ থেকে বের হওয়ার দোয়া': 'নামাজের পর',
+  'ঘরে প্রবেশের দোয়া': 'দৈনন্দিন',
+  'সফরের দোয়া': 'দৈনন্দিন',
+  'আয়াতুল কুরসি (সংক্ষেপে পরিচিতি)': 'নামাজের পর',
+  'মা-বাবার জন্য দোয়া': 'কুরআনিক দোয়া',
+  'জ্ঞান বৃদ্ধির দোয়া': 'কুরআনিক দোয়া',
+  'বিপদে ধৈর্যের দোয়া': 'কুরআনিক দোয়া',
+  'ঘুমানোর দোয়া': 'সকাল-সন্ধ্যা',
+}
+
+const ALL_CATS = ['সব', 'সকাল-সন্ধ্যা', 'নামাজের পর', 'দৈনন্দিন', 'কুরআনিক দোয়া', 'বুকমার্ক']
 
 export default function DuaLibrary() {
   const [open, setOpen] = useState<number | null>(null)
+  const [query, setQuery] = useState('')
+  const [cat, setCat] = useState('সব')
+  const [fontSize, setFontSize] = useState(24)
+  const [bookmarks, setBookmarks] = useState<string[]>(() => getBookmarks())
+
+  const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000)
+  const duaOfDay = DUAS[dayOfYear % DUAS.length]
+
+  const toggleBookmark = (title: string) => {
+    const next = bookmarks.includes(title) ? bookmarks.filter((b) => b !== title) : [...bookmarks, title]
+    setBookmarks(next)
+    saveBookmarks(next)
+  }
+
+  const filtered = useMemo(() => {
+    const q = query.trim()
+    return DUAS.map((d, i) => ({ ...d, i })).filter((d) => {
+      if (cat === 'বুকমার্ক' && !bookmarks.includes(d.title)) return false
+      if (cat !== 'সব' && cat !== 'বুকমার্ক' && CATS[d.title] !== cat) return false
+      if (q && !(d.title.includes(q) || d.arabic.includes(q) || d.translit.includes(q) || d.meaning.includes(q))) return false
+      return true
+    })
+  }, [query, cat, bookmarks])
+
   return (
     <div>
+      <section className="dua-day">
+        <h2 style={{ margin: '0 0 4px', color: '#fff' }}>🤲 আজকের দোয়া</h2>
+        <div style={{ fontWeight: 700, fontSize: 17 }}>{duaOfDay.title}</div>
+        <p className="dua-ar" style={{ fontSize }}>{duaOfDay.arabic}</p>
+        <p style={{ margin: '4px 0' }}><strong>উচ্চারণ:</strong> {duaOfDay.translit}</p>
+        <p style={{ margin: '4px 0 0' }}><strong>অর্থ:</strong> {duaOfDay.meaning}</p>
+      </section>
+
       <section className="card">
         <h2>দোয়া লাইব্রেরি</h2>
-        <p className="muted">দোয়ায় ট্যাপ করলে আরবি, উচ্চারণ ও বাংলা অর্থ দেখা যাবে।</p>
+        <div className="dua-search">
+          <input
+            type="search"
+            value={query}
+            placeholder="দোয়া খুঁজুন… (বাংলা / আরবি)"
+            aria-label="দোয়া খুঁজুন"
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
+        <div className="font-row">
+          <span>আরবি অক্ষর</span>
+          <input type="range" min={18} max={34} value={fontSize} aria-label="আরবি অক্ষরের আকার" onChange={(e) => setFontSize(Number(e.target.value))} />
+          <span>{toBanglaDigits(String(fontSize))}px</span>
+        </div>
+        <div className="cat-chips">
+          {ALL_CATS.map((c) => (
+            <button key={c} type="button" className={`cat-chip ${cat === c ? 'active' : ''}`} onClick={() => setCat(c)}>
+              {c}
+            </button>
+          ))}
+        </div>
         <div className="dua-list">
-          {DUAS.map((d, i) => (
+          {filtered.length === 0 && <p className="muted">কোনো দোয়া পাওয়া যায়নি — অন্য শব্দে খুঁজে দেখুন।</p>}
+          {filtered.map((d) => (
             <div key={d.title} className="dua-item">
-              <button type="button" className="dua-head" onClick={() => setOpen(open === i ? null : i)}>
-                <span>{d.title}</span>
-                <span aria-hidden>{open === i ? '▴' : '▾'}</span>
+              <button type="button" className="dua-head" onClick={() => setOpen(open === d.i ? null : d.i)}>
+                <span>{d.title} <span className="muted" style={{ fontWeight: 400 }}>· {CATS[d.title]}</span></span>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                  <span
+                    className="bookmark-btn"
+                    role="button"
+                    aria-label="বুকমার্ক"
+                    onClick={(e) => { e.stopPropagation(); toggleBookmark(d.title) }}
+                  >
+                    {bookmarks.includes(d.title) ? '★' : '☆'}
+                  </span>
+                  <span aria-hidden>{open === d.i ? '▴' : '▾'}</span>
+                </span>
               </button>
-              {open === i && (
+              {open === d.i && (
                 <div className="dua-body">
-                  <p className="dua-ar">{d.arabic}</p>
+                  <p className="dua-ar" style={{ fontSize }}>{d.arabic}</p>
                   <p><strong>উচ্চারণ:</strong> {d.translit}</p>
                   <p><strong>অর্থ:</strong> {d.meaning}</p>
                 </div>

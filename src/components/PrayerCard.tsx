@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { JamaatTimes, PrayerKey, PrayerStatus, PrayerTimes } from '../lib/types'
 import { PRAYERS, STATUS_LABELS } from '../lib/types'
-import { toBanglaDigits } from '../lib/storage'
+import { dateKey, getAllDays, toBanglaDigits } from '../lib/storage'
+import { toMinutes } from '../lib/prayerApi'
 
 interface Props {
   times: PrayerTimes | null
@@ -12,27 +13,92 @@ interface Props {
   onChangeJamaat: (key: PrayerKey, value: string) => void
 }
 
-const OPTIONS: Exclude<PrayerStatus, ''>[] = ['jamaat', 'eka', 'qaza', 'hoyni']
+const ARABIC: Record<PrayerKey, string> = {
+  fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء',
+}
+
+const LOG_OPTIONS: { key: Exclude<PrayerStatus, ''>; icon: string; hint: string }[] = [
+  { key: 'jamaat', icon: '🕌', hint: 'মসজিদে জামাতে' },
+  { key: 'eka', icon: '🏠', hint: 'বাসায় একা' },
+  { key: 'qaza', icon: '🔁', hint: 'পরে কাজা হিসেবে' },
+]
 
 export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange, onChangeJamaat }: Props) {
   const [editing, setEditing] = useState<PrayerKey | null>(null)
+  const [sheet, setSheet] = useState<PrayerKey | null>(null)
+  const [lastChange, setLastChange] = useState<{ key: PrayerKey; prev: PrayerStatus } | null>(null)
+
+  const nowMins = new Date().getHours() * 60 + new Date().getMinutes()
+  // Current waqt: the last one whose waqt has started and next hasn't.
+  const currentKey: PrayerKey | null = useMemo(() => {
+    if (!times) return null
+    let cur: PrayerKey = 'isha'
+    for (const p of PRAYERS) {
+      if (toMinutes(times[p.key]) <= nowMins) cur = p.key
+    }
+    return cur
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [times, Math.floor(nowMins / 5)])
+
+  const week = useMemo(() => {
+    const all = getAllDays()
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = new Date()
+      d.setDate(d.getDate() - (6 - i))
+      const log = all[dateKey(d)]
+      const n = log ? (Object.values(log.prayers) as string[]).filter((s) => s === 'jamaat' || s === 'eka').length : 0
+      const bnDay = d.toLocaleDateString('bn-BD', { weekday: 'short' })
+      return { key: dateKey(d), label: bnDay, n, today: i === 6 }
+    })
+  }, [])
+
+  const pick = (key: PrayerKey, s: PrayerStatus) => {
+    setLastChange({ key, prev: status[key] })
+    onChange(key, s)
+    setSheet(null)
+    window.setTimeout(() => setLastChange(null), 10000)
+  }
+
+  const sheetPrayer = sheet ? PRAYERS.find((p) => p.key === sheet) : null
 
   return (
     <section className="card">
       <h2>আজকের নামাজ</h2>
       <p className="muted">
-        ওয়াক্ত শুরুর সময় আর জামাতের সময় — দুটোই দেখে নিন। জামাতের সময়ে ট্যাপ
-        করে আপনার মসজিদ অনুযায়ী বদলাতে পারবেন।
+        ওয়াক্ত শুরুর সময় আর জামাতের সময় — দুটোই দেখে নিন। নামাজের সারিতে ট্যাপ
+        করলে লগ করার অপশন আসবে; জামাতের সময়ে ট্যাপ করে মসজিদ অনুযায়ী বদলান।
       </p>
+
+      <div className="week-strip" aria-label="গত ৭ দিনের এক নজর">
+        {week.map((d) => (
+          <div key={d.key} className="week-day">
+            {d.label}
+            <div className={`week-dot ${d.n >= 5 ? 'full' : d.n > 0 ? 'part' : ''} ${d.today ? 'today' : ''}`} title={`${d.label}: ${d.n}/৫`}>
+              {d.n > 0 ? toBanglaDigits(String(d.n)) : '·'}
+            </div>
+          </div>
+        ))}
+      </div>
+
       <div className="prayer-list">
         {PRAYERS.map((p) => {
           const cur = status[p.key]
           const isAutoMaghrib = p.key === 'maghrib' && !jamaatRaw.maghrib
+          const waqtStarted = times ? toMinutes(times[p.key]) <= nowMins : false
+          const missed = waqtStarted && !cur && p.key !== currentKey
           return (
-            <div key={p.key} className={`prayer-row ${cur ? 'done-' + cur : ''}`}>
-              <div className="prayer-head">
-                <div className="prayer-name">{p.bn}</div>
-                <div className="prayer-times">
+            <button
+              key={p.key}
+              type="button"
+              className={`prayer-row ${cur ? 'done-' + cur : ''} ${p.key === currentKey && !cur ? 'current' : ''} ${missed ? 'missed' : ''}`}
+              onClick={() => setSheet(p.key)}
+            >
+              <span className="prayer-head">
+                <span className="prayer-name">
+                  {p.bn}
+                  <span className="ar">{ARABIC[p.key]}</span>
+                </span>
+                <span className="prayer-times">
                   <span className="time-block">
                     <span className="time-label">ওয়াক্ত শুরু</span>
                     <span className="time-value">{times ? toBanglaDigits(times[p.key]) : '—'}</span>
@@ -40,7 +106,7 @@ export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange,
                   <span className="time-block jamaat-block">
                     <span className="time-label">জামাত{isAutoMaghrib ? ' · অটো' : ''}</span>
                     {editing === p.key ? (
-                      <span className="jamaat-edit">
+                      <span className="jamaat-edit" onClick={(e) => e.stopPropagation()}>
                         <input
                           type="time"
                           autoFocus
@@ -50,48 +116,82 @@ export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange,
                           onBlur={() => setEditing(null)}
                         />
                         {p.key === 'maghrib' && (
-                          <button
-                            type="button"
+                          <span
                             className="link-btn"
+                            role="button"
+                            tabIndex={0}
                             onMouseDown={(e) => e.preventDefault()}
-                            onClick={() => {
-                              onChangeJamaat('maghrib', '')
-                              setEditing(null)
-                            }}
+                            onClick={() => { onChangeJamaat('maghrib', ''); setEditing(null) }}
                           >
                             অটো করুন
-                          </button>
+                          </span>
                         )}
                       </span>
                     ) : (
-                      <button
-                        type="button"
+                      <span
                         className="time-value jamaat-time-btn"
+                        role="button"
+                        tabIndex={0}
                         title="জামাতের সময় বদলান"
-                        onClick={() => setEditing(p.key)}
+                        onClick={(e) => { e.stopPropagation(); setEditing(p.key) }}
                       >
                         {toBanglaDigits(jamaat[p.key])} ✏️
-                      </button>
+                      </span>
                     )}
                   </span>
-                </div>
-              </div>
-              <div className="status-btns">
-                {OPTIONS.map((opt) => (
-                  <button
-                    key={opt}
-                    type="button"
-                    className={`status-btn ${cur === opt ? 'active-' + opt : ''}`}
-                    onClick={() => onChange(p.key, cur === opt ? '' : opt)}
-                  >
-                    {STATUS_LABELS[opt]}
-                  </button>
-                ))}
-              </div>
-            </div>
+                </span>
+              </span>
+              {cur ? (
+                <span className="prayer-status-line">✓ {STATUS_LABELS[cur]} পড়া হয়েছে</span>
+              ) : p.key === currentKey ? (
+                <span className="prayer-hint" style={{ color: 'var(--green-2)' }}>● এখন পড়ার সময় — ট্যাপ করে লগ করুন</span>
+              ) : missed ? (
+                <span className="prayer-hint">কাজা হয়ে গেছে — কাজা করে নিন, ইনশাআল্লাহ পরের ওয়াক্ত থেকে আবার শুরু</span>
+              ) : (
+                <span className="prayer-hint" style={{ color: 'var(--muted)', fontWeight: 500 }}>ট্যাপ করে লগ করুন</span>
+              )}
+            </button>
           )
         })}
       </div>
+
+      {lastChange && (
+        <div className="undo-row">
+          <button type="button" className="btn-ghost" style={{ marginTop: 0 }} onClick={() => { onChange(lastChange.key, lastChange.prev); setLastChange(null) }}>
+            ↩️ ভুল হয়েছে? আগের অবস্থায় ফেরান
+          </button>
+        </div>
+      )}
+      <p className="gentle">একদিন মিস মানেই শেষ নয় — পরের নামাজ থেকে আবার শুরু করুন। 🤲</p>
+
+      {sheet && sheetPrayer && (
+        <div className="sheet-backdrop" onClick={() => setSheet(null)}>
+          <div className="sheet" role="dialog" aria-label={`${sheetPrayer.bn} লগ করুন`} onClick={(e) => e.stopPropagation()}>
+            <h2>{sheetPrayer.bn} — কীভাবে পড়লেন?</h2>
+            <p className="muted">
+              ওয়াক্ত {times ? toBanglaDigits(times[sheetPrayer.key]) : ''} · জামাত {toBanglaDigits(jamaat[sheetPrayer.key])}
+            </p>
+            <div className="log-options">
+              {LOG_OPTIONS.map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  className={`log-opt ${status[sheetPrayer.key] === opt.key ? 'active' : ''}`}
+                  onClick={() => pick(sheetPrayer.key, opt.key)}
+                >
+                  <span className="opt-icon" aria-hidden>{opt.icon}</span>
+                  <span>{STATUS_LABELS[opt.key]}<small>{opt.hint}</small></span>
+                </button>
+              ))}
+              <button type="button" className="log-opt" onClick={() => pick(sheetPrayer.key, 'hoyni')}>
+                <span className="opt-icon" aria-hidden>✕</span>
+                <span>হয়নি<small>এখনো পড়া হয়নি</small></span>
+              </button>
+            </div>
+            <button type="button" className="btn-ghost" onClick={() => setSheet(null)}>বন্ধ করুন</button>
+          </div>
+        </div>
+      )}
     </section>
   )
 }

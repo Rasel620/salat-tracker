@@ -54,6 +54,37 @@ export function toMinutes(t: string): number {
   return h * 60 + (m || 0)
 }
 
+/** Last third of the night: from Maghrib to next Fajr, last third starts at
+ *  Maghrib + 2/3 of the night. Returns "HH:MM". */
+export function lastThirdStart(maghrib: string, nextFajr: string): string {
+  const night = (toMinutes(nextFajr) + 24 * 60 - toMinutes(maghrib)) % (24 * 60)
+  return addMinutes(maghrib, Math.round((night * 2) / 3))
+}
+
+const KAABA = { lat: 21.4225, lon: 39.8262 }
+const toRad = (d: number) => (d * Math.PI) / 180
+const toDeg = (r: number) => (r * 180) / Math.PI
+
+/** Qibla bearing in degrees from North, from a lat/lon. */
+export function qiblaBearing(lat: number, lon: number): number {
+  const dLon = toRad(KAABA.lon - lon)
+  const y = Math.sin(dLon) * Math.cos(toRad(KAABA.lat))
+  const x =
+    Math.cos(toRad(lat)) * Math.sin(toRad(KAABA.lat)) -
+    Math.sin(toRad(lat)) * Math.cos(toRad(KAABA.lat)) * Math.cos(dLon)
+  return (toDeg(Math.atan2(y, x)) + 360) % 360
+}
+
+/** Great-circle distance to the Kaaba in km. */
+export function qiblaDistanceKm(lat: number, lon: number): number {
+  const dLat = toRad(KAABA.lat - lat)
+  const dLon = toRad(KAABA.lon - lon)
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat)) * Math.cos(toRad(KAABA.lat)) * Math.sin(dLon / 2) ** 2
+  return Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)))
+}
+
 /** "HH:MM" shifted by `mins` minutes (wraps past midnight). */
 export function addMinutes(t: string, mins: number): string {
   const total = ((toMinutes(t) + mins) % (24 * 60) + 24 * 60) % (24 * 60)

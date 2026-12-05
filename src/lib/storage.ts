@@ -88,6 +88,21 @@ export function saveLocation(loc: LocationSetting): void {
   write('location', loc)
 }
 
+export type Theme = 'light' | 'dark' | 'system'
+export function getTheme(): Theme {
+  return read<Theme>('theme', 'system')
+}
+export function saveTheme(t: Theme): void {
+  write('theme', t)
+}
+
+export function getBookmarks(): string[] {
+  return read<string[]>('bookmarks', [])
+}
+export function saveBookmarks(b: string[]): void {
+  write('bookmarks', b)
+}
+
 export function banglaDate(d: Date = new Date()): string {
   try {
     return d.toLocaleDateString('bn-BD', {

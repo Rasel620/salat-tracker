@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { DayLog } from '../lib/types'
 import { AMOL_ITEMS, ZIKIRS } from '../lib/types'
 import { toBanglaDigits } from '../lib/storage'
@@ -7,7 +8,14 @@ interface Props {
   onChange: (log: DayLog) => void
 }
 
+const GROUPS: { title: string; ids: string[] }[] = [
+  { title: 'নামাজের পরের আমল', ids: ['fajr-sunnah', 'sura-mulk', 'tahajjud-niyat'] },
+  { title: 'সকাল-সন্ধ্যার আজকার', ids: ['morning-azkar', 'evening-azkar'] },
+  { title: 'কুরআন ও দরুদ', ids: ['quran', 'durud', 'istighfar'] },
+]
+
 export default function AmolTab({ log, onChange }: Props) {
+  const [activeZikir, setActiveZikir] = useState(ZIKIRS[0].id)
   const toggleAmol = (id: string) => {
     onChange({ ...log, amol: { ...log.amol, [id]: !log.amol[id] } })
   }
@@ -18,49 +26,64 @@ export default function AmolTab({ log, onChange }: Props) {
     onChange({ ...log, zikir: { ...log.zikir, [id]: 0 } })
   }
   const doneAmol = AMOL_ITEMS.filter((a) => log.amol[a.id]).length
+  const totalAmol = AMOL_ITEMS.length
+  const lanternLit = doneAmol / totalAmol
+  const z = ZIKIRS.find((x) => x.id === activeZikir) ?? ZIKIRS[0]
+  const zCount = log.zikir[z.id] ?? 0
+  const zPct = Math.min(100, Math.round((zCount / z.target) * 100))
 
   return (
     <div>
       <section className="card">
-        <h2>তাহাজ্জুদ ও বিতর</h2>
-        <div className="toggle-row">
-          <button
-            type="button"
-            className={`toggle-btn ${log.tahajjud ? 'on' : ''}`}
-            onClick={() => onChange({ ...log, tahajjud: !log.tahajjud })}
-          >
-            🌙 তাহাজ্জুদ {log.tahajjud ? 'পড়েছি' : 'পড়িনি'}
-          </button>
-          <button
-            type="button"
-            className={`toggle-btn ${log.witr ? 'on' : ''}`}
-            onClick={() => onChange({ ...log, witr: !log.witr })}
-          >
-            বিতর {log.witr ? 'পড়েছি' : 'পড়িনি'}
-          </button>
-        </div>
-        {log.tahajjud && (
-          <label className="field">
-            তাহাজ্জুদের রাকাত
-            <input
-              type="number" min={0} max={12}
-              value={log.tahajjudRakat}
-              onChange={(e) => onChange({ ...log, tahajjudRakat: Number(e.target.value) || 0 })}
+        <h2>আজকের আমল</h2>
+        <div className="lantern-wrap">
+          <svg className="lantern" width="72" height="96" viewBox="0 0 72 96" role="img" aria-label={`লণ্ঠন ${Math.round(lanternLit * 100)}% জ্বলছে`}>
+            <path d="M36 4 L44 12 H28 Z" fill="var(--gold)" />
+            <rect x="24" y="12" width="24" height="8" rx="3" fill="var(--green)" />
+            <path d="M20 20 H52 L58 78 Q58 88 48 88 H24 Q14 88 14 78 Z" fill="none" stroke="var(--green)" strokeWidth="3" />
+            <ellipse
+              className="lantern-flame"
+              cx="36" cy="56" rx="13" ry="20"
+              fill="#fbbf24"
+              opacity={0.25 + lanternLit * 0.75}
             />
-          </label>
-        )}
-      </section>
-
-      <section className="card">
-        <h2>দৈনিক আমল ({toBanglaDigits(String(doneAmol))}/{toBanglaDigits(String(AMOL_ITEMS.length))})</h2>
-        <div className="amol-list">
-          {AMOL_ITEMS.map((a) => (
-            <label key={a.id} className={`amol-item ${log.amol[a.id] ? 'checked' : ''}`}>
-              <input type="checkbox" checked={!!log.amol[a.id]} onChange={() => toggleAmol(a.id)} />
-              <span>{a.label}</span>
-            </label>
-          ))}
+            <circle cx="36" cy="56" r="7" fill="#f59e0b" opacity={lanternLit > 0 ? 1 : 0.25} />
+            <text x="36" y="98" textAnchor="middle" fontSize="0" fill="none" />
+          </svg>
+          <div>
+            <div style={{ fontWeight: 700, fontSize: 17 }}>
+              {doneAmol === 0
+                ? 'লণ্ঠনটি এখনো নিভে আছে — একটি আমল দিয়ে শুরু করুন 🕯️'
+                : doneAmol === totalAmol
+                  ? 'আলহামদুলিল্লাহ! লণ্ঠন পুরো জ্বলছে ✨'
+                  : `লণ্ঠন ${toBanglaDigits(String(Math.round(lanternLit * 100)))}% জ্বলছে — আরও ${toBanglaDigits(String(totalAmol - doneAmol))}টি আমল বাকি`}
+            </div>
+            <div className="muted" style={{ margin: '4px 0 0' }}>
+              প্রতিটি আমলে লণ্ঠন আরও উজ্জ্বল হয়। মিস হলে লণ্ঠন নিভে যায় না — কাল আবার জ্বালান।
+            </div>
+            <div className="lantern-stars" aria-hidden>
+              {'★'.repeat(doneAmol)}{'☆'.repeat(totalAmol - doneAmol)}
+            </div>
+          </div>
         </div>
+
+        {GROUPS.map((g) => (
+          <div key={g.title} className="amol-group">
+            <h3>{g.title}</h3>
+            <div className="amol-list">
+              {g.ids.map((id) => {
+                const a = AMOL_ITEMS.find((x) => x.id === id)
+                if (!a) return null
+                return (
+                  <label key={a.id} className={`amol-item ${log.amol[a.id] ? 'checked' : ''}`}>
+                    <input type="checkbox" checked={!!log.amol[a.id]} onChange={() => toggleAmol(a.id)} />
+                    <span>{a.label}</span>
+                  </label>
+                )
+              })}
+            </div>
+          </div>
+        ))}
       </section>
 
       <section className="card">
@@ -83,19 +106,36 @@ export default function AmolTab({ log, onChange }: Props) {
 
       <section className="card">
         <h2>জিকির কাউন্টার</h2>
-        <p className="muted">জিকিরে ট্যাপ করুন — লক্ষ্য পূরণ হলে সবুজ হবে।</p>
+        <p className="muted">বড় বৃত্তে ট্যাপ করুন — লক্ষ্য পূরণ হলে সবুজ হবে।</p>
+        <div className="zikir-picker">
+          {ZIKIRS.map((x) => (
+            <button key={x.id} type="button" className={`zikir-pick ${x.id === activeZikir ? 'active' : ''}`} onClick={() => setActiveZikir(x.id)}>
+              {x.bn}
+            </button>
+          ))}
+        </div>
+        <div className="zikir-circle-wrap">
+          <button type="button" className="zikir-circle" onClick={() => bumpZikir(z.id)} aria-label={`${z.bn} গুনুন`}>
+            <span className="zikir-ar-big">{z.arabic}</span>
+            <span className="zikir-count-big">{toBanglaDigits(String(zCount))}</span>
+            <span className="zikir-target">লক্ষ্য {toBanglaDigits(String(z.target))} · {toBanglaDigits(String(zPct))}%</span>
+          </button>
+          <button type="button" className="btn-ghost" style={{ width: 'auto', marginTop: 0 }} onClick={() => resetZikir(z.id)}>
+            ↺ {z.bn} রিসেট করুন
+          </button>
+        </div>
         <div className="zikir-list">
-          {ZIKIRS.map((z) => {
-            const count = log.zikir[z.id] ?? 0
-            const done = count >= z.target
+          {ZIKIRS.map((x) => {
+            const count = log.zikir[x.id] ?? 0
+            const done = count >= x.target
             return (
-              <div key={z.id} className={`zikir-row ${done ? 'done' : ''}`}>
-                <button type="button" className="zikir-main" onClick={() => bumpZikir(z.id)}>
-                  <span className="zikir-ar">{z.arabic}</span>
-                  <span className="zikir-bn">{z.bn} · লক্ষ্য {toBanglaDigits(String(z.target))}</span>
+              <div key={x.id} className={`zikir-row ${done ? 'done' : ''}`}>
+                <button type="button" className="zikir-main" onClick={() => { setActiveZikir(x.id); bumpZikir(x.id) }}>
+                  <span className="zikir-ar">{x.arabic}</span>
+                  <span className="zikir-bn">{x.bn} · লক্ষ্য {toBanglaDigits(String(x.target))}</span>
                 </button>
                 <div className="zikir-count">{toBanglaDigits(String(count))}</div>
-                <button type="button" className="zikir-reset" onClick={() => resetZikir(z.id)} aria-label="রিসেট">↺</button>
+                <button type="button" className="zikir-reset" onClick={() => resetZikir(x.id)} aria-label="রিসেট">↺</button>
               </div>
             )
           })}

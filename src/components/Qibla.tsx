@@ -1,0 +1,105 @@
+import { useEffect, useState } from 'react'
+import { qiblaBearing, qiblaDistanceKm } from '../lib/prayerApi'
+import { toBanglaDigits } from '../lib/storage'
+import type { LocationSetting } from '../lib/types'
+
+interface Props {
+  location: LocationSetting
+}
+
+// Default: Dhaka
+const DEFAULT_POS = { lat: 23.8103, lon: 90.4125 }
+
+export default function Qibla({ location }: Props) {
+  const [heading, setHeading] = useState<number | null>(null)
+  const [supported, setSupported] = useState(false)
+  const [open, setOpen] = useState(false)
+
+  const pos =
+    location.kind === 'gps' && location.latitude != null && location.longitude != null
+      ? { lat: location.latitude, lon: location.longitude }
+      : DEFAULT_POS
+  const bearing = Math.round(qiblaBearing(pos.lat, pos.lon))
+  const distance = qiblaDistanceKm(pos.lat, pos.lon)
+  const facing = heading != null && Math.abs(((heading - bearing + 540) % 360) - 180) <= 10
+
+  useEffect(() => {
+    const handler = (e: DeviceOrientationEvent) => {
+      const h = (e as DeviceOrientationEvent & { webkitCompassHeading?: number }).webkitCompassHeading
+      if (typeof h === 'number') {
+        setHeading(h)
+        setSupported(true)
+      } else if (typeof e.alpha === 'number') {
+        setHeading((360 - e.alpha) % 360)
+        setSupported(true)
+      }
+    }
+    window.addEventListener('deviceorientation', handler)
+    return () => window.removeEventListener('deviceorientation', handler)
+  }, [])
+
+  const requestPermission = async () => {
+    const doe = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> }
+    if (typeof doe.requestPermission === 'function') {
+      try {
+        const res = await doe.requestPermission()
+        if (res === 'granted') setSupported(true)
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+
+  const dial = (
+    <div className="qibla-dial">
+      <svg width="180" height="180" viewBox="0 0 180 180" role="img" aria-label={`কিবলার দিক ${bearing} ডিগ্রি`}>
+        <circle cx="90" cy="90" r="82" fill="var(--card-2)" stroke="var(--border)" strokeWidth="2" />
+        <text x="90" y="22" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--muted)">উত্তর</text>
+        <g transform={`rotate(${bearing} 90 90)`}>
+          <path d="M90 18 L98 62 L90 54 L82 62 Z" fill="var(--green)" />
+          <text x="90" y="44" textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff">🕋</text>
+        </g>
+        {heading != null && (
+          <g transform={`rotate(${heading} 90 90)`}>
+            <line x1="90" y1="90" x2="90" y2="30" stroke="#d97706" strokeWidth="3" strokeLinecap="round" />
+            <circle cx="90" cy="90" r="6" fill="#d97706" />
+          </g>
+        )}
+        <text x="90" y="96" textAnchor="middle" fontSize="15" fontWeight="700" fill="var(--text)">{toBanglaDigits(String(bearing))}°</text>
+      </svg>
+      <div className="qibla-deg">কিবলা {toBanglaDigits(String(bearing))}° · উত্তর থেকে</div>
+      <div className="muted" style={{ textAlign: 'center' }}>
+        কাবা শরীফ পর্যন্ত দূরত্ব প্রায় {toBanglaDigits(String(distance))} কিমি
+      </div>
+      {facing ? (
+        <div className="qibla-ok">✓ আপনি কিবলার দিকে আছেন — আলহামদুলিল্লাহ</div>
+      ) : heading != null ? (
+        <div className="muted">সোনালি সূচকটি সবুজ কিবলা চিহ্নের দিকে ঘোরান</div>
+      ) : (
+        <div className="muted" style={{ textAlign: 'center' }}>
+          ফোনটি সমতলে রেখে ৮ আকৃতিতে একবার ঘোরান — কম্পাস ক্যালিব্রেট হবে।
+          {supported === false && (
+            <button type="button" className="link-btn" onClick={requestPermission}>কম্পাস চালু করুন</button>
+          )}
+        </div>
+      )}
+    </div>
+  )
+
+  return (
+    <section className="card">
+      <h2>🧭 কিবলা</h2>
+      <p className="muted">ট্যাপ করে পূর্ণ কিবলা কম্পাস খুলুন।</p>
+      {!open ? (
+        <button type="button" className="btn-primary" onClick={() => setOpen(true)}>
+          কিবলার দিক দেখুন · {toBanglaDigits(String(bearing))}°
+        </button>
+      ) : (
+        <>
+          {dial}
+          <button type="button" className="btn-ghost" onClick={() => setOpen(false)}>বন্ধ করুন</button>
+        </>
+      )}
+    </section>
+  )
+}

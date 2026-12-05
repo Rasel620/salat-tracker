@@ -3,6 +3,7 @@ import type { PrayerKey, PrayerTimes } from '../lib/types'
 import { PRAYERS } from '../lib/types'
 import { banglaDate, toBanglaDigits } from '../lib/storage'
 import { formatCountdown, toMinutes } from '../lib/prayerApi'
+import type { Theme } from '../lib/storage'
 
 interface Props {
   times: PrayerTimes | null
@@ -10,6 +11,8 @@ interface Props {
   locationLabel: string
   doneCount: number
   onPickLocation: () => void
+  theme: Theme
+  onToggleTheme: () => void
 }
 
 interface NextInfo {
@@ -17,6 +20,7 @@ interface NextInfo {
   label: string
   time: string
   countdown: string
+  progress: number // 0..1 from previous waqt to this waqt
 }
 
 function nextIn(
@@ -25,35 +29,27 @@ function nextIn(
   tomorrowFirstKey: PrayerKey,
 ): NextInfo {
   const mins = now.getHours() * 60 + now.getMinutes()
-  for (const p of PRAYERS) {
-    const t = schedule[p.key]
-    if (t && toMinutes(t) > mins) {
+  const entries = PRAYERS.map((p) => ({ key: p.key, bn: p.bn, mins: toMinutes(schedule[p.key]) }))
+  for (let i = 0; i < entries.length; i++) {
+    const e = entries[i]
+    if (e.mins > mins) {
+      const prev = i === 0 ? entries[entries.length - 1].mins - 24 * 60 : entries[i - 1].mins
       const target = new Date(now)
-      const [h, m] = t.split(':').map(Number)
-      target.setHours(h, m, 0, 0)
-      return {
-        key: p.key,
-        label: p.bn,
-        time: t,
-        countdown: formatCountdown(target.getTime() - now.getTime()),
-      }
+      target.setHours(Math.floor(e.mins / 60), e.mins % 60, 0, 0)
+      const progress = Math.min(1, Math.max(0, (mins - prev) / (e.mins - prev)))
+      return { key: e.key, label: e.bn, time: schedule[e.key], countdown: formatCountdown(target.getTime() - now.getTime()), progress }
     }
   }
-  const first = PRAYERS.find((p) => p.key === tomorrowFirstKey) ?? PRAYERS[0]
-  const t = schedule[first.key]
+  const first = entries[0]
   const target = new Date(now)
   target.setDate(target.getDate() + 1)
-  const [h, m] = t.split(':').map(Number)
-  target.setHours(h, m, 0, 0)
-  return {
-    key: first.key,
-    label: first.bn,
-    time: t,
-    countdown: formatCountdown(target.getTime() - now.getTime()),
-  }
+  target.setHours(Math.floor(first.mins / 60), first.mins % 60, 0, 0)
+  const prev = entries[entries.length - 1].mins
+  const progress = Math.min(1, Math.max(0, (mins + 24 * 60 - prev) / (first.mins + 24 * 60 - prev)))
+  return { key: first.key, label: first.bn, time: schedule[first.key], countdown: formatCountdown(target.getTime() - now.getTime()), progress }
 }
 
-export default function Hero({ times, jamaat, locationLabel, doneCount, onPickLocation }: Props) {
+export default function Hero({ times, jamaat, locationLabel, doneCount, onPickLocation, theme, onToggleTheme }: Props) {
   const [, setNow] = useState(Date.now())
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000)
@@ -62,17 +58,13 @@ export default function Hero({ times, jamaat, locationLabel, doneCount, onPickLo
 
   const now = new Date()
   const nextWaqt: NextInfo | null = times
-    ? nextIn(
-        { fajr: times.fajr, dhuhr: times.dhuhr, asr: times.asr, maghrib: times.maghrib, isha: times.isha },
-        now,
-        'fajr',
-      )
+    ? nextIn({ fajr: times.fajr, dhuhr: times.dhuhr, asr: times.asr, maghrib: times.maghrib, isha: times.isha }, now, 'fajr')
     : null
   const nextJamaat: NextInfo | null = jamaat ? nextIn(jamaat, now, 'fajr') : null
 
-  const pct = Math.round((doneCount / 5) * 100)
-  const R = 26
+  const R = 62
   const C = 2 * Math.PI * R
+  const pct = nextWaqt ? nextWaqt.progress : 0
 
   return (
     <header className="hero">
@@ -84,35 +76,52 @@ export default function Hero({ times, jamaat, locationLabel, doneCount, onPickLo
             📍 {locationLabel} · বদলান
           </button>
         </div>
-        <div className="ring-wrap" title={`আজ ${doneCount}/৫ ওয়াক্ত`}>
-          <svg width="68" height="68" viewBox="0 0 68 68">
-            <circle cx="34" cy="34" r={R} fill="none" stroke="rgba(255,255,255,.25)" strokeWidth="6" />
-            <circle
-              cx="34" cy="34" r={R} fill="none" stroke="#fbbf24" strokeWidth="6"
-              strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C - (C * pct) / 100}
-              transform="rotate(-90 34 34)"
-            />
-          </svg>
-          <div className="ring-text">{toBanglaDigits(String(doneCount))}/৫</div>
-        </div>
+        <button className="theme-btn" onClick={onToggleTheme} type="button" aria-label="ডার্ক মোড বদলান" title="ডার্ক / লাইট মোড">
+          {theme === 'dark' ? '☀️' : '🌙'}
+        </button>
       </div>
+
       {nextWaqt && nextJamaat ? (
-        <div className="next-dual">
-          <div className="next">
-            <div className="next-label">পরবর্তী ওয়াক্ত</div>
-            <div className="next-name">{nextWaqt.label}</div>
-            <div className="next-time">{toBanglaDigits(nextWaqt.time)}</div>
-            <div className="countdown">⏳ {toBanglaDigits(nextWaqt.countdown)} বাকি</div>
+        <>
+          <div className="hero-ring">
+            <div className="ring-wrap">
+              <svg width="150" height="150" viewBox="0 0 150 150" role="img" aria-label={`পরবর্তী নামাজ ${nextWaqt.label}, ${nextWaqt.countdown} বাকি`}>
+                <circle cx="75" cy="75" r={R} fill="none" stroke="rgba(255,255,255,.25)" strokeWidth="8" />
+                <circle
+                  cx="75" cy="75" r={R} fill="none" stroke="#fbbf24" strokeWidth="8"
+                  strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C - C * pct}
+                  transform="rotate(-90 75 75)"
+                />
+              </svg>
+              <div className="ring-text">
+                <span className="ring-count">{toBanglaDigits(nextWaqt.countdown)}</span>
+                <span className="ring-label">বাকি</span>
+              </div>
+            </div>
+            <div className="next-name">
+              {nextWaqt.label} <small>· পরবর্তী ওয়াক্ত</small>
+            </div>
           </div>
-          <div className="next next-jamaat">
-            <div className="next-label">পরবর্তী জামাত</div>
-            <div className="next-name">{nextJamaat.label}</div>
-            <div className="next-time">{toBanglaDigits(nextJamaat.time)}</div>
-            <div className="countdown">⏳ {toBanglaDigits(nextJamaat.countdown)} বাকি</div>
+          <div className="next-times">
+            <div className="next-box">
+              <div className="next-label">ওয়াক্ত শুরু</div>
+              <div className="next-time">{toBanglaDigits(nextWaqt.time)}</div>
+              <div className="countdown">⏳ {toBanglaDigits(nextWaqt.countdown)}</div>
+            </div>
+            <div className="next-box">
+              <div className="next-label">জামাত · {nextJamaat.label}</div>
+              <div className="next-time">{toBanglaDigits(nextJamaat.time)}</div>
+              <div className="countdown">⏳ {toBanglaDigits(nextJamaat.countdown)}</div>
+            </div>
           </div>
-        </div>
+          <div className="hero-progress">
+            আজ {toBanglaDigits(String(doneCount))}/৫ ওয়াক্ত হয়েছে {doneCount === 5 ? '· আলহামদুলিল্লাহ 🌙' : ''}
+          </div>
+        </>
       ) : (
-        <div className="next"><div className="next-label">নামাজের সময় আনছি…</div></div>
+        <div className="hero-ring">
+          <div className="next-name">নামাজের সময় আনছি…</div>
+        </div>
       )}
     </header>
   )
