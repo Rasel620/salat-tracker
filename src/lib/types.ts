@@ -11,6 +11,18 @@ export interface PrayerTimes {
   date: string
 }
 
+/** Mosque jamaat times, "HH:MM" (24h). Fixed per mosque — stored once, used every day. */
+/** Maghrib: '' means auto — 5 minutes after the Maghrib waqt start. */
+export type JamaatTimes = Record<PrayerKey, string>
+
+export const DEFAULT_JAMAAT_TIMES: JamaatTimes = {
+  fajr: '05:30',
+  dhuhr: '13:00',
+  asr: '16:30',
+  maghrib: '',
+  isha: '19:30',
+}
+
 export interface DayLog {
   date: string // YYYY-MM-DD
   prayers: Record<PrayerKey, PrayerStatus>

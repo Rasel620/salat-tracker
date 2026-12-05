@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useState } from 'react'
 import Hero from './components/Hero'
 import PrayerCard from './components/PrayerCard'
+import JamaatSettings from './components/JamaatSettings'
 import LocationPicker from './components/LocationPicker'
 import BottomNav, { type Tab } from './components/BottomNav'
 import AmolTab from './components/AmolTab'
 import StatsTab from './components/StatsTab'
 import DuaLibrary from './components/DuaLibrary'
-import { fetchPrayerTimes } from './lib/prayerApi'
-import { dateKey, getDay, getLocation, saveDay, saveLocation } from './lib/storage'
-import type { DayLog, LocationSetting, PrayerKey, PrayerStatus, PrayerTimes } from './lib/types'
+import { fetchPrayerTimes, resolveJamaatTimes } from './lib/prayerApi'
+import { dateKey, getDay, getJamaatTimes, getLocation, saveDay, saveJamaatTimes, saveLocation } from './lib/storage'
+import type { DayLog, JamaatTimes, LocationSetting, PrayerKey, PrayerStatus, PrayerTimes } from './lib/types'
+import { DEFAULT_JAMAAT_TIMES } from './lib/types'
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('namaz')
@@ -16,6 +18,9 @@ export default function App() {
   const [location, setLocation] = useState<LocationSetting>(() => getLocation())
   const [showPicker, setShowPicker] = useState(false)
   const [today, setToday] = useState<DayLog>(() => getDay(dateKey()))
+  const [jamaatTimes, setJamaatTimes] = useState<JamaatTimes>(() => getJamaatTimes())
+  // Maghrib auto-follows waqt +5 min unless the user set a custom time.
+  const jamaatResolved = resolveJamaatTimes(times, jamaatTimes)
 
   useEffect(() => {
     let cancelled = false
@@ -48,14 +53,26 @@ export default function App() {
     saveDay(next)
   }
 
+  const changeJamaat = (key: PrayerKey, value: string) => {
+    const next = { ...jamaatTimes, [key]: value }
+    setJamaatTimes(next)
+    saveJamaatTimes(next)
+  }
+
+  const resetJamaat = () => {
+    setJamaatTimes(DEFAULT_JAMAAT_TIMES)
+    saveJamaatTimes(DEFAULT_JAMAAT_TIMES)
+  }
+
   return (
     <div className="app">
-      <Hero times={times} locationLabel={location.label} doneCount={doneCount} onPickLocation={() => setShowPicker(true)} />
+      <Hero times={times} jamaat={jamaatResolved} locationLabel={location.label} doneCount={doneCount} onPickLocation={() => setShowPicker(true)} />
 
       <main className="content">
         {tab === 'namaz' && (
           <>
-            <PrayerCard times={times} status={today.prayers} onChange={changePrayer} />
+            <PrayerCard times={times} jamaat={jamaatResolved} jamaatRaw={jamaatTimes} status={today.prayers} onChange={changePrayer} onChangeJamaat={changeJamaat} />
+            <JamaatSettings jamaat={jamaatTimes} onChange={changeJamaat} onReset={resetJamaat} />
             <section className="card">
               <h2>তাহাজ্জুদ ও বিতর</h2>
               <div className="toggle-row">

@@ -1,4 +1,4 @@
-import type { LocationSetting, PrayerTimes } from './types'
+import type { LocationSetting, PrayerKey, PrayerTimes } from './types'
 
 // Fallback times for Dhaka (approx.) when the API is unreachable.
 const FALLBACK: PrayerTimes = {
@@ -52,6 +52,28 @@ export async function fetchPrayerTimes(loc: LocationSetting, date: Date = new Da
 export function toMinutes(t: string): number {
   const [h, m] = t.split(':').map(Number)
   return h * 60 + (m || 0)
+}
+
+/** "HH:MM" shifted by `mins` minutes (wraps past midnight). */
+export function addMinutes(t: string, mins: number): string {
+  const total = ((toMinutes(t) + mins) % (24 * 60) + 24 * 60) % (24 * 60)
+  const h = Math.floor(total / 60)
+  const m = total % 60
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+}
+
+/** Resolve stored jamaat times against today's waqt times.
+ *  Maghrib with '' stored means auto: waqt start + 5 minutes. */
+export function resolveJamaatTimes(
+  waqt: PrayerTimes | null,
+  stored: Record<PrayerKey, string>,
+): Record<PrayerKey, string> {
+  const maghrib = stored.maghrib
+    ? stored.maghrib
+    : waqt
+      ? addMinutes(waqt.maghrib, 5)
+      : '17:16'
+  return { ...stored, maghrib }
 }
 
 export function formatCountdown(ms: number): string {

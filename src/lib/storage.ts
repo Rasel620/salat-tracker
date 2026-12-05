@@ -1,4 +1,5 @@
-import type { DayLog, LocationSetting, PrayerKey, PrayerStatus } from './types'
+import type { DayLog, JamaatTimes, LocationSetting, PrayerKey, PrayerStatus } from './types'
+import { DEFAULT_JAMAAT_TIMES } from './types'
 
 const PREFIX = 'salat-tracker-'
 
@@ -71,6 +72,16 @@ export function getLocation(): LocationSetting {
     city: 'Dhaka',
     country: 'Bangladesh',
   })
+}
+
+/** Stored jamaat times (fixed per mosque, same every day). Merged over defaults. */
+export function getJamaatTimes(): JamaatTimes {
+  const stored = read<Partial<JamaatTimes>>('jamaat', {})
+  return { ...DEFAULT_JAMAAT_TIMES, ...stored }
+}
+
+export function saveJamaatTimes(jamaat: JamaatTimes): void {
+  write('jamaat', jamaat)
 }
 
 export function saveLocation(loc: LocationSetting): void {

@@ -6,48 +6,69 @@ import { formatCountdown, toMinutes } from '../lib/prayerApi'
 
 interface Props {
   times: PrayerTimes | null
+  jamaat: Record<PrayerKey, string> | null
   locationLabel: string
   doneCount: number
   onPickLocation: () => void
 }
 
-export default function Hero({ times, locationLabel, doneCount, onPickLocation }: Props) {
+interface NextInfo {
+  key: PrayerKey
+  label: string
+  time: string
+  countdown: string
+}
+
+function nextIn(
+  schedule: Record<PrayerKey, string>,
+  now: Date,
+  tomorrowFirstKey: PrayerKey,
+): NextInfo {
+  const mins = now.getHours() * 60 + now.getMinutes()
+  for (const p of PRAYERS) {
+    const t = schedule[p.key]
+    if (t && toMinutes(t) > mins) {
+      const target = new Date(now)
+      const [h, m] = t.split(':').map(Number)
+      target.setHours(h, m, 0, 0)
+      return {
+        key: p.key,
+        label: p.bn,
+        time: t,
+        countdown: formatCountdown(target.getTime() - now.getTime()),
+      }
+    }
+  }
+  const first = PRAYERS.find((p) => p.key === tomorrowFirstKey) ?? PRAYERS[0]
+  const t = schedule[first.key]
+  const target = new Date(now)
+  target.setDate(target.getDate() + 1)
+  const [h, m] = t.split(':').map(Number)
+  target.setHours(h, m, 0, 0)
+  return {
+    key: first.key,
+    label: first.bn,
+    time: t,
+    countdown: formatCountdown(target.getTime() - now.getTime()),
+  }
+}
+
+export default function Hero({ times, jamaat, locationLabel, doneCount, onPickLocation }: Props) {
   const [, setNow] = useState(Date.now())
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(id)
   }, [])
 
-  let nextKey: PrayerKey | null = null
-  let nextLabel = ''
-  let nextTime = ''
-  let countdown = ''
-  if (times) {
-    const now = new Date()
-    const mins = now.getHours() * 60 + now.getMinutes()
-    for (const p of PRAYERS) {
-      const t = times[p.key]
-      if (t && toMinutes(t) > mins) {
-        nextKey = p.key
-        nextLabel = p.bn
-        nextTime = t
-        const target = new Date(now)
-        const [h, m] = t.split(':').map(Number)
-        target.setHours(h, m, 0, 0)
-        countdown = formatCountdown(target.getTime() - now.getTime())
-        break
-      }
-    }
-    if (!nextKey) {
-      nextLabel = 'ফজর'
-      nextTime = times.fajr
-      const target = new Date(now)
-      target.setDate(target.getDate() + 1)
-      const [h, m] = times.fajr.split(':').map(Number)
-      target.setHours(h, m, 0, 0)
-      countdown = formatCountdown(target.getTime() - now.getTime())
-    }
-  }
+  const now = new Date()
+  const nextWaqt: NextInfo | null = times
+    ? nextIn(
+        { fajr: times.fajr, dhuhr: times.dhuhr, asr: times.asr, maghrib: times.maghrib, isha: times.isha },
+        now,
+        'fajr',
+      )
+    : null
+  const nextJamaat: NextInfo | null = jamaat ? nextIn(jamaat, now, 'fajr') : null
 
   const pct = Math.round((doneCount / 5) * 100)
   const R = 26
@@ -75,12 +96,20 @@ export default function Hero({ times, locationLabel, doneCount, onPickLocation }
           <div className="ring-text">{toBanglaDigits(String(doneCount))}/৫</div>
         </div>
       </div>
-      {times ? (
-        <div className="next">
-          <div className="next-label">পরবর্তী ওয়াক্ত</div>
-          <div className="next-name">{nextLabel}</div>
-          <div className="next-time">{toBanglaDigits(nextTime)}</div>
-          <div className="countdown">⏳ {toBanglaDigits(countdown)} বাকি</div>
+      {nextWaqt && nextJamaat ? (
+        <div className="next-dual">
+          <div className="next">
+            <div className="next-label">পরবর্তী ওয়াক্ত</div>
+            <div className="next-name">{nextWaqt.label}</div>
+            <div className="next-time">{toBanglaDigits(nextWaqt.time)}</div>
+            <div className="countdown">⏳ {toBanglaDigits(nextWaqt.countdown)} বাকি</div>
+          </div>
+          <div className="next next-jamaat">
+            <div className="next-label">পরবর্তী জামাত</div>
+            <div className="next-name">{nextJamaat.label}</div>
+            <div className="next-time">{toBanglaDigits(nextJamaat.time)}</div>
+            <div className="countdown">⏳ {toBanglaDigits(nextJamaat.countdown)} বাকি</div>
+          </div>
         </div>
       ) : (
         <div className="next"><div className="next-label">নামাজের সময় আনছি…</div></div>

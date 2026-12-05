@@ -57,14 +57,47 @@ input, textarea { font-family: inherit; }
 
 .prayer-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
 .prayer-row {
-  display: flex; justify-content: space-between; align-items: center; gap: 10px;
-  border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 10px;
+  border: 1px solid var(--border); border-radius: 14px; padding: 12px;
 }
 .prayer-row.done-jamaat { border-color: var(--green-3); background: #f0fdf4; }
 .prayer-row.done-eka { border-color: #86efac; background: #f7fef9; }
 .prayer-row.done-qaza { border-color: #fbbf24; background: #fffbeb; }
-.prayer-name { font-weight: 700; font-size: 16px; }
-.prayer-time { color: var(--muted); font-size: 13px; }
+.prayer-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.prayer-name { font-weight: 700; font-size: 17px; padding-top: 2px; }
+.prayer-times { display: flex; gap: 14px; }
+.time-block { display: flex; flex-direction: column; align-items: flex-end; }
+.time-label { font-size: 11px; color: var(--muted); }
+.time-value { font-size: 16px; font-weight: 700; }
+.jamaat-block .time-value { color: var(--green); }
+.jamaat-time-btn { background: none; border: 0; padding: 0; font-family: inherit; }
+.jamaat-time-btn:active { opacity: .6; }
+.jamaat-edit { display: flex; align-items: center; gap: 6px; }
+.jamaat-edit input[type="time"] {
+  border: 1px solid var(--green-3); border-radius: 8px; padding: 4px 6px;
+  font-size: 15px; font-weight: 700; color: var(--green); background: #fff; width: 96px;
+}
+.link-btn { background: none; border: 0; color: var(--green-2); font-size: 12px; font-weight: 700; padding: 2px 0; text-decoration: underline; white-space: nowrap; }
+
+/* Jamaat settings */
+.jamaat-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.jamaat-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px;
+}
+.jamaat-name { font-weight: 700; font-size: 15px; }
+.jamaat-auto { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.jamaat-row input[type="time"] {
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px;
+  font-size: 15px; font-weight: 700; color: var(--green); background: #fff;
+}
+
+/* Hero: next waqt + next jamaat side by side */
+.next-dual { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.next-dual .next { margin-top: 0; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 16px; padding: 12px 8px; }
+.next-dual .next-name { font-size: 22px; }
+.next-dual .next-time { font-size: 19px; }
+.next-dual .countdown { font-size: 12px; padding: 5px 10px; }
 .status-btns { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
 .status-btn {
   border: 1px solid var(--border); background: #fff; border-radius: 999px;
