@@ -1,0 +1,86 @@
+import { useState } from 'react'
+import { Geolocation } from '@capacitor/geolocation'
+import type { LocationSetting } from '../lib/types'
+import { CITIES } from '../lib/types'
+
+interface Props {
+  current: LocationSetting
+  onSave: (loc: LocationSetting) => void
+  onClose: () => void
+}
+
+export default function LocationPicker({ current, onSave, onClose }: Props) {
+  const [custom, setCustom] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function useGps() {
+    setBusy(true)
+    setError('')
+    try {
+      let lat: number
+      let lon: number
+      try {
+        const pos = await Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 10000 })
+        lat = pos.coords.latitude
+        lon = pos.coords.longitude
+      } catch {
+        // Browser fallback when Capacitor plugin is unavailable (web).
+        const pos = await new Promise<GeolocationPosition>((resolve, reject) =>
+          navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 10000 }),
+        )
+        lat = pos.coords.latitude
+        lon = pos.coords.longitude
+      }
+      onSave({ label: 'আমার লোকেশন', kind: 'gps', latitude: lat, longitude: lon })
+    } catch {
+      setError('লোকেশন পাওয়া যায়নি — অনুমতি দিন অথবা শহর বেছে নিন।')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="sheet-backdrop" onClick={onClose}>
+      <div className="sheet" onClick={(e) => e.stopPropagation()}>
+        <h2>লোকেশন বদলান</h2>
+        <p className="muted">আপনার লোকেশন অনুযায়ী নামাজের সময় দেখানো হবে।</p>
+        <button className="btn-primary" type="button" onClick={useGps} disabled={busy}>
+          {busy ? 'লোকেশন নিচ্ছি…' : '📍 GPS দিয়ে আমার লোকেশন'}
+        </button>
+        {error && <p className="error">{error}</p>}
+        <h3>শহর বেছে নিন</h3>
+        <div className="city-grid">
+          {CITIES.map((c) => (
+            <button
+              key={c.city}
+              type="button"
+              className={`city-btn ${current.city === c.city ? 'active' : ''}`}
+              onClick={() => onSave({ label: c.label, kind: 'city', city: c.city, country: 'Bangladesh' })}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+        <h3>অন্য শহর</h3>
+        <div className="custom-row">
+          <input
+            value={custom}
+            onChange={(e) => setCustom(e.target.value)}
+            placeholder="শহরের নাম লিখুন (যেমন: Cox's Bazar)"
+            aria-label="শহরের নাম"
+          />
+          <button
+            type="button"
+            className="btn-primary"
+            disabled={!custom.trim()}
+            onClick={() => onSave({ label: custom.trim(), kind: 'city', city: custom.trim(), country: 'Bangladesh' })}
+          >
+            সেট করুন
+          </button>
+        </div>
+        <button className="btn-ghost" type="button" onClick={onClose}>বন্ধ করুন</button>
+      </div>
+    </div>
+  )
+}

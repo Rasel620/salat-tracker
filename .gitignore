@@ -1,0 +1,16 @@
+# dependencies
+node_modules/
+# build outputs
+dist/
+dist-ssr/
+# Capacitor generated native project (regenerate with `npx cap add android`)
+android/
+ios/
+# logs / editor
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+
+# tsc build info
+*.tsbuildinfo
