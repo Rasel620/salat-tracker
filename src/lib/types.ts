@@ -62,6 +62,19 @@ export const STATUS_LABELS: Record<Exclude<PrayerStatus, ''>, string> = {
   hoyni: 'হয়নি',
 }
 
+/**
+ * Complete status sentences for the prayer-card status line. Each status
+ * carries its own full label — do NOT build these from STATUS_LABELS plus
+ * a shared suffix: "✓ " + "হয়নি" + " পড়া হয়েছে" produced the garbled,
+ * contradictory "✓ হয়নি পড়া হয়েছে" (green check on a not-prayed state).
+ */
+export const STATUS_LINES: Record<Exclude<PrayerStatus, ''>, string> = {
+  jamaat: '✓ জামাতে পড়া হয়েছে',
+  eka: '✓ একা পড়া হয়েছে',
+  qaza: '✓ কাজা পড়া হয়েছে',
+  hoyni: '✗ পড়া হয়নি',
+}
+
 export const AMOL_ITEMS = [
   { id: 'fajr-sunnah', label: 'ফজরের সুন্নত' },
   { id: 'morning-azkar', label: 'সকালের আজকার' },

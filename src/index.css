@@ -128,6 +128,8 @@ h1, h2, h3 { line-height: 1.5; }
 [data-theme="dark"] .prayer-row.done-eka { background: #16241c; }
 .prayer-row.done-qaza { border-color: var(--gold); background: #fffbeb; }
 [data-theme="dark"] .prayer-row.done-qaza { background: #2a2210; }
+.prayer-row.done-hoyni { border-color: #f59e0b; background: #fff7ed; }
+[data-theme="dark"] .prayer-row.done-hoyni { background: #2a1f0d; }
 .prayer-row.missed { border-color: #f59e0b; background: #fff7ed; }
 [data-theme="dark"] .prayer-row.missed { background: #2a1f0d; }
 .prayer-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
@@ -135,9 +137,9 @@ h1, h2, h3 { line-height: 1.5; }
 .prayer-name .ar { display: block; font-size: 13px; color: var(--muted); font-weight: 500; }
 .prayer-times { display: flex; gap: 14px; flex-wrap: wrap; }
 .time-block { display: flex; flex-direction: column; align-items: flex-end; }
-.time-label { font-size: 12px; color: var(--muted); }
+.time-label { font-size: 13px; color: var(--muted); }
 .time-value { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.time-end { font-size: 12px; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.time-end { font-size: 13px; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .jamaat-block .time-value { color: var(--green); }
 .jamaat-time-btn { background: none; border: 0; padding: 0; font-family: inherit; min-height: 0; }
 .jamaat-edit { display: flex; align-items: center; gap: 6px; }
@@ -146,8 +148,9 @@ h1, h2, h3 { line-height: 1.5; }
   font-size: 15px; font-weight: 700; color: var(--green); background: var(--card); width: 92px;
 }
 .link-btn { background: none; border: 0; color: var(--green-2); font-size: 13px; font-weight: 700; padding: 2px 0; text-decoration: underline; white-space: nowrap; min-height: 0; }
-.prayer-hint { font-size: 13px; color: var(--danger); font-weight: 600; }
-.prayer-status-line { font-size: 14px; color: var(--green); font-weight: 600; }
+.prayer-hint { font-size: 14px; color: var(--danger); font-weight: 600; }
+.prayer-status-line { font-size: 15px; color: var(--green); font-weight: 600; }
+.prayer-status-line.status-hoyni { color: var(--danger); }
 .status-btns { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
 .status-btn {
   border: 1px solid var(--border); background: var(--card); border-radius: 999px;
@@ -271,12 +274,12 @@ h1, h2, h3 { line-height: 1.5; }
 .chart { display: flex; align-items: flex-end; gap: 3px; height: 120px; margin-top: 12px; }
 .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
 .bar { width: 70%; background: var(--green-3); border-radius: 4px 4px 0 0; min-height: 3px; }
-.bar-label { font-size: 10px; color: var(--muted); margin-top: 4px; }
+.bar-label { font-size: 11px; color: var(--muted); margin-top: 4px; }
 .per-prayer { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
 .per-name { width: 56px; font-weight: 700; font-size: 15px; }
 .per-bar { flex: 1; height: 10px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
 .per-bar div { height: 100%; background: var(--green); }
-.per-num { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.per-num { font-size: 14px; color: var(--muted); white-space: nowrap; }
 
 /* Dua library */
 .dua-search { display: flex; gap: 8px; margin-top: 8px; }

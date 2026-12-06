@@ -9,7 +9,7 @@ interface Props {
 }
 
 const GROUPS: { title: string; ids: string[] }[] = [
-  { title: 'নামাজের পরের আমল', ids: ['fajr-sunnah', 'sura-mulk', 'tahajjud-niyat'] },
+  { title: 'অন্যান্য দৈনন্দিন আমল', ids: ['fajr-sunnah', 'sura-mulk', 'tahajjud-niyat'] },
   { title: 'সকাল-সন্ধ্যার আজকার', ids: ['morning-azkar', 'evening-azkar'] },
   { title: 'কুরআন ও দরুদ', ids: ['quran', 'durud', 'istighfar'] },
 ]

@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import type { JamaatTimes, PrayerKey, PrayerStatus, PrayerTimes } from '../lib/types'
-import { PRAYERS, STATUS_LABELS } from '../lib/types'
+import { PRAYERS, STATUS_LINES } from '../lib/types'
 import { dateKey, getAllDays, toBanglaDigits } from '../lib/storage'
 import { toMinutes, waqtEnd } from '../lib/prayerApi'
 
@@ -17,10 +17,10 @@ const ARABIC: Record<PrayerKey, string> = {
   fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء',
 }
 
-const LOG_OPTIONS: { key: Exclude<PrayerStatus, ''>; icon: string; hint: string }[] = [
-  { key: 'jamaat', icon: '🕌', hint: 'মসজিদে জামাতে' },
-  { key: 'eka', icon: '🏠', hint: 'বাসায় একা' },
-  { key: 'qaza', icon: '🔁', hint: 'পরে কাজা হিসেবে' },
+const LOG_OPTIONS: { key: Exclude<PrayerStatus, ''>; title: string; icon: string; hint: string }[] = [
+  { key: 'jamaat', title: 'জামাতে', icon: '🕌', hint: 'মসজিদে জামাতে পড়েছি' },
+  { key: 'eka', title: 'একা', icon: '🏠', hint: 'বাসায় একা পড়েছি' },
+  { key: 'qaza', title: 'কাজা', icon: '🔁', hint: 'পরে কাজা হিসেবে পড়েছি' },
 ]
 
 export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange, onChangeJamaat }: Props) {
@@ -79,7 +79,7 @@ export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange,
         {week.map((d) => (
           <div key={d.key} className="week-day">
             {d.label}
-            <div className={`week-dot ${d.n >= 5 ? 'full' : d.n > 0 ? 'part' : ''} ${d.today ? 'today' : ''}`} title={`${d.label}: ${d.n}/৫`}>
+            <div className={`week-dot ${d.n >= 5 ? 'full' : d.n > 0 ? 'part' : ''} ${d.today ? 'today' : ''}`} title={`${d.label}: ${toBanglaDigits(`${d.n}/5`)} ওয়াক্ত পড়া হয়েছে`}>
               {d.n > 0 ? toBanglaDigits(String(d.n)) : '·'}
             </div>
           </div>
@@ -152,13 +152,13 @@ export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange,
                 </span>
               </span>
               {cur ? (
-                <span className="prayer-status-line">✓ {STATUS_LABELS[cur]} পড়া হয়েছে</span>
+                <span className={`prayer-status-line ${cur === 'hoyni' ? 'status-hoyni' : ''}`}>{STATUS_LINES[cur]}</span>
               ) : p.key === currentKey ? (
                 <span className="prayer-hint" style={{ color: 'var(--green-2)' }}>● এখন পড়ার সময় — ট্যাপ করে লগ করুন</span>
               ) : missed ? (
-                <span className="prayer-hint">কাজা হয়ে গেছে — কাজা করে নিন, ইনশাআল্লাহ পরের ওয়াক্ত থেকে আবার শুরু</span>
+                <span className="prayer-hint">ওয়াক্ত চলে গেছে — কাজা পড়ে নিন, ইনশাআল্লাহ পরের ওয়াক্ত থেকে আবার শুরু করুন</span>
               ) : (
-                <span className="prayer-hint" style={{ color: 'var(--muted)', fontWeight: 500 }}>ট্যাপ করে লগ করুন</span>
+                <span className="prayer-hint" style={{ color: 'var(--muted)', fontWeight: 500 }}>এখনো লগ করা হয়নি — ট্যাপ করে লগ করুন</span>
               )}
             </button>
           )
@@ -192,12 +192,12 @@ export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange,
                   onClick={() => pick(sheetPrayer.key, opt.key)}
                 >
                   <span className="opt-icon" aria-hidden>{opt.icon}</span>
-                  <span>{STATUS_LABELS[opt.key]}<small>{opt.hint}</small></span>
+                  <span>{opt.title}<small>{opt.hint}</small></span>
                 </button>
               ))}
               <button type="button" className="log-opt" onClick={() => pick(sheetPrayer.key, 'hoyni')}>
                 <span className="opt-icon" aria-hidden>✕</span>
-                <span>হয়নি<small>এখনো পড়া হয়নি</small></span>
+                <span>পড়া হয়নি<small>এই ওয়াক্ত পড়া হয়নি</small></span>
               </button>
             </div>
             <button type="button" className="btn-ghost" onClick={() => setSheet(null)}>বন্ধ করুন</button>

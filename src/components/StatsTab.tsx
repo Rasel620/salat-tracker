@@ -145,7 +145,7 @@ export default function StatsTab() {
         <h2>আমার স্কোর</h2>
         <div className="score-wrap">
           <div className="score-ring">
-            <svg width="110" height="110" viewBox="0 0 110 110" role="img" aria-label={`গড় স্কোর ${avgScore}`}>
+            <svg width="110" height="110" viewBox="0 0 110 110" role="img" aria-label={`গড় স্কোর ${toBanglaDigits(String(avgScore))}`}>
               <circle cx="55" cy="55" r="46" fill="none" stroke="var(--card-2)" strokeWidth="10" />
               <circle
                 cx="55" cy="55" r="46" fill="none" stroke="var(--green-3)" strokeWidth="10" strokeLinecap="round"
@@ -199,7 +199,7 @@ export default function StatsTab() {
             const log = all[dateKey(d)]
             const score = dayScore(log)
             const cls = score === 0 ? '' : score < 40 ? 'heat-1' : score < 70 ? 'heat-2' : score < 95 ? 'heat-3' : 'heat-4'
-            return <div key={dateKey(d)} className={`heat-cell ${cls}`} title={`${dateKey(d)}: স্কোর ${score}`} />
+            return <div key={dateKey(d)} className={`heat-cell ${cls}`} title={`${dateKey(d)}: স্কোর ${toBanglaDigits(String(score))}`} />
           })}
         </div>
         <p className="muted">গাঢ় সবুজ = ভালো দিন। ফাঁকা ঘর মানে সেদিন লগ হয়নি।</p>
@@ -227,7 +227,7 @@ export default function StatsTab() {
           {days.map((d) => {
             const n = countPrayed(d.log)
             return (
-              <div key={d.date} className="bar-col" title={`${d.date}: ${n}/৫`}>
+              <div key={d.date} className="bar-col" title={`${d.date}: ${toBanglaDigits(String(n))}/৫ ওয়াক্ত পড়া হয়েছে`}>
                 <div className="bar" style={{ height: `${(n / maxBar) * 100}%` }} />
                 {/* Day labels only on the 7-day view: 30 labels in ~300px
                     overflow and overlap at phone width. */}

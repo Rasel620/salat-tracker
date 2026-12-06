@@ -149,12 +149,12 @@ export default function Hero({ times, jamaat, locationLabel, doneCount, onPickLo
             <div className="current-waqt">
               {current.countdown ? (
                 <>
-                  এখন {current.label} এর ওয়াক্ত · শেষ {toBanglaDigits(current.end)} ·{' '}
+                  এখন {current.label} ওয়াক্ত চলছে · শেষ {toBanglaDigits(current.end)} ·{' '}
                   <strong>শেষ হতে বাকি {toBanglaDigits(current.countdown)}</strong>
                 </>
               ) : (
                 <>
-                  {current.label} এর ওয়াক্ত শেষ হয়ে গেছে · শেষ ছিল {toBanglaDigits(current.end)}
+                  {current.label} ওয়াক্ত শেষ হয়ে গেছে · শেষ ছিল {toBanglaDigits(current.end)}
                 </>
               )}
             </div>
@@ -162,7 +162,7 @@ export default function Hero({ times, jamaat, locationLabel, doneCount, onPickLo
             <div className="current-waqt">আজকের ফজরের ওয়াক্ত এখনো শুরু হয়নি</div>
           )}
           <div className="hero-progress">
-            আজ {toBanglaDigits(String(doneCount))}/৫ ওয়াক্ত হয়েছে {doneCount === 5 ? '· আলহামদুলিল্লাহ 🌙' : ''}
+            আজ ৫ ওয়াক্তের মধ্যে {toBanglaDigits(String(doneCount))}টি পড়া হয়েছে {doneCount === 5 ? '· আলহামদুলিল্লাহ 🌙' : ''}
           </div>
         </>
       ) : (
