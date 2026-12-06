@@ -1,4 +1,4 @@
-import type { JamaatTimes, PrayerKey } from '../lib/types'
+import type { JamaatTimes, MosqueProfile, PrayerKey } from '../lib/types'
 import { DEFAULT_JAMAAT_TIMES, PRAYERS } from '../lib/types'
 import TimePicker12 from './TimePicker12'
 
@@ -8,9 +8,24 @@ interface Props {
   maghribAuto: string
   onChange: (key: PrayerKey, value: string) => void
   onReset: () => void
+  /** Card heading override (Profiles page names the mosque). */
+  title?: string
+  /** Optional one-tap mosque profile switcher (Namaz tab). */
+  profiles?: MosqueProfile[]
+  activeProfileId?: string
+  onSwitchProfile?: (id: string) => void
 }
 
-export default function JamaatSettings({ jamaat, maghribAuto, onChange, onReset }: Props) {
+export default function JamaatSettings({
+  jamaat,
+  maghribAuto,
+  onChange,
+  onReset,
+  title,
+  profiles,
+  activeProfileId,
+  onSwitchProfile,
+}: Props) {
   const isDefault =
     (Object.keys(DEFAULT_JAMAAT_TIMES) as PrayerKey[]).every(
       (k) => jamaat[k] === DEFAULT_JAMAAT_TIMES[k],
@@ -18,7 +33,23 @@ export default function JamaatSettings({ jamaat, maghribAuto, onChange, onReset 
 
   return (
     <section className="card">
-      <h2>জামাতের সময়</h2>
+      <h2>{title ?? 'জামাতের সময়'}</h2>
+      {profiles && profiles.length > 1 && onSwitchProfile && (
+        <div className="chip-row" role="group" aria-label="মসজিদ প্রোফাইল বদলান">
+          <span className="chip-row-label">মসজিদ:</span>
+          {profiles.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              className={`cat-chip ${p.id === activeProfileId ? 'active' : ''}`}
+              aria-pressed={p.id === activeProfileId}
+              onClick={() => onSwitchProfile(p.id)}
+            >
+              🕌 {p.name}
+            </button>
+          ))}
+        </div>
+      )}
       <p className="muted">
         জামাতের সময় আপনার মসজিদ অনুযায়ী বদলান — একবার সেট করলে প্রতিদিন একই
         থাকবে। মাগরিব ডিফল্টভাবে ওয়াক্ত শুরুর ৫ মিনিট পর।

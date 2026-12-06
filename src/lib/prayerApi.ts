@@ -1,4 +1,4 @@
-import type { LocationSetting, PrayerKey, PrayerTimes } from './types'
+import type { CalendarDay, LocationSetting, PrayerKey, PrayerTimes } from './types'
 
 // Fallback times for Dhaka (approx.) when the API is unreachable.
 // Matches Aladhan method 1 (Karachi) + Hanafi Asr, so offline times agree
@@ -10,6 +10,9 @@ const FALLBACK: PrayerTimes = {
   asr: '15:36',
   maghrib: '17:11',
   isha: '18:31',
+  imsak: '04:56',
+  hijriMonth: 0,
+  hijriDay: 0,
   hijri: '',
   date: '',
 }
@@ -49,11 +52,60 @@ export async function fetchPrayerTimes(loc: LocationSetting, date: Date = new Da
       asr: clean(t.Asr),
       maghrib: clean(t.Maghrib),
       isha: clean(t.Isha),
+      imsak: clean(t.Imsak ?? t.Fajr),
+      hijriMonth: Number(h?.month?.number) || 0,
+      hijriDay: Number(h?.day) || 0,
       hijri: `${h.day} ${h.month.en} ${h.year} হিজরি`,
       date: json.data.date.gregorian.date,
     }
   } catch {
     return { ...FALLBACK }
+  }
+}
+
+/** Full month of prayer times for the Calendar page (Aladhan calendar
+ *  endpoints, same method/school as the daily fetch). Returns [] on error. */
+export async function fetchMonthCalendar(
+  loc: LocationSetting,
+  year: number,
+  month: number, // 1–12
+): Promise<CalendarDay[]> {
+  try {
+    let url: string
+    if (loc.kind === 'gps' && loc.latitude != null && loc.longitude != null) {
+      url = `https://api.aladhan.com/v1/calendar/${year}/${month}?latitude=${loc.latitude}&longitude=${loc.longitude}&method=1&school=1`
+    } else {
+      const city = encodeURIComponent(loc.city ?? 'Dhaka')
+      const country = encodeURIComponent(loc.country ?? 'Bangladesh')
+      url = `https://api.aladhan.com/v1/calendarByCity/${year}/${month}?city=${city}&country=${country}&method=1&school=1`
+    }
+    const res = await fetch(url)
+    if (!res.ok) throw new Error('API error')
+    const json = await res.json()
+    const days: unknown[] = Array.isArray(json.data) ? json.data : []
+    return days.map((raw) => {
+      const d = raw as {
+        timings: Record<string, string>
+        date: {
+          gregorian: { date: string; day: string }
+          hijri: { day: string; month: { en: string }; year: string }
+        }
+      }
+      const t = d.timings
+      return {
+        date: d.date.gregorian.date,
+        day: Number(d.date.gregorian.day) || 0,
+        hijriLabel: `${d.date.hijri.day} ${d.date.hijri.month.en}`,
+        fajr: clean(t.Fajr),
+        sunrise: clean(t.Sunrise),
+        dhuhr: clean(t.Dhuhr),
+        asr: clean(t.Asr),
+        maghrib: clean(t.Maghrib),
+        isha: clean(t.Isha),
+      }
+    })
+  } catch {
+    return []
   }
 }
 

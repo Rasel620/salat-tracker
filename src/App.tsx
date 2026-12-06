@@ -8,21 +8,55 @@ import BottomNav, { type Tab } from './components/BottomNav'
 import AmolTab from './components/AmolTab'
 import StatsTab from './components/StatsTab'
 import DuaLibrary from './components/DuaLibrary'
+import DailyCard from './components/DailyCard'
+import HamburgerMenu, { PAGE_TITLES, type Page } from './components/HamburgerMenu'
+import QazaPage from './pages/QazaPage'
+import RamadanPage from './pages/RamadanPage'
+import FridayPage from './pages/FridayPage'
+import CalendarPage from './pages/CalendarPage'
+import MosquesPage from './pages/MosquesPage'
+import NamesPage from './pages/NamesPage'
+import ProfilesPage from './pages/ProfilesPage'
+import SettingsPage from './pages/SettingsPage'
 import { fetchPrayerTimes, lastThirdStart, resolveJamaatTimes } from './lib/prayerApi'
-import { dateKey, formatTime12, getDay, getJamaatTimes, getLocation, getTheme, saveDay, saveJamaatTimes, saveLocation, saveTheme } from './lib/storage'
+import { useReminders } from './lib/reminders'
+import {
+  activeProfile,
+  dateKey,
+  formatTime12,
+  getDay,
+  getLocation,
+  getProfilesState,
+  getReminderSettings,
+  getTheme,
+  saveDay,
+  saveLocation,
+  saveProfilesState,
+  saveReminderSettings,
+  saveTheme,
+  type ProfilesState,
+  type ReminderSettings,
+} from './lib/storage'
 import type { DayLog, JamaatTimes, LocationSetting, PrayerKey, PrayerStatus, PrayerTimes } from './lib/types'
 import { DEFAULT_JAMAAT_TIMES } from './lib/types'
 import type { Theme } from './lib/storage'
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('namaz')
+  const [page, setPage] = useState<Page>('home')
+  const [menuOpen, setMenuOpen] = useState(false)
   const [times, setTimes] = useState<PrayerTimes | null>(null)
   const [location, setLocation] = useState<LocationSetting>(() => getLocation())
   const [showPicker, setShowPicker] = useState(false)
   const [today, setToday] = useState<DayLog>(() => getDay(dateKey()))
-  const [jamaatTimes, setJamaatTimes] = useState<JamaatTimes>(() => getJamaatTimes())
+  const [profiles, setProfiles] = useState<ProfilesState>(() => getProfilesState())
+  const [reminders, setReminders] = useState<ReminderSettings>(() => getReminderSettings())
   const [theme, setTheme] = useState<Theme>(() => getTheme())
+
+  const profile = activeProfile(profiles)
+  const jamaatTimes: JamaatTimes = profile.times
   const jamaatResolved = resolveJamaatTimes(times, jamaatTimes)
+
   // Effective dark mode: 'system' follows the OS. (The stored theme alone
   // is not enough — with theme='system' on a dark phone the old toggle
   // compared against 'dark' and the first tap was a no-op.)
@@ -62,6 +96,10 @@ export default function App() {
     }
   }, [location])
 
+  // Waqt + jamaat reminders (web notifications while open; native local
+  // notifications on Android). Uses the ACTIVE mosque profile's times.
+  useReminders(times, jamaatResolved, reminders, today.date)
+
   const changeLocation = useCallback((loc: LocationSetting) => {
     saveLocation(loc)
     setLocation(loc)
@@ -83,19 +121,69 @@ export default function App() {
     saveDay(next)
   }
 
-  const changeJamaat = (key: PrayerKey, value: string) => {
+  const updateProfiles = (next: ProfilesState) => {
+    setProfiles(next)
+    saveProfilesState(next)
+  }
+
+  /** Edit one jamaat time inside a profile (defaults to the active one). */
+  const changeJamaatIn = (profileId: string, key: PrayerKey, value: string) => {
     // A cleared time input reports '' — for every prayer except Maghrib
     // (where '' means "auto") that would be stored as 00:00 and break the
     // next-jamaat countdown, so ignore it and keep the previous time.
     if (value === '' && key !== 'maghrib') return
-    const next = { ...jamaatTimes, [key]: value }
-    setJamaatTimes(next)
-    saveJamaatTimes(next)
+    const next: ProfilesState = {
+      ...profiles,
+      list: profiles.list.map((p) =>
+        p.id === profileId ? { ...p, times: { ...p.times, [key]: value } } : p,
+      ),
+    }
+    updateProfiles(next)
   }
 
-  const resetJamaat = () => {
-    setJamaatTimes(DEFAULT_JAMAAT_TIMES)
-    saveJamaatTimes(DEFAULT_JAMAAT_TIMES)
+  const changeJamaat = (key: PrayerKey, value: string) => changeJamaatIn(profile.id, key, value)
+
+  const resetJamaatIn = (profileId: string) => {
+    updateProfiles({
+      ...profiles,
+      list: profiles.list.map((p) => (p.id === profileId ? { ...p, times: { ...DEFAULT_JAMAAT_TIMES } } : p)),
+    })
+  }
+
+  const resetJamaat = () => resetJamaatIn(profile.id)
+
+  const switchProfile = (id: string) => {
+    if (profiles.list.some((p) => p.id === id)) updateProfiles({ ...profiles, activeId: id })
+  }
+
+  const addProfile = (name: string): string => {
+    const id = `mosque-${Date.now().toString(36)}`
+    updateProfiles({
+      ...profiles,
+      list: [...profiles.list, { id, name, times: { ...profile.times } }],
+    })
+    return id
+  }
+
+  const renameProfile = (id: string, name: string) => {
+    updateProfiles({
+      ...profiles,
+      list: profiles.list.map((p) => (p.id === id ? { ...p, name } : p)),
+    })
+  }
+
+  const deleteProfile = (id: string) => {
+    if (profiles.list.length <= 1) return
+    const list = profiles.list.filter((p) => p.id !== id)
+    updateProfiles({
+      list,
+      activeId: profiles.activeId === id ? list[0].id : profiles.activeId,
+    })
+  }
+
+  const changeReminders = (next: ReminderSettings) => {
+    setReminders(next)
+    saveReminderSettings(next)
   }
 
   const toggleTheme = () => {
@@ -104,77 +192,157 @@ export default function App() {
     saveTheme(next)
   }
 
+  const setThemeChoice = (t: Theme) => {
+    setTheme(t)
+    saveTheme(t)
+  }
+
+  const navigate = (p: Page) => {
+    setPage(p)
+    setMenuOpen(false)
+  }
+
+  const changeTab = (t: Tab) => {
+    setTab(t)
+    setPage('home')
+  }
+
   const lastThird = times ? lastThirdStart(times.maghrib, times.fajr) : null
 
   return (
     <div className="app">
-      <Hero
-        times={times}
-        jamaat={jamaatResolved}
-        locationLabel={location.label}
-        doneCount={doneCount}
-        onPickLocation={() => setShowPicker(true)}
-        theme={isDark ? 'dark' : 'light'}
-        onToggleTheme={toggleTheme}
-      />
+      {page === 'home' ? (
+        <Hero
+          times={times}
+          jamaat={jamaatResolved}
+          locationLabel={location.label}
+          doneCount={doneCount}
+          onPickLocation={() => setShowPicker(true)}
+          theme={isDark ? 'dark' : 'light'}
+          onToggleTheme={toggleTheme}
+          onOpenMenu={() => setMenuOpen(true)}
+        />
+      ) : (
+        <header className="page-head">
+          <button type="button" className="page-back" onClick={() => navigate('home')}>
+            ← ফিরুন
+          </button>
+          <span className="page-title">{PAGE_TITLES[page]}</span>
+          <button type="button" className="page-menu-btn" onClick={() => setMenuOpen(true)} aria-label="মেনু খুলুন">
+            ☰
+          </button>
+        </header>
+      )}
 
       <main className="content">
-        {tab === 'namaz' && (
+        {page === 'home' && (
           <>
-            <PrayerCard times={times} jamaat={jamaatResolved} jamaatRaw={jamaatTimes} status={today.prayers} onChange={changePrayer} onChangeJamaat={changeJamaat} />
-            <JamaatSettings jamaat={jamaatTimes} maghribAuto={jamaatResolved.maghrib} onChange={changeJamaat} onReset={resetJamaat} />
-            <section className="card">
-              <h2>🌙 তাহাজ্জুদ ও বিতর</h2>
-              <p className="muted">
-                রাতের শেষ তৃতীয়াংশ শুরু {lastThird ? formatTime12(lastThird) : '…'} — এই সময়ে
-                তাহাজ্জুদ পড়া সবচেয়ে ফজিলতপূর্ণ।
-              </p>
-              <p className="muted toggle-hint">পড়ে থাকলে বোতামে ট্যাপ করুন।</p>
-              <div className="toggle-row">
-                <button type="button" className={`toggle-btn ${today.tahajjud ? 'on' : ''}`} aria-pressed={today.tahajjud} onClick={() => changeLog({ ...today, tahajjud: !today.tahajjud })}>
-                  {today.tahajjud ? (
-                    <>
-                      <span className="toggle-state">আবার ট্যাপ করলে উঠে যাবে</span>
-                      <span className="toggle-action">✓ তাহাজ্জুদ পড়া হয়েছে</span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="toggle-state">পড়া হয়নি</span>
-                      <span className="toggle-action">○ 🌙 তাহাজ্জুদ পড়েছি</span>
-                    </>
+            {tab === 'namaz' && (
+              <>
+                <DailyCard />
+                <PrayerCard times={times} jamaat={jamaatResolved} jamaatRaw={jamaatTimes} status={today.prayers} onChange={changePrayer} onChangeJamaat={changeJamaat} />
+                <JamaatSettings
+                  jamaat={jamaatTimes}
+                  maghribAuto={jamaatResolved.maghrib}
+                  onChange={changeJamaat}
+                  onReset={resetJamaat}
+                  profiles={profiles.list}
+                  activeProfileId={profiles.activeId}
+                  onSwitchProfile={switchProfile}
+                />
+                <section className="card">
+                  <h2>🌙 তাহাজ্জুদ ও বিতর</h2>
+                  <p className="muted">
+                    রাতের শেষ তৃতীয়াংশ শুরু {lastThird ? formatTime12(lastThird) : '…'} — এই সময়ে
+                    তাহাজ্জুদ পড়া সবচেয়ে ফজিলতপূর্ণ।
+                  </p>
+                  <p className="muted toggle-hint">পড়ে থাকলে বোতামে ট্যাপ করুন।</p>
+                  <div className="toggle-row">
+                    <button type="button" className={`toggle-btn ${today.tahajjud ? 'on' : ''}`} aria-pressed={today.tahajjud} onClick={() => changeLog({ ...today, tahajjud: !today.tahajjud })}>
+                      {today.tahajjud ? (
+                        <>
+                          <span className="toggle-state">আবার ট্যাপ করলে উঠে যাবে</span>
+                          <span className="toggle-action">✓ তাহাজ্জুদ পড়া হয়েছে</span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="toggle-state">পড়া হয়নি</span>
+                          <span className="toggle-action">○ 🌙 তাহাজ্জুদ পড়েছি</span>
+                        </>
+                      )}
+                    </button>
+                    <button type="button" className={`toggle-btn ${today.witr ? 'on' : ''}`} aria-pressed={today.witr} onClick={() => changeLog({ ...today, witr: !today.witr })}>
+                      {today.witr ? (
+                        <>
+                          <span className="toggle-state">আবার ট্যাপ করলে উঠে যাবে</span>
+                          <span className="toggle-action">✓ বিতর পড়া হয়েছে</span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="toggle-state">পড়া হয়নি</span>
+                          <span className="toggle-action">○ বিতর পড়েছি</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  {today.tahajjud && (
+                    <label className="field">
+                      তাহাজ্জুদের রাকাত
+                      <input type="number" min={0} max={12} value={today.tahajjudRakat} onChange={(e) => changeLog({ ...today, tahajjudRakat: Math.min(12, Math.max(0, Number(e.target.value) || 0)) })} />
+                    </label>
                   )}
-                </button>
-                <button type="button" className={`toggle-btn ${today.witr ? 'on' : ''}`} aria-pressed={today.witr} onClick={() => changeLog({ ...today, witr: !today.witr })}>
-                  {today.witr ? (
-                    <>
-                      <span className="toggle-state">আবার ট্যাপ করলে উঠে যাবে</span>
-                      <span className="toggle-action">✓ বিতর পড়া হয়েছে</span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="toggle-state">পড়া হয়নি</span>
-                      <span className="toggle-action">○ বিতর পড়েছি</span>
-                    </>
-                  )}
-                </button>
-              </div>
-              {today.tahajjud && (
-                <label className="field">
-                  তাহাজ্জুদের রাকাত
-                  <input type="number" min={0} max={12} value={today.tahajjudRakat} onChange={(e) => changeLog({ ...today, tahajjudRakat: Math.min(12, Math.max(0, Number(e.target.value) || 0)) })} />
-                </label>
-              )}
-            </section>
-            <Qibla location={location} />
+                </section>
+                <Qibla location={location} />
+              </>
+            )}
+            {tab === 'amol' && <AmolTab log={today} onChange={changeLog} />}
+            {tab === 'stats' && <StatsTab />}
+            {tab === 'dua' && <DuaLibrary />}
           </>
         )}
-        {tab === 'amol' && <AmolTab log={today} onChange={changeLog} />}
-        {tab === 'stats' && <StatsTab />}
-        {tab === 'dua' && <DuaLibrary />}
+
+        {page === 'qaza' && <QazaPage />}
+        {page === 'ramadan' && <RamadanPage times={times} />}
+        {page === 'friday' && <FridayPage times={times} />}
+        {page === 'calendar' && <CalendarPage location={location} />}
+        {page === 'mosques' && <MosquesPage location={location} />}
+        {page === 'names' && <NamesPage />}
+        {page === 'profiles' && (
+          <ProfilesPage
+            state={profiles}
+            times={times}
+            onSwitch={switchProfile}
+            onChangeTimes={changeJamaatIn}
+            onAdd={addProfile}
+            onRename={renameProfile}
+            onDelete={deleteProfile}
+            onResetTimes={resetJamaatIn}
+          />
+        )}
+        {page === 'settings' && (
+          <SettingsPage
+            reminders={reminders}
+            onChangeReminders={changeReminders}
+            themeLabel={theme === 'system' ? 'ফোন অনুযায়ী' : isDark ? 'ডার্ক' : 'লাইট'}
+            onToggleTheme={toggleTheme}
+            theme={theme}
+            onSetTheme={setThemeChoice}
+            locationLabel={location.label}
+            onPickLocation={() => setShowPicker(true)}
+          />
+        )}
+
         <p className="footer">নামাজের সময়: Aladhan API · কোনো বিজ্ঞাপন নেই, তথ্য শুধু আপনার ডিভাইসেই থাকে</p>
       </main>
 
-      <BottomNav tab={tab} onChange={setTab} />
+      <BottomNav tab={tab} onChange={changeTab} />
+      <HamburgerMenu
+        open={menuOpen}
+        page={page}
+        activeProfileName={profile.name}
+        onClose={() => setMenuOpen(false)}
+        onNavigate={navigate}
+      />
       {showPicker && <LocationPicker current={location} onSave={changeLocation} onClose={() => setShowPicker(false)} />}
     </div>
   )

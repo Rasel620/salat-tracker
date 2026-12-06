@@ -1,5 +1,5 @@
-import type { DayLog, JamaatTimes, LocationSetting, PrayerKey, PrayerStatus } from './types'
-import { DEFAULT_JAMAAT_TIMES, ZIKIRS } from './types'
+import type { DayLog, JamaatTimes, LocationSetting, MosqueProfile, PrayerKey, PrayerStatus } from './types'
+import { DEFAULT_JAMAAT_TIMES, PRAYERS, ZIKIRS } from './types'
 
 const PREFIX = 'salat-tracker-'
 
@@ -125,6 +125,258 @@ export function getBookmarks(): string[] {
 }
 export function saveBookmarks(b: string[]): void {
   write('bookmarks', b)
+}
+
+/* ---------------- Mosque profiles ----------------
+ * Jamaat times now live in named profiles. The pre-profiles single
+ * 'jamaat' key is migrated into a default "আমার মসজিদ" profile on first
+ * read so no saved time is ever lost. */
+
+export interface ProfilesState {
+  list: MosqueProfile[]
+  activeId: string
+}
+
+function validTimes(raw: unknown): JamaatTimes {
+  const t = (raw ?? {}) as Partial<JamaatTimes>
+  const out = { ...DEFAULT_JAMAAT_TIMES }
+  for (const p of PRAYERS) {
+    const v = t[p.key]
+    if (typeof v === 'string' && (v === '' ? p.key === 'maghrib' : /^\d{1,2}:\d{2}$/.test(v))) {
+      out[p.key] = v
+    }
+  }
+  return out
+}
+
+export function getProfilesState(): ProfilesState {
+  const stored = read<ProfilesState | null>('mosque-profiles', null)
+  if (stored && Array.isArray(stored.list) && stored.list.length > 0) {
+    const list: MosqueProfile[] = stored.list
+      .filter((p) => p && typeof p.id === 'string' && typeof p.name === 'string')
+      .map((p) => ({ id: p.id, name: p.name, times: validTimes(p.times) }))
+    if (list.length > 0) {
+      const activeId = list.some((p) => p.id === stored.activeId) ? stored.activeId : list[0].id
+      return { list, activeId }
+    }
+  }
+  // First run of the profiles feature: migrate the legacy single jamaat set.
+  const migrated: ProfilesState = {
+    list: [{ id: 'mosque-default', name: 'আমার মসজিদ', times: getJamaatTimes() }],
+    activeId: 'mosque-default',
+  }
+  write('mosque-profiles', migrated)
+  return migrated
+}
+
+export function saveProfilesState(state: ProfilesState): void {
+  write('mosque-profiles', state)
+  // Keep the legacy key in sync with the active profile so any older code
+  // path (and older backups) still see the current jamaat times.
+  const active = state.list.find((p) => p.id === state.activeId)
+  if (active) write('jamaat', active.times)
+}
+
+export function activeProfile(state: ProfilesState): MosqueProfile {
+  return state.list.find((p) => p.id === state.activeId) ?? state.list[0]
+}
+
+/* ---------------- Reminders ---------------- */
+
+export interface ReminderSettings {
+  enabled: boolean
+  /** Minutes before waqt start for the waqt reminder. */
+  waqtBefore: number
+  /** Minutes before jamaat for the jamaat reminder. */
+  jamaatBefore: number
+  perPrayer: Record<PrayerKey, boolean>
+}
+
+export const DEFAULT_REMINDERS: ReminderSettings = {
+  enabled: false,
+  waqtBefore: 10,
+  jamaatBefore: 5,
+  perPrayer: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
+}
+
+export function getReminderSettings(): ReminderSettings {
+  const stored = read<Partial<ReminderSettings>>('reminders', {})
+  return {
+    enabled: stored.enabled === true,
+    waqtBefore: [5, 10, 15, 20, 30].includes(stored.waqtBefore as number) ? (stored.waqtBefore as number) : 10,
+    jamaatBefore: [5, 10, 15, 20, 30].includes(stored.jamaatBefore as number) ? (stored.jamaatBefore as number) : 5,
+    perPrayer: { ...DEFAULT_REMINDERS.perPrayer, ...(stored.perPrayer ?? {}) },
+  }
+}
+
+export function saveReminderSettings(s: ReminderSettings): void {
+  write('reminders', s)
+}
+
+/* ---------------- Qaza tracker ---------------- */
+
+export interface QazaState {
+  /** Total qaza owed per prayer (user-entered / accepted from suggestion). */
+  owed: Record<PrayerKey, number>
+  /** Qaza already made up per prayer. Remaining = max(0, owed - done). */
+  done: Record<PrayerKey, number>
+  /** Plan: how many qaza (waqt) the user makes up per day. */
+  dailyTarget: number
+}
+
+const zeroPrayers = (): Record<PrayerKey, number> => ({ fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 })
+
+function validCounts(raw: unknown): Record<PrayerKey, number> {
+  const out = zeroPrayers()
+  if (raw && typeof raw === 'object') {
+    for (const p of PRAYERS) {
+      const v = Number((raw as Record<string, unknown>)[p.key])
+      if (Number.isFinite(v) && v > 0) out[p.key] = Math.floor(v)
+    }
+  }
+  return out
+}
+
+export function getQaza(): QazaState {
+  const stored = read<Partial<QazaState>>('qaza', {})
+  const target = Number(stored.dailyTarget)
+  return {
+    owed: validCounts(stored.owed),
+    done: validCounts(stored.done),
+    dailyTarget: Number.isFinite(target) && target >= 1 && target <= 50 ? Math.floor(target) : 5,
+  }
+}
+
+export function saveQaza(q: QazaState): void {
+  write('qaza', q)
+}
+
+export function qazaRemaining(q: QazaState): Record<PrayerKey, number> {
+  const out = zeroPrayers()
+  for (const p of PRAYERS) out[p.key] = Math.max(0, q.owed[p.key] - q.done[p.key])
+  return out
+}
+
+/* ---------------- Ramadan ---------------- */
+
+export interface RamadanState {
+  /** dateKey → fasted that day. */
+  fasting: Record<string, boolean>
+  /** dateKey → tarabi rakat prayed that night. */
+  tarabi: Record<string, number>
+}
+
+export function getRamadan(): RamadanState {
+  const stored = read<Partial<RamadanState>>('ramadan', {})
+  const fasting: Record<string, boolean> = {}
+  if (stored.fasting && typeof stored.fasting === 'object') {
+    for (const [k, v] of Object.entries(stored.fasting)) if (v === true) fasting[k] = true
+  }
+  const tarabi: Record<string, number> = {}
+  if (stored.tarabi && typeof stored.tarabi === 'object') {
+    for (const [k, v] of Object.entries(stored.tarabi)) {
+      const n = Number(v)
+      if (Number.isFinite(n) && n > 0) tarabi[k] = Math.min(20, Math.floor(n))
+    }
+  }
+  return { fasting, tarabi }
+}
+
+export function saveRamadan(r: RamadanState): void {
+  write('ramadan', r)
+}
+
+/* ---------------- Friday ---------------- */
+
+export interface FridayState {
+  /** Friday dateKey → checked checklist item ids. */
+  checks: Record<string, string[]>
+  /** Friday dateKey → durood count (capped at target in the UI/storage). */
+  durood: Record<string, number>
+}
+
+export const DUROOD_TARGET = 100
+
+export function getFriday(): FridayState {
+  const stored = read<Partial<FridayState>>('friday', {})
+  const checks: Record<string, string[]> = {}
+  if (stored.checks && typeof stored.checks === 'object') {
+    for (const [k, v] of Object.entries(stored.checks)) {
+      if (Array.isArray(v)) checks[k] = v.filter((x): x is string => typeof x === 'string')
+    }
+  }
+  const durood: Record<string, number> = {}
+  if (stored.durood && typeof stored.durood === 'object') {
+    for (const [k, v] of Object.entries(stored.durood)) {
+      const n = Number(v)
+      if (Number.isFinite(n) && n > 0) durood[k] = Math.min(DUROOD_TARGET, Math.floor(n))
+    }
+  }
+  return { checks, durood }
+}
+
+export function saveFriday(f: FridayState): void {
+  write('friday', f)
+}
+
+/* ---------------- Backup / restore ---------------- */
+
+/** Every app key in localStorage, prefix stripped, JSON-parsed. */
+export function exportAllData(): Record<string, unknown> {
+  const out: Record<string, unknown> = {}
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i)
+      if (!key || !key.startsWith(PREFIX)) continue
+      const raw = localStorage.getItem(key)
+      if (raw == null) continue
+      try {
+        out[key.slice(PREFIX.length)] = JSON.parse(raw)
+      } catch {
+        out[key.slice(PREFIX.length)] = raw
+      }
+    }
+  } catch {
+    // storage unavailable — return whatever was collected
+  }
+  return out
+}
+
+/**
+ * Validate + apply a backup produced by exportAllData. Requires the core
+ * 'days' log so a random JSON file can never wipe the user's history;
+ * replaces all app keys with the file's keys. Returns false when invalid.
+ */
+export function importAllData(data: unknown): boolean {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return false
+  const entries = Object.entries(data as Record<string, unknown>).filter(([k]) =>
+    /^[a-z0-9-]+$/.test(k),
+  )
+  if (entries.length < 2) return false
+  if (!(data as Record<string, unknown>).days || typeof (data as Record<string, unknown>).days !== 'object') {
+    return false
+  }
+  try {
+    const existing: string[] = []
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i)
+      if (key && key.startsWith(PREFIX)) existing.push(key)
+    }
+    for (const key of existing) localStorage.removeItem(key)
+    for (const [k, v] of entries) {
+      localStorage.setItem(PREFIX + k, typeof v === 'string' ? v : JSON.stringify(v))
+    }
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function getLastBackup(): string {
+  return read<string>('last-backup', '')
+}
+export function saveLastBackup(iso: string): void {
+  write('last-backup', iso)
 }
 
 export function banglaDate(d: Date = new Date()): string {

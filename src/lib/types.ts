@@ -9,8 +9,28 @@ export interface PrayerTimes {
   asr: string
   maghrib: string
   isha: string
+  /** Imsak — sehri ends here (Ramadan). From the Aladhan `Imsak` timing. */
+  imsak: string
+  /** Hijri month number 1–12 (9 = Ramadan); 0 when unknown (offline fallback). */
+  hijriMonth: number
+  /** Hijri day of month; 0 when unknown. */
+  hijriDay: number
   hijri: string
   date: string
+}
+
+/** One day of a monthly timetable (Calendar page). Times are "HH:MM" 24h. */
+export interface CalendarDay {
+  /** Gregorian date as returned by the API, "DD-MM-YYYY". */
+  date: string
+  day: number
+  hijriLabel: string
+  fajr: string
+  sunrise: string
+  dhuhr: string
+  asr: string
+  maghrib: string
+  isha: string
 }
 
 /** Mosque jamaat times, "HH:MM" (24h). Fixed per mosque — stored once, used every day. */
@@ -23,6 +43,14 @@ export const DEFAULT_JAMAAT_TIMES: JamaatTimes = {
   asr: '16:30',
   maghrib: '',
   isha: '19:30',
+}
+
+/** A named mosque profile — its own set of jamaat times. One profile is
+ *  active at a time; the Namaz tab and reminders use the active profile. */
+export interface MosqueProfile {
+  id: string
+  name: string
+  times: JamaatTimes
 }
 
 export interface DayLog {

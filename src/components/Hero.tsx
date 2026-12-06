@@ -13,6 +13,7 @@ interface Props {
   onPickLocation: () => void
   theme: Theme
   onToggleTheme: () => void
+  onOpenMenu: () => void
 }
 
 interface NextInfo {
@@ -93,7 +94,7 @@ function currentWaqt(times: PrayerTimes, now: Date): CurrentInfo | null {
   return { key: e.key, label: e.bn, end, countdown: diff > 0 ? formatCountdown(diff) : null }
 }
 
-export default function Hero({ times, jamaat, locationLabel, doneCount, onPickLocation, theme, onToggleTheme }: Props) {
+export default function Hero({ times, jamaat, locationLabel, doneCount, onPickLocation, theme, onToggleTheme, onOpenMenu }: Props) {
   const [, setNow] = useState(Date.now())
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000)
@@ -121,9 +122,14 @@ export default function Hero({ times, jamaat, locationLabel, doneCount, onPickLo
             📍 {locationLabel} · বদলান
           </button>
         </div>
-        <button className="theme-btn" onClick={onToggleTheme} type="button" aria-label="ডার্ক মোড বদলান" title="ডার্ক / লাইট মোড">
-          {theme === 'dark' ? '☀️' : '🌙'}
-        </button>
+        <div className="hero-actions">
+          <button className="theme-btn" onClick={onToggleTheme} type="button" aria-label="ডার্ক মোড বদলান" title="ডার্ক / লাইট মোড">
+            {theme === 'dark' ? '☀️' : '🌙'}
+          </button>
+          <button className="theme-btn" onClick={onOpenMenu} type="button" aria-label="মেনু খুলুন" title="মেনু">
+            ☰
+          </button>
+        </div>
       </div>
 
       {nextWaqt && nextJamaat ? (

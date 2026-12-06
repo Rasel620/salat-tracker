@@ -349,3 +349,160 @@ h1, h2, h3 { line-height: 1.5; }
 .nav-icon { font-size: 22px; }
 .nav-label { font-size: 13px; }
 .footer { text-align: center; color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+
+/* ---------- Hamburger menu + pages ---------- */
+.hero-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 60; }
+.drawer {
+  background: var(--card); color: var(--text); width: min(320px, 86vw); height: 100%;
+  overflow-y: auto; padding: 18px 14px 24px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; gap: 6px;
+  animation: drawer-in 0.18s ease-out;
+}
+@keyframes drawer-in { from { transform: translateX(-24px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+.drawer-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 2px 4px 12px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+.drawer-title { font-size: 19px; font-weight: 800; color: var(--green); }
+.drawer-sub { font-size: 13px; color: var(--muted); }
+.drawer-close { background: var(--card-2); border: 1px solid var(--border); border-radius: 50%; width: 40px; height: 40px; min-height: 40px; font-size: 16px; color: var(--text); flex-shrink: 0; }
+.drawer-list { display: flex; flex-direction: column; gap: 4px; }
+.drawer-item {
+  display: flex; align-items: center; gap: 12px; text-align: left; width: 100%;
+  background: none; border: 1px solid transparent; border-radius: 14px; padding: 10px 10px;
+  color: var(--text); min-height: 56px;
+}
+.drawer-item.active { background: #f0fdf4; border-color: var(--green-3); }
+[data-theme="dark"] .drawer-item.active { background: #122b1e; }
+.drawer-icon { font-size: 24px; flex-shrink: 0; }
+.drawer-text { flex: 1; display: flex; flex-direction: column; }
+.drawer-label { font-size: 16px; font-weight: 700; line-height: 1.4; }
+.drawer-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+.drawer-here { color: var(--green-3); font-size: 11px; }
+.drawer-foot { font-size: 12.5px; color: var(--muted); margin: auto 4px 0; padding-top: 14px; }
+
+.page-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: linear-gradient(165deg, #064e32 0%, #0b5d3b 55%, #0f766e 100%);
+  color: #fff; padding: 12px 14px; border-radius: 0 0 24px 24px;
+}
+[data-theme="dark"] .page-head { background: linear-gradient(165deg, #052e1f 0%, #064e32 55%, #0b5d3b 100%); }
+.page-back { background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 700; min-height: 40px; }
+.page-title { font-size: 18px; font-weight: 800; }
+.page-menu-btn { background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 50%; width: 44px; height: 44px; font-size: 18px; }
+.page-stack { display: flex; flex-direction: column; gap: 14px; }
+
+/* Daily hadith/ayah card */
+.daily-card { background: linear-gradient(150deg, #fffbeb, var(--card)); border-color: var(--gold); }
+[data-theme="dark"] .daily-card { background: linear-gradient(150deg, #2a2210, var(--card)); }
+.daily-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.daily-badge { background: var(--gold); color: #fff; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 4px 12px; }
+.daily-text { font-size: 17px; line-height: 1.8; margin: 0; font-weight: 600; }
+.daily-source { margin-top: 8px; font-size: 14px; color: var(--gold); font-weight: 700; text-align: right; }
+
+/* Chips row (profile switcher / settings) */
+.chip-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 6px 0 10px; }
+.chip-row-label { font-size: 14px; font-weight: 700; color: var(--muted); }
+.field select {
+  display: block; width: 100%; margin-top: 5px; padding: 11px 12px;
+  border: 1px solid var(--border); border-radius: 10px; font-size: 16px; background: var(--card); color: var(--text);
+}
+
+/* Qaza */
+.qaza-total { display: flex; flex-direction: column; align-items: center; padding: 6px 0 2px; }
+.qaza-total-num { font-size: 44px; font-weight: 800; color: var(--green); line-height: 1.2; }
+.qaza-total-label { font-size: 14px; color: var(--muted); }
+.qaza-rows { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.qaza-row { border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; }
+.qaza-row-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.qaza-name { font-weight: 700; font-size: 17px; }
+.qaza-remain { font-size: 14px; color: var(--danger); font-weight: 700; }
+.qaza-row-actions { display: flex; gap: 8px; align-items: flex-end; margin-top: 8px; flex-wrap: wrap; }
+.qaza-owed { font-size: 13px; font-weight: 600; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+.qaza-owed input { width: 92px; padding: 10px; border: 1px solid var(--border); border-radius: 10px; font-size: 16px; background: var(--card); color: var(--text); }
+.qaza-done-btn { width: auto; flex: 1; min-width: 130px; }
+.btn-mini {
+  border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+  border-radius: 10px; padding: 8px 14px; font-size: 14px; font-weight: 700; min-height: 44px;
+}
+.btn-mini:disabled { opacity: 0.45; }
+.qaza-done-line { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+/* Ramadan */
+.ramadan-banner { background: linear-gradient(150deg, #064e32, #0f766e); color: #fff; border-radius: var(--radius); padding: 14px 16px; font-size: 16px; font-weight: 700; text-align: center; }
+.ramadan-times { display: flex; gap: 10px; margin-top: 6px; }
+.ramadan-box { flex: 1; background: var(--card-2); border: 1px solid var(--border); border-radius: 16px; padding: 12px 10px; text-align: center; }
+.ramadan-label { font-size: 13px; color: var(--muted); }
+.ramadan-time { font-size: 24px; font-weight: 800; color: var(--green); font-variant-numeric: tabular-nums; }
+.ramadan-count { text-align: center; font-size: 17px; margin: 12px 0 8px; font-variant-numeric: tabular-nums; }
+.ramadan-count strong { color: var(--gold); font-size: 20px; }
+.fast-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 8px; }
+.fast-cell {
+  position: relative; aspect-ratio: 1; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--card-2); color: var(--text); font-size: 15px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 0;
+}
+.fast-cell.on { background: var(--green); border-color: var(--green); color: #fff; }
+.fast-cell.sel { outline: 2px solid var(--gold); outline-offset: 1px; }
+.fast-cell:disabled { opacity: 0.35; }
+.fast-check { position: absolute; top: 1px; right: 4px; font-size: 10px; }
+.fast-editor { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.fast-editor-date { font-weight: 800; font-size: 16px; color: var(--green); }
+.tarabi-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.tarabi-label { font-weight: 700; font-size: 16px; }
+.stepper { display: inline-flex; align-items: center; gap: 10px; }
+.step-btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--green-3); background: var(--card); color: var(--green); font-size: 22px; font-weight: 800; }
+.step-val { font-size: 22px; font-weight: 800; min-width: 40px; text-align: center; }
+
+/* Friday */
+.kahf-open { border-color: var(--gold); background: linear-gradient(150deg, #fffbeb, var(--card)); }
+[data-theme="dark"] .kahf-open { background: linear-gradient(150deg, #2a2210, var(--card)); }
+
+/* Calendar */
+.month-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0 12px; }
+.month-label { font-weight: 800; font-size: 16px; text-align: center; }
+.month-btn { white-space: nowrap; }
+.cal-wrap { overflow-x: auto; }
+.cal-table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.cal-table th { background: var(--card-2); color: var(--green); padding: 7px 2px; font-size: 12.5px; border-bottom: 2px solid var(--border); white-space: nowrap; }
+.cal-table td { padding: 6px 2px; text-align: center; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.cal-table .cal-date { font-weight: 800; color: var(--green); }
+.cal-table .cal-date small { display: block; font-weight: 500; color: var(--muted); font-size: 10px; }
+.cal-table tr.today-row td { background: var(--gold-soft); }
+.t12 small { font-size: 9.5px; color: var(--muted); font-weight: 700; }
+.cal-actions { display: flex; flex-direction: column; margin-top: 12px; }
+
+/* Nearby mosques */
+.mosque-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.mosque-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+.mosque-info { display: flex; flex-direction: column; min-width: 0; }
+.mosque-name { font-weight: 700; font-size: 16px; overflow-wrap: anywhere; }
+.mosque-dist { font-size: 13px; color: var(--muted); }
+.mosque-map { flex-shrink: 0; background: var(--green); color: #fff; text-decoration: none; border-radius: 10px; padding: 10px 12px; font-size: 14px; font-weight: 700; }
+
+/* 99 names */
+.name-today { text-align: center; border-color: var(--gold); background: linear-gradient(150deg, #fffbeb, var(--card)); }
+[data-theme="dark"] .name-today { background: linear-gradient(150deg, #2a2210, var(--card)); }
+.name-today .daily-head { justify-content: center; }
+.name-today-name { font-size: 30px; font-weight: 800; color: var(--green); margin-top: 4px; }
+.name-today-meaning { font-size: 17px; color: var(--text); margin-top: 2px; }
+.names-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.name-row { display: flex; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; }
+.name-row.today { border-color: var(--gold); background: var(--gold-soft); }
+.name-num { font-weight: 800; color: var(--gold); min-width: 30px; text-align: center; font-size: 16px; }
+.name-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.name-bn { font-weight: 700; font-size: 16px; }
+.name-meaning { font-size: 13.5px; color: var(--muted); }
+.name-badge { background: var(--gold); color: #fff; font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 3px 9px; flex-shrink: 0; }
+
+/* Mosque profiles */
+.profile-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.profile-row { display: flex; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; }
+.profile-row.selected { border-color: var(--green-2); box-shadow: var(--shadow); }
+.profile-main { flex: 1; background: none; border: 0; text-align: left; display: flex; flex-direction: column; padding: 4px 2px; min-width: 0; }
+.profile-name { font-weight: 700; font-size: 16px; color: var(--text); overflow-wrap: anywhere; }
+.profile-sub { font-size: 12.5px; color: var(--muted); }
+.profile-active-badge { background: var(--green); color: #fff; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 6px 12px; flex-shrink: 0; }
+.danger-ghost { color: var(--danger); }
+
+/* Settings */
+.setting-sub { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.setting-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 15.5px; }
