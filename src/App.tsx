@@ -9,7 +9,7 @@ import AmolTab from './components/AmolTab'
 import StatsTab from './components/StatsTab'
 import DuaLibrary from './components/DuaLibrary'
 import { fetchPrayerTimes, lastThirdStart, resolveJamaatTimes } from './lib/prayerApi'
-import { dateKey, getDay, getJamaatTimes, getLocation, getTheme, saveDay, saveJamaatTimes, saveLocation, saveTheme, toBanglaDigits } from './lib/storage'
+import { dateKey, formatTime12, getDay, getJamaatTimes, getLocation, getTheme, saveDay, saveJamaatTimes, saveLocation, saveTheme } from './lib/storage'
 import type { DayLog, JamaatTimes, LocationSetting, PrayerKey, PrayerStatus, PrayerTimes } from './lib/types'
 import { DEFAULT_JAMAAT_TIMES } from './lib/types'
 import type { Theme } from './lib/storage'
@@ -122,7 +122,7 @@ export default function App() {
             <section className="card">
               <h2>🌙 তাহাজ্জুদ ও বিতর</h2>
               <p className="muted">
-                রাতের শেষ তৃতীয়াংশ শুরু {lastThird ? toBanglaDigits(lastThird) : '…'} — এই সময়ে
+                রাতের শেষ তৃতীয়াংশ শুরু {lastThird ? formatTime12(lastThird) : '…'} — এই সময়ে
                 তাহাজ্জুদ পড়া সবচেয়ে ফজিলতপূর্ণ।
               </p>
               <div className="toggle-row">

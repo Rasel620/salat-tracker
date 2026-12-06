@@ -143,3 +143,20 @@ export function banglaDate(d: Date = new Date()): string {
 export function toBanglaDigits(s: string): string {
   return s.replace(/[0-9]/g, (ch) => '০১২৩৪৫৬৭৮৯'[Number(ch)])
 }
+
+/**
+ * Display-only: "HH:MM" (24h, as stored / returned by the API) → 12-hour
+ * clock with Bangla digits and an AM/PM suffix, e.g. "18:33" → "০৬:৩৩ PM",
+ * "05:10" → "০৫:১০ AM", "00:20" → "১২:২০ AM", "12:20" → "১২:২০ PM".
+ * Internal times stay 24h everywhere — only call this when rendering.
+ * Non-time strings are returned with digits converted, unchanged otherwise.
+ */
+export function formatTime12(t: string): string {
+  const m = /^(\d{1,2}):(\d{2})/.exec(t.trim())
+  if (!m) return toBanglaDigits(t)
+  const h24 = Number(m[1]) % 24
+  const suffix = h24 < 12 ? 'AM' : 'PM'
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12
+  const hh = String(h12).padStart(2, '0')
+  return `${toBanglaDigits(`${hh}:${m[2]}`)} ${suffix}`
+}

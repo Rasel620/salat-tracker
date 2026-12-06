@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { PrayerKey, PrayerTimes } from '../lib/types'
 import { PRAYERS } from '../lib/types'
-import { banglaDate, toBanglaDigits } from '../lib/storage'
+import { banglaDate, formatTime12, toBanglaDigits } from '../lib/storage'
 import { formatCountdown, toMinutes, waqtEnd } from '../lib/prayerApi'
 import type { Theme } from '../lib/storage'
 
@@ -136,12 +136,12 @@ export default function Hero({ times, jamaat, locationLabel, doneCount, onPickLo
           <div className="next-times">
             <div className="next-box">
               <div className="next-label">ওয়াক্ত শুরু</div>
-              <div className="next-time">{toBanglaDigits(nextWaqt.time)}</div>
+              <div className="next-time">{formatTime12(nextWaqt.time)}</div>
               <div className="countdown">⏳ {toBanglaDigits(nextWaqt.countdown)}</div>
             </div>
             <div className="next-box">
               <div className="next-label">জামাত · {nextJamaat.label}</div>
-              <div className="next-time">{toBanglaDigits(nextJamaat.time)}</div>
+              <div className="next-time">{formatTime12(nextJamaat.time)}</div>
               <div className="countdown">⏳ {toBanglaDigits(nextJamaat.countdown)}</div>
             </div>
           </div>
@@ -149,12 +149,12 @@ export default function Hero({ times, jamaat, locationLabel, doneCount, onPickLo
             <div className="current-waqt">
               {current.countdown ? (
                 <>
-                  এখন {current.label} ওয়াক্ত চলছে · শেষ {toBanglaDigits(current.end)} ·{' '}
+                  এখন {current.label} ওয়াক্ত চলছে · শেষ {formatTime12(current.end)} ·{' '}
                   <strong>শেষ হতে বাকি {toBanglaDigits(current.countdown)}</strong>
                 </>
               ) : (
                 <>
-                  {current.label} ওয়াক্ত শেষ হয়ে গেছে · শেষ ছিল {toBanglaDigits(current.end)}
+                  {current.label} ওয়াক্ত শেষ হয়ে গেছে · শেষ ছিল {formatTime12(current.end)}
                 </>
               )}
             </div>

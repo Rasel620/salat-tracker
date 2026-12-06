@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import type { JamaatTimes, PrayerKey, PrayerStatus, PrayerTimes } from '../lib/types'
 import { PRAYERS, STATUS_LINES } from '../lib/types'
-import { dateKey, getAllDays, toBanglaDigits } from '../lib/storage'
+import { dateKey, formatTime12, getAllDays, toBanglaDigits } from '../lib/storage'
 import { toMinutes, waqtEnd } from '../lib/prayerApi'
 
 interface Props {
@@ -107,9 +107,9 @@ export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange,
                 <span className="prayer-times">
                   <span className="time-block">
                     <span className="time-label">ওয়াক্ত শুরু</span>
-                    <span className="time-value">{times ? toBanglaDigits(times[p.key]) : '—'}</span>
+                    <span className="time-value">{times ? formatTime12(times[p.key]) : '—'}</span>
                     <span className="time-end">
-                      শেষ {times ? toBanglaDigits(waqtEnd(p.key, times, times.fajr)) : '—'}
+                      শেষ {times ? formatTime12(waqtEnd(p.key, times, times.fajr)) : '—'}
                       {p.key === 'isha' ? ' (ভোর)' : ''}
                     </span>
                   </span>
@@ -145,7 +145,7 @@ export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange,
                         title="জামাতের সময় বদলান"
                         onClick={(e) => { e.stopPropagation(); setEditing(p.key) }}
                       >
-                        {toBanglaDigits(jamaat[p.key])} ✏️
+                        {formatTime12(jamaat[p.key])} ✏️
                       </span>
                     )}
                   </span>
@@ -179,9 +179,9 @@ export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange,
           <div className="sheet" role="dialog" aria-label={`${sheetPrayer.bn} লগ করুন`} onClick={(e) => e.stopPropagation()}>
             <h2>{sheetPrayer.bn} — কীভাবে পড়লেন?</h2>
             <p className="muted">
-              ওয়াক্ত {times ? toBanglaDigits(times[sheetPrayer.key]) : ''} — শেষ{' '}
-              {times ? toBanglaDigits(waqtEnd(sheetPrayer.key, times, times.fajr)) : ''} · জামাত{' '}
-              {toBanglaDigits(jamaat[sheetPrayer.key])}
+              ওয়াক্ত {times ? formatTime12(times[sheetPrayer.key]) : ''} — শেষ{' '}
+              {times ? formatTime12(waqtEnd(sheetPrayer.key, times, times.fajr)) : ''} · জামাত{' '}
+              {formatTime12(jamaat[sheetPrayer.key])}
             </p>
             <div className="log-options">
               {LOG_OPTIONS.map((opt) => (
