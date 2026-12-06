@@ -3,6 +3,7 @@ import type { JamaatTimes, PrayerKey, PrayerStatus, PrayerTimes } from '../lib/t
 import { PRAYERS, STATUS_LINES } from '../lib/types'
 import { dateKey, formatTime12, getAllDays, toBanglaDigits } from '../lib/storage'
 import { toMinutes, waqtEnd } from '../lib/prayerApi'
+import TimePicker12 from './TimePicker12'
 
 interface Props {
   times: PrayerTimes | null
@@ -104,7 +105,7 @@ export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange,
                   {p.bn}
                   <span className="ar">{ARABIC[p.key]}</span>
                 </span>
-                <span className="prayer-times">
+                <span className={`prayer-times ${editing === p.key ? 'editing' : ''}`}>
                   <span className="time-block">
                     <span className="time-label">ওয়াক্ত শুরু</span>
                     <span className="time-value">{times ? formatTime12(times[p.key]) : '—'}</span>
@@ -117,24 +118,21 @@ export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange,
                     <span className="time-label">জামাত{isAutoMaghrib ? ' · অটো' : ''}</span>
                     {editing === p.key ? (
                       <span className="jamaat-edit" onClick={(e) => e.stopPropagation()}>
-                        <input
-                          type="time"
+                        <TimePicker12
                           autoFocus
                           value={jamaatRaw[p.key] || jamaat[p.key]}
-                          aria-label={`${p.bn} জামাতের সময়`}
-                          onChange={(e) => onChangeJamaat(p.key, e.target.value)}
-                          onBlur={() => setEditing(null)}
+                          ariaLabel={`${p.bn} জামাতের সময়`}
+                          onChange={(v) => onChangeJamaat(p.key, v)}
+                          onDone={() => setEditing(null)}
                         />
                         {p.key === 'maghrib' && (
-                          <span
+                          <button
+                            type="button"
                             className="link-btn"
-                            role="button"
-                            tabIndex={0}
-                            onMouseDown={(e) => e.preventDefault()}
                             onClick={() => { onChangeJamaat('maghrib', ''); setEditing(null) }}
                           >
                             অটো করুন
-                          </span>
+                          </button>
                         )}
                       </span>
                     ) : (

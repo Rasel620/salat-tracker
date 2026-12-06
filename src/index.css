@@ -142,11 +142,33 @@ h1, h2, h3 { line-height: 1.5; }
 .time-end { font-size: 13px; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .jamaat-block .time-value { color: var(--green); }
 .jamaat-time-btn { background: none; border: 0; padding: 0; font-family: inherit; min-height: 0; }
-.jamaat-edit { display: flex; align-items: center; gap: 6px; }
-.jamaat-edit input[type="time"] {
-  border: 1px solid var(--green-3); border-radius: 8px; padding: 6px;
-  font-size: 15px; font-weight: 700; color: var(--green); background: var(--card); width: 92px;
+.jamaat-edit { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: 100%; }
+/* Custom 12-hour picker (TimePicker12) — replaces the native time input,
+   whose AM/PM segment clipped at narrow widths ("05:17 P"). Every segment
+   is a full-size control and the row wraps instead of overflowing. */
+.time-picker12 { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: 100%; }
+.tp-select {
+  min-height: 44px; min-width: 72px; padding: 8px 10px;
+  border: 1px solid var(--green-3); border-radius: 10px;
+  font-size: 16px; font-weight: 700; color: var(--green);
+  background: var(--card); font-family: inherit;
 }
+.tp-colon { font-size: 17px; font-weight: 800; color: var(--green); }
+.tp-ampm { display: inline-flex; border: 1px solid var(--green-3); border-radius: 10px; overflow: hidden; }
+.tp-ampm-btn {
+  min-height: 44px; min-width: 48px; padding: 8px 12px; border: 0;
+  background: var(--card); color: var(--muted);
+  font-size: 15px; font-weight: 800; font-family: inherit;
+}
+.tp-ampm-btn + .tp-ampm-btn { border-left: 1px solid var(--green-3); }
+.tp-ampm-btn.on { background: var(--green); color: #fff; }
+.tp-done {
+  min-height: 44px; padding: 8px 14px; border-radius: 10px;
+  border: 1px solid var(--gold); background: var(--gold); color: #fff;
+  font-size: 15px; font-weight: 700; font-family: inherit;
+}
+.prayer-times.editing { width: 100%; }
+.prayer-times.editing .jamaat-block { align-items: flex-start; width: 100%; }
 .link-btn { background: none; border: 0; color: var(--green-2); font-size: 13px; font-weight: 700; padding: 2px 0; text-decoration: underline; white-space: nowrap; min-height: 0; }
 .prayer-hint { font-size: 14px; color: var(--danger); font-weight: 600; }
 .prayer-status-line { font-size: 15px; color: var(--green); font-weight: 600; }
@@ -179,10 +201,9 @@ h1, h2, h3 { line-height: 1.5; }
 
 /* Jamaat settings */
 .jamaat-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-.jamaat-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; }
+.jamaat-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; }
 .jamaat-name { font-weight: 700; font-size: 16px; }
 .jamaat-auto { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
-.jamaat-row input[type="time"] { border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-size: 15px; font-weight: 700; color: var(--green); background: var(--card); }
 
 /* Tahajjud + Qibla */
 .toggle-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }

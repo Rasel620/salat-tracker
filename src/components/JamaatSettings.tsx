@@ -1,5 +1,6 @@
 import type { JamaatTimes, PrayerKey } from '../lib/types'
 import { DEFAULT_JAMAAT_TIMES, PRAYERS } from '../lib/types'
+import TimePicker12 from './TimePicker12'
 
 interface Props {
   jamaat: JamaatTimes
@@ -39,11 +40,10 @@ export default function JamaatSettings({ jamaat, maghribAuto, onChange, onReset 
               </span>
             ) : (
               <span className="jamaat-edit">
-                <input
-                  type="time"
+                <TimePicker12
                   value={jamaat[p.key]}
-                  aria-label={`${p.bn} জামাতের সময়`}
-                  onChange={(e) => onChange(p.key, e.target.value)}
+                  ariaLabel={`${p.bn} জামাতের সময়`}
+                  onChange={(v) => onChange(p.key, v)}
                 />
                 {p.key === 'maghrib' && (
                   <button
