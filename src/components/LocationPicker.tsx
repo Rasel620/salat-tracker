@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Geolocation } from '@capacitor/geolocation'
 import type { LocationSetting } from '../lib/types'
 import { CITIES } from '../lib/types'
+import Icon from './Icon'
 
 interface Props {
   current: LocationSetting
@@ -46,7 +47,7 @@ export default function LocationPicker({ current, onSave, onClose }: Props) {
         <h2>লোকেশন বদলান</h2>
         <p className="muted">আপনার লোকেশন অনুযায়ী নামাজের সময় দেখানো হবে।</p>
         <button className="btn-primary" type="button" onClick={useGps} disabled={busy}>
-          {busy ? 'লোকেশন নিচ্ছি…' : '📍 GPS দিয়ে আমার লোকেশন'}
+          <Icon name="locate" size={18} /> {busy ? 'লোকেশন নিচ্ছি…' : 'GPS দিয়ে আমার লোকেশন'}
         </button>
         {error && <p className="error">{error}</p>}
         <h3>শহর বেছে নিন</h3>

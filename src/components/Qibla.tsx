@@ -3,6 +3,7 @@ import { qiblaBearing, qiblaDistanceKm } from '../lib/prayerApi'
 import { toBanglaDigits } from '../lib/storage'
 import { CITIES } from '../lib/types'
 import type { LocationSetting } from '../lib/types'
+import Icon from './Icon'
 
 interface Props {
   location: LocationSetting
@@ -64,25 +65,28 @@ export default function Qibla({ location }: Props) {
     <div className="qibla-dial">
       <svg width="180" height="180" viewBox="0 0 180 180" role="img" aria-label={`কিবলার দিক ${bearing} ডিগ্রি`}>
         <circle cx="90" cy="90" r="82" fill="var(--card-2)" stroke="var(--border)" strokeWidth="2" />
-        <text x="90" y="22" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--muted)">উত্তর</text>
+        <text x="90" y="22" textAnchor="middle" fontSize="13" fontWeight="600" fill="var(--muted)">উত্তর</text>
         <g transform={`rotate(${bearing} 90 90)`}>
-          <path d="M90 18 L98 62 L90 54 L82 62 Z" fill="var(--green)" />
-          <text x="90" y="44" textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff">🕋</text>
+          <path d="M90 18 L98 62 L90 54 L82 62 Z" fill="var(--accent)" />
+          <g aria-hidden>
+            <rect x="84" y="30" width="12" height="12" rx="1.5" fill="var(--text)" />
+            <rect x="84" y="33.5" width="12" height="2.4" fill="var(--gold)" />
+          </g>
         </g>
         {heading != null && (
           <g transform={`rotate(${heading} 90 90)`}>
-            <line x1="90" y1="90" x2="90" y2="30" stroke="#d97706" strokeWidth="3" strokeLinecap="round" />
-            <circle cx="90" cy="90" r="6" fill="#d97706" />
+            <line x1="90" y1="90" x2="90" y2="30" stroke="var(--amber)" strokeWidth="3" strokeLinecap="round" />
+            <circle cx="90" cy="90" r="6" fill="var(--amber)" />
           </g>
         )}
-        <text x="90" y="96" textAnchor="middle" fontSize="15" fontWeight="700" fill="var(--text)">{toBanglaDigits(String(bearing))}°</text>
+        <text x="90" y="96" textAnchor="middle" fontSize="15" fontWeight="600" fill="var(--text)">{toBanglaDigits(String(bearing))}°</text>
       </svg>
       <div className="qibla-deg">কিবলা {toBanglaDigits(String(bearing))}° · উত্তর থেকে</div>
       <div className="muted" style={{ textAlign: 'center' }}>
         কাবা শরীফ পর্যন্ত দূরত্ব প্রায় {toBanglaDigits(String(distance))} কিমি
       </div>
       {facing ? (
-        <div className="qibla-ok">✓ আপনি কিবলার দিকে আছেন — আলহামদুলিল্লাহ</div>
+        <div className="qibla-ok"><Icon name="check" size={17} /> আপনি কিবলার দিকে আছেন — আলহামদুলিল্লাহ</div>
       ) : heading != null ? (
         <div className="muted">সোনালি সূচকটি সবুজ কিবলা চিহ্নের দিকে ঘোরান</div>
       ) : (
@@ -98,8 +102,8 @@ export default function Qibla({ location }: Props) {
 
   return (
     <section className="card">
-      <h2>🧭 কিবলা</h2>
-      <p className="muted">ট্যাপ করে পূর্ণ কিবলা কম্পাস খুলুন।</p>
+      <h2 className="h2-icon"><Icon name="kaaba" size={20} /> কিবলা</h2>
+      <p className="muted">ট্যাপ করে পূর্ণ কিবলা কম্পাস খুলুন</p>
       {!open ? (
         <button type="button" className="btn-primary" onClick={() => setOpen(true)}>
           কিবলার দিক দেখুন · {toBanglaDigits(String(bearing))}°

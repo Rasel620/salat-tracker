@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { CalendarDay, LocationSetting } from '../lib/types'
 import { fetchMonthCalendar } from '../lib/prayerApi'
 import { dateKey, formatTime12, toBanglaDigits } from '../lib/storage'
+import Icon from '../components/Icon'
 
 const bn = (n: number | string) => toBanglaDigits(String(n))
 
@@ -56,22 +57,22 @@ function downloadPng(rows: CalendarDay[], title: string, subtitle: string) {
   ctx.scale(scale, scale)
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, W, H)
-  ctx.fillStyle = '#0b5d3b'
+  ctx.fillStyle = '#0b4f38'
   ctx.fillRect(0, 0, W, titleH)
   ctx.fillStyle = '#ffffff'
-  ctx.font = '700 40px "Hind Siliguri", "Noto Sans Bengali", sans-serif'
+  ctx.font = '600 40px "Hind Siliguri", "Noto Sans Bengali", sans-serif'
   ctx.textAlign = 'center'
   ctx.fillText(title, W / 2, 52)
   ctx.font = '26px "Hind Siliguri", "Noto Sans Bengali", sans-serif'
-  ctx.fillStyle = '#fde68a'
+  ctx.fillStyle = '#e0aa3e'
   ctx.fillText(subtitle, W / 2, 92)
 
   const colX = [30, 150, 330, 510, 690, 870, 1050] // তারিখ + 6 times (right-ish anchors)
   const headers = ['তারিখ', ...COLUMNS.map((c) => c.label)]
-  ctx.fillStyle = '#f3efe4'
+  ctx.fillStyle = '#edf0ea'
   ctx.fillRect(0, titleH, W, headH)
-  ctx.fillStyle = '#0b5d3b'
-  ctx.font = '700 26px "Hind Siliguri", "Noto Sans Bengali", sans-serif'
+  ctx.fillStyle = '#07573c'
+  ctx.font = '600 26px "Hind Siliguri", "Noto Sans Bengali", sans-serif'
   headers.forEach((h, i) => {
     ctx.textAlign = i === 0 ? 'left' : 'center'
     ctx.fillText(h, i === 0 ? colX[0] : colX[i], titleH + 38)
@@ -81,17 +82,17 @@ function downloadPng(rows: CalendarDay[], title: string, subtitle: string) {
   rows.forEach((r, ri) => {
     const y = titleH + headH + ri * rowH
     if (ri % 2 === 1) {
-      ctx.fillStyle = '#faf7ef'
+      ctx.fillStyle = '#f5f6f2'
       ctx.fillRect(0, y, W, rowH)
     }
-    ctx.fillStyle = '#1c2b24'
+    ctx.fillStyle = '#1e2621'
     ctx.textAlign = 'left'
     ctx.fillText(bn(r.day), colX[0], y + 32)
     ctx.textAlign = 'center'
     COLUMNS.forEach((c, ci) => {
       ctx.fillText(formatTime12(r[c.key]), colX[ci + 1], y + 32)
     })
-    ctx.strokeStyle = '#e5dfcf'
+    ctx.strokeStyle = 'rgba(30, 38, 33, 0.12)'
     ctx.beginPath()
     ctx.moveTo(0, y + rowH)
     ctx.lineTo(W, y + rowH)
@@ -204,7 +205,7 @@ export default function CalendarPage({ location }: Props) {
                 className="btn-primary"
                 onClick={() => downloadPng(rows, `নামাজের সময়সূচি — ${monthLabel}`, `${location.label} · Karachi পদ্ধতি, হানাফি আসর`)}
               >
-                🖼️ ছবি (PNG) ডাউনলোড
+                <Icon name="image" size={18} /> ছবি (PNG) ডাউনলোড
               </button>
               <button type="button" className="btn-ghost" onClick={() => downloadCsv(rows, ym)}>
                 CSV ডাউনলোড

@@ -9,6 +9,8 @@ import AmolTab from './components/AmolTab'
 import StatsTab from './components/StatsTab'
 import DuaLibrary from './components/DuaLibrary'
 import DailyCard from './components/DailyCard'
+import Icon from './components/Icon'
+import GeoDivider from './components/GeoDivider'
 import HamburgerMenu, { PAGE_TITLES, type Page } from './components/HamburgerMenu'
 import QazaPage from './pages/QazaPage'
 import RamadanPage from './pages/RamadanPage'
@@ -225,11 +227,11 @@ export default function App() {
       ) : (
         <header className="page-head">
           <button type="button" className="page-back" onClick={() => navigate('home')}>
-            ← ফিরুন
+            <Icon name="arrow-left" size={16} /> ফিরুন
           </button>
           <span className="page-title">{PAGE_TITLES[page]}</span>
           <button type="button" className="page-menu-btn" onClick={() => setMenuOpen(true)} aria-label="মেনু খুলুন">
-            ☰
+            <Icon name="menu" size={20} />
           </button>
         </header>
       )}
@@ -250,24 +252,25 @@ export default function App() {
                   activeProfileId={profiles.activeId}
                   onSwitchProfile={switchProfile}
                 />
+                <GeoDivider />
                 <section className="card">
-                  <h2>🌙 তাহাজ্জুদ ও বিতর</h2>
+                  <h2 className="h2-icon"><Icon name="moon" size={20} /> তাহাজ্জুদ ও বিতর</h2>
                   <p className="muted">
                     রাতের শেষ তৃতীয়াংশ শুরু {lastThird ? formatTime12(lastThird) : '…'} — এই সময়ে
                     তাহাজ্জুদ পড়া সবচেয়ে ফজিলতপূর্ণ।
                   </p>
-                  <p className="muted toggle-hint">পড়ে থাকলে বোতামে ট্যাপ করুন।</p>
+                  <p className="muted toggle-hint">পড়ে থাকলে বোতামে ট্যাপ করুন</p>
                   <div className="toggle-row">
                     <button type="button" className={`toggle-btn ${today.tahajjud ? 'on' : ''}`} aria-pressed={today.tahajjud} onClick={() => changeLog({ ...today, tahajjud: !today.tahajjud })}>
                       {today.tahajjud ? (
                         <>
                           <span className="toggle-state">আবার ট্যাপ করলে উঠে যাবে</span>
-                          <span className="toggle-action">✓ তাহাজ্জুদ পড়া হয়েছে</span>
+                          <span className="toggle-action"><Icon name="check" size={17} /> তাহাজ্জুদ পড়া হয়েছে</span>
                         </>
                       ) : (
                         <>
                           <span className="toggle-state">পড়া হয়নি</span>
-                          <span className="toggle-action">○ 🌙 তাহাজ্জুদ পড়েছি</span>
+                          <span className="toggle-action"><Icon name="circle" size={17} /> তাহাজ্জুদ পড়েছি</span>
                         </>
                       )}
                     </button>
@@ -275,12 +278,12 @@ export default function App() {
                       {today.witr ? (
                         <>
                           <span className="toggle-state">আবার ট্যাপ করলে উঠে যাবে</span>
-                          <span className="toggle-action">✓ বিতর পড়া হয়েছে</span>
+                          <span className="toggle-action"><Icon name="check" size={17} /> বিতর পড়া হয়েছে</span>
                         </>
                       ) : (
                         <>
                           <span className="toggle-state">পড়া হয়নি</span>
-                          <span className="toggle-action">○ বিতর পড়েছি</span>
+                          <span className="toggle-action"><Icon name="circle" size={17} /> বিতর পড়েছি</span>
                         </>
                       )}
                     </button>
@@ -332,6 +335,7 @@ export default function App() {
           />
         )}
 
+        <GeoDivider />
         <p className="footer">নামাজের সময়: Aladhan API · কোনো বিজ্ঞাপন নেই, তথ্য শুধু আপনার ডিভাইসেই থাকে</p>
       </main>
 

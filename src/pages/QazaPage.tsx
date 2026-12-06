@@ -11,6 +11,7 @@ import {
   toBanglaDigits,
   type QazaState,
 } from '../lib/storage'
+import Icon from '../components/Icon'
 
 const bn = (n: number) => toBanglaDigits(String(n))
 
@@ -107,7 +108,7 @@ export default function QazaPage() {
                   disabled={remaining[p.key] <= 0}
                   onClick={() => markDone(p.key, 1)}
                 >
-                  ✓ কাজা পড়লাম
+                  <Icon name="check" size={17} /> কাজা পড়লাম
                 </button>
                 <button
                   type="button"
@@ -116,7 +117,7 @@ export default function QazaPage() {
                   onClick={() => markDone(p.key, -1)}
                   aria-label={`${p.bn} কাজা পড়া এক ধাপ ফেরত নিন`}
                 >
-                  ↩
+                  <Icon name="undo" size={16} />
                 </button>
               </div>
               <div className="qaza-done-line">পড়া হয়েছে {bn(qaza.done[p.key])} ওয়াক্ত</div>
@@ -175,7 +176,7 @@ export default function QazaPage() {
             মিলিয়ে পড়লে হিসাব সহজ থাকে।
           </p>
         ) : (
-          <p className="gentle">আলহামদুলিল্লাহ! হিসাব অনুযায়ী কোনো কাজা বাকি নেই। 🌙</p>
+          <p className="gentle">আলহামদুলিল্লাহ, হিসাব অনুযায়ী কোনো কাজা বাকি নেই</p>
         )}
       </section>
     </div>

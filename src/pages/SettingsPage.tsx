@@ -15,6 +15,7 @@ import {
   type ReminderSettings,
   type Theme,
 } from '../lib/storage'
+import Icon from '../components/Icon'
 
 interface Props {
   reminders: ReminderSettings
@@ -57,8 +58,8 @@ export default function SettingsPage({
     const ok = await sendTestNotification()
     setTestMsg(
       ok
-        ? 'টেস্ট নোটিফিকেশন পাঠানো হয়েছে — ওপরে/bar-এ দেখুন।'
-        : 'নোটিফিকেশন পাঠানো যায়নি — আগে অনুমতি দিন, তারপর আবার চেষ্টা করুন।',
+        ? 'টেস্ট নোটিফিকেশন পাঠানো হয়েছে — নোটিফিকেশন বার-এ দেখুন'
+        : 'নোটিফিকেশন পাঠানো যায়নি — আগে অনুমতি দিন, তারপর আবার চেষ্টা করুন',
     )
   }
 
@@ -95,7 +96,7 @@ export default function SettingsPage({
   return (
     <div className="page-stack">
       <section className="card">
-        <h2>🔔 রিমাইন্ডার</h2>
+        <h2 className="h2-icon"><Icon name="bell" size={20} /> রিমাইন্ডার</h2>
         <p className="muted">
           ওয়াক্ত শুরু হওয়ার আগে এবং জামাতের আগে নোটিফিকেশন পাবেন। ওয়েব সংস্করণে
           রিমাইন্ডার তখনই আসে যখন অ্যাপ/ট্যাব খোলা থাকে; Android অ্যাপে অ্যাপ বন্ধ
@@ -121,7 +122,7 @@ export default function SettingsPage({
             )}
           </>
         ) : (
-          <p className="gentle" style={{ marginTop: 0 }}>✓ নোটিফিকেশনের অনুমতি দেওয়া আছে।</p>
+          <p className="gentle" style={{ marginTop: 0 }}>নোটিফিকেশনের অনুমতি দেওয়া আছে</p>
         )}
 
         <label className="amol-item" style={{ marginTop: 12 }}>
@@ -182,19 +183,19 @@ export default function SettingsPage({
                 })
               }
             >
-              {reminders.perPrayer[p.key] ? '✓ ' : ''}{p.bn}
+              {reminders.perPrayer[p.key] ? <Icon name="check" size={14} /> : ''}{p.bn}
             </button>
           ))}
         </div>
 
         <button type="button" className="btn-ghost" onClick={runTest}>
-          🔔 টেস্ট নোটিফিকেশন পাঠান
+          <Icon name="bell" size={16} /> টেস্ট নোটিফিকেশন পাঠান
         </button>
         {testMsg && <p className="gentle">{testMsg}</p>}
       </section>
 
       <section className="card">
-        <h2>🎨 থিম ও লোকেশন</h2>
+        <h2 className="h2-icon"><Icon name="palette" size={20} /> থিম ও লোকেশন</h2>
         <div className="setting-row">
           <span>বর্তমান থিম: <strong>{themeLabel}</strong></span>
           <button type="button" className="btn-mini" onClick={onToggleTheme}>বদলান</button>
@@ -208,7 +209,8 @@ export default function SettingsPage({
               aria-pressed={theme === t}
               onClick={() => onSetTheme(t)}
             >
-              {t === 'system' ? '📱 ফোন অনুযায়ী' : t === 'light' ? '☀️ লাইট' : '🌙 ডার্ক'}
+              <Icon name={t === 'system' ? 'smartphone' : t === 'light' ? 'sun' : 'moon'} size={15} />
+              {t === 'system' ? 'ফোন অনুযায়ী' : t === 'light' ? 'লাইট' : 'ডার্ক'}
             </button>
           ))}
         </div>
@@ -219,7 +221,7 @@ export default function SettingsPage({
       </section>
 
       <section className="card">
-        <h2>💾 ব্যাকআপ ও রিস্টোর</h2>
+        <h2 className="h2-icon"><Icon name="save" size={20} /> ব্যাকআপ ও রিস্টোর</h2>
         <p className="muted">
           সব তথ্য (নামাজের হিসাব, জামাতের সময়, প্রোফাইল, কাজা, সেটিংস) একটি JSON
           ফাইলে নামিয়ে রাখুন। ফোন বদলালে বা ব্রাউজারের তথ্য মুছে গেলে ওই ফাইল
@@ -229,7 +231,7 @@ export default function SettingsPage({
           <p className="muted">সর্বশেষ ব্যাকআপ: {banglaDate(new Date(lastBackup))}</p>
         )}
         <button type="button" className="btn-primary" onClick={doExport}>
-          ⬇️ ব্যাকআপ ডাউনলোড করুন
+          <Icon name="download" size={18} /> ব্যাকআপ ডাউনলোড করুন
         </button>
         <input
           ref={fileRef}
@@ -246,13 +248,13 @@ export default function SettingsPage({
           }}
         />
         <button type="button" className="btn-ghost" onClick={() => fileRef.current?.click()}>
-          ⬆️ ব্যাকআপ ফাইল থেকে রিস্টোর করুন
+          <Icon name="upload" size={16} /> ব্যাকআপ ফাইল থেকে রিস্টোর করুন
         </button>
         {backupMsg && <p className="gentle">{backupMsg}</p>}
       </section>
 
       <section className="card">
-        <h2>ℹ️ সম্পর্কিত</h2>
+        <h2>সম্পর্কিত</h2>
         <p className="muted">
           সালাত ট্র্যাকার — দৈনন্দিন নামাজের হিসাব রাখার সহজ অ্যাপ। নামাজের সময়
           Aladhan API থেকে আসে (Karachi পদ্ধতি, হানাফি আসর — বাংলাদেশের মসজিদের

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import type { DayLog } from '../lib/types'
 import { PRAYERS } from '../lib/types'
 import { dateKey, getAllDays, toBanglaDigits } from '../lib/storage'
+import Icon from './Icon'
 
 function countPrayed(log: DayLog | undefined): number {
   if (!log) return 0
@@ -148,7 +149,7 @@ export default function StatsTab() {
             <svg width="110" height="110" viewBox="0 0 110 110" role="img" aria-label={`গড় স্কোর ${toBanglaDigits(String(avgScore))}`}>
               <circle cx="55" cy="55" r="46" fill="none" stroke="var(--card-2)" strokeWidth="10" />
               <circle
-                cx="55" cy="55" r="46" fill="none" stroke="var(--green-3)" strokeWidth="10" strokeLinecap="round"
+                cx="55" cy="55" r="46" fill="none" stroke="var(--accent)" strokeWidth="10" strokeLinecap="round"
                 strokeDasharray={2 * Math.PI * 46} strokeDashoffset={2 * Math.PI * 46 * (1 - avgScore / 100)}
                 transform="rotate(-90 55 55)"
               />
@@ -159,25 +160,28 @@ export default function StatsTab() {
             </div>
           </div>
           <div>
-            <div style={{ fontWeight: 700, fontSize: 18 }}>{scoreLabel(avgScore)}</div>
+            <div className="score-head">{scoreLabel(avgScore)}</div>
             <p className="muted" style={{ margin: '4px 0 0' }}>
               জামাত ২০ · একা ১৫ · কাজা ৮ — জামাতে পড়লে স্কোর সবচেয়ে বেশি বাড়ে।
             </p>
-            <div style={{ fontSize: 15 }}>
-              🔥 স্ট্রিক <strong>{toBanglaDigits(String(streakInfo.current))} দিন</strong> · সেরা{' '}
-              <strong>{toBanglaDigits(String(streakInfo.best))} দিন</strong>
+            <div className="streak-line">
+              <Icon name="flame" size={18} />
+              <span>
+                স্ট্রিক <strong>{toBanglaDigits(String(streakInfo.current))} দিন</strong> · সেরা{' '}
+                <strong>{toBanglaDigits(String(streakInfo.best))} দিন</strong>
+              </span>
             </div>
           </div>
         </div>
         <div className="badge-row">
           {BADGES.map((b) => (
             <span key={b.days} className={`badge ${streakInfo.best >= b.days ? 'earned' : ''}`}>
-              {streakInfo.best >= b.days ? '🏅 ' : '🔒 '}{b.label}
+              <Icon name={streakInfo.best >= b.days ? 'award' : 'lock'} size={15} /> {b.label}
             </span>
           ))}
         </div>
         <p className="gentle">
-          একদিন মিস মানেই শেষ নয় — স্ট্রিক ভাঙলেও আপনার আগের আমলগুলো থেকে যায়। পরের নামাজ থেকে আবার শুরু করুন। 🤲
+          একদিন মিস মানেই শেষ নয় — স্ট্রিক ভাঙলেও আপনার আগের আমলগুলো থেকে যায়। পরের নামাজ থেকে আবার শুরু করুন
         </p>
       </section>
 
@@ -210,9 +214,9 @@ export default function StatsTab() {
         <div className="radar-wrap">
           <svg width="220" height="210" viewBox="0 0 220 210" role="img" aria-label="পাঁচ ওয়াক্তের রাডার চার্ট">
             <polygon points={radarOuter} fill="none" stroke="var(--border)" strokeWidth="1.5" />
-            <polygon points={radarInner} fill="rgba(16,185,129,.35)" stroke="var(--green-3)" strokeWidth="2" />
+            <polygon points={radarInner} fill="var(--accent)" fillOpacity={0.16} stroke="var(--accent)" strokeWidth="2" />
             {radar.map((r) => (
-              <text key={r.bn} x={110 + 90 * Math.cos(r.angle)} y={105 + 90 * Math.sin(r.angle)} textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--text)">
+              <text key={r.bn} x={110 + 90 * Math.cos(r.angle)} y={105 + 90 * Math.sin(r.angle)} textAnchor="middle" fontSize="13" fontWeight="600" fill="var(--text)">
                 {r.bn}
               </text>
             ))}

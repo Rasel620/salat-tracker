@@ -43,7 +43,7 @@ export function buildReminderEvents(
       prayer: p.key,
       kind: 'waqt',
       atMins: toMinutes(waqtAt),
-      title: `⏰ ${p.bn} নামাজের রিমাইন্ডার`,
+      title: `${p.bn} নামাজের রিমাইন্ডার`,
       body: `${p.bn} ওয়াক্ত শুরু হতে ${toBanglaDigits(String(settings.waqtBefore))} মিনিট বাকি — ওয়াক্ত শুরু ${formatTime12(times[p.key])}।`,
     })
     const jamaatAt = addMinutes(jamaat[p.key], -settings.jamaatBefore)
@@ -52,7 +52,7 @@ export function buildReminderEvents(
       prayer: p.key,
       kind: 'jamaat',
       atMins: toMinutes(jamaatAt),
-      title: `🕌 ${p.bn} জামাতের রিমাইন্ডার`,
+      title: `${p.bn} জামাতের রিমাইন্ডার`,
       body: `${p.bn} জামাত শুরু হতে ${toBanglaDigits(String(settings.jamaatBefore))} মিনিট বাকি — জামাত ${formatTime12(jamaat[p.key])}। মসজিদের দিকে রওনা হওয়ার সময় হয়েছে।`,
     })
   }
@@ -103,7 +103,7 @@ export async function sendTestNotification(): Promise<boolean> {
       if (perm.display !== 'granted') return false
       await mod.LocalNotifications.schedule({
         notifications: [
-          { id: 999001, title: '🔔 টেস্ট রিমাইন্ডার', body: 'আলহামদুলিল্লাহ! রিমাইন্ডার ঠিকমতো কাজ করছে।', schedule: { at: new Date(Date.now() + 1500) } },
+          { id: 999001, title: 'টেস্ট রিমাইন্ডার', body: 'আলহামদুলিল্লাহ, রিমাইন্ডার ঠিকমতো কাজ করছে', schedule: { at: new Date(Date.now() + 1500) } },
         ],
       })
       return true
@@ -111,7 +111,7 @@ export async function sendTestNotification(): Promise<boolean> {
       return false
     }
   }
-  return fireWebNotification('🔔 টেস্ট রিমাইন্ডার', 'আলহামদুলিল্লাহ! রিমাইন্ডার ঠিকমতো কাজ করছে।')
+  return fireWebNotification('টেস্ট রিমাইন্ডার', 'আলহামদুলিল্লাহ, রিমাইন্ডার ঠিকমতো কাজ করছে')
 }
 
 /** Native only: (re)schedule today's remaining reminders with the

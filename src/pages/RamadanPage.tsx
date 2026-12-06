@@ -9,6 +9,7 @@ import {
   toBanglaDigits,
   type RamadanState,
 } from '../lib/storage'
+import Icon from '../components/Icon'
 
 const bn = (n: number) => toBanglaDigits(String(n))
 
@@ -88,7 +89,7 @@ export default function RamadanPage({ times }: Props) {
   return (
     <div className="page-stack">
       {isRamadan && (
-        <div className="ramadan-banner">🌙 রমজান চলছে — আলহামদুলিল্লাহ! আল্লাহ আমাদের রোজা ও ইবাদত কবুল করুন।</div>
+        <div className="ramadan-banner"><Icon name="moon" size={20} /> রমজান চলছে — আলহামদুলিল্লাহ। আল্লাহ আমাদের রোজা ও ইবাদত কবুল করুন</div>
       )}
 
       <section className="card">
@@ -151,12 +152,12 @@ export default function RamadanPage({ times }: Props) {
             {selFasting ? (
               <>
                 <span className="toggle-state">আবার ট্যাপ করলে উঠে যাবে</span>
-                <span className="toggle-action">✓ রোজা রাখা হয়েছে</span>
+                <span className="toggle-action"><Icon name="check" size={17} /> রোজা রাখা হয়েছে</span>
               </>
             ) : (
               <>
                 <span className="toggle-state">রোজা mark করা হয়নি</span>
-                <span className="toggle-action">○ রোজা রেখেছি</span>
+                <span className="toggle-action"><Icon name="circle" size={17} /> রোজা রেখেছি</span>
               </>
             )}
           </button>
@@ -164,10 +165,10 @@ export default function RamadanPage({ times }: Props) {
             <span className="tarabi-label">তারাবি (রাকাত)</span>
             <span className="stepper">
               <button type="button" className="step-btn" aria-label="তারাবি কমান"
-                onClick={() => update({ ...state, tarabi: { ...state.tarabi, [selected]: Math.max(0, selTarabi - 2) } })}>−</button>
+                onClick={() => update({ ...state, tarabi: { ...state.tarabi, [selected]: Math.max(0, selTarabi - 2) } })}><Icon name="minus" size={19} /></button>
               <span className="step-val">{bn(selTarabi)}</span>
               <button type="button" className="step-btn" aria-label="তারাবি বাড়ান"
-                onClick={() => update({ ...state, tarabi: { ...state.tarabi, [selected]: Math.min(20, selTarabi + 2) } })}>+</button>
+                onClick={() => update({ ...state, tarabi: { ...state.tarabi, [selected]: Math.min(20, selTarabi + 2) } })}><Icon name="plus" size={19} /></button>
             </span>
           </div>
           <p className="muted" style={{ margin: 0 }}>তারাবি ২ রাকাত করে বাড়ে-কমে, সর্বোচ্চ ২০ রাকাত।</p>

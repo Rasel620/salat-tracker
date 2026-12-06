@@ -4,6 +4,7 @@ import { PRAYERS } from '../lib/types'
 import { banglaDate, formatTime12, toBanglaDigits } from '../lib/storage'
 import { formatCountdown, toMinutes, waqtEnd } from '../lib/prayerApi'
 import type { Theme } from '../lib/storage'
+import Icon from './Icon'
 
 interface Props {
   times: PrayerTimes | null
@@ -119,15 +120,15 @@ export default function Hero({ times, jamaat, locationLabel, doneCount, onPickLo
           <div className="hero-date">{banglaDate()}</div>
           {times?.hijri && <div className="hero-hijri">{times.hijri}</div>}
           <button className="loc-btn" onClick={onPickLocation} type="button">
-            📍 {locationLabel} · বদলান
+            <Icon name="location-pin" size={16} /> {locationLabel} · বদলান
           </button>
         </div>
         <div className="hero-actions">
           <button className="theme-btn" onClick={onToggleTheme} type="button" aria-label="ডার্ক মোড বদলান" title="ডার্ক / লাইট মোড">
-            {theme === 'dark' ? '☀️' : '🌙'}
+            <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={20} />
           </button>
           <button className="theme-btn" onClick={onOpenMenu} type="button" aria-label="মেনু খুলুন" title="মেনু">
-            ☰
+            <Icon name="menu" size={20} />
           </button>
         </div>
       </div>
@@ -139,7 +140,7 @@ export default function Hero({ times, jamaat, locationLabel, doneCount, onPickLo
               <svg width="150" height="150" viewBox="0 0 150 150" role="img" aria-label={`পরবর্তী নামাজ ${nextWaqt.label}, ${nextWaqt.countdown} বাকি`}>
                 <circle cx="75" cy="75" r={R} fill="none" stroke="rgba(255,255,255,.25)" strokeWidth="8" />
                 <circle
-                  cx="75" cy="75" r={R} fill="none" stroke="#fbbf24" strokeWidth="8"
+                  cx="75" cy="75" r={R} fill="none" stroke="var(--gold)" strokeWidth="8"
                   strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C - C * pct}
                   transform="rotate(-90 75 75)"
                 />
@@ -157,12 +158,12 @@ export default function Hero({ times, jamaat, locationLabel, doneCount, onPickLo
             <div className="next-box">
               <div className="next-label">ওয়াক্ত শুরু</div>
               <div className="next-time">{formatTime12(nextWaqt.time)}</div>
-              <div className="countdown">⏳ {toBanglaDigits(nextWaqt.countdown)}</div>
+              <div className="countdown"><Icon name="hourglass" size={14} /> {toBanglaDigits(nextWaqt.countdown)}</div>
             </div>
             <div className="next-box">
               <div className="next-label">জামাত · {nextJamaat.label}</div>
               <div className="next-time">{formatTime12(nextJamaat.time)}</div>
-              <div className="countdown">⏳ {toBanglaDigits(nextJamaat.countdown)}</div>
+              <div className="countdown"><Icon name="hourglass" size={14} /> {toBanglaDigits(nextJamaat.countdown)}</div>
             </div>
           </div>
           {current ? (
@@ -182,7 +183,7 @@ export default function Hero({ times, jamaat, locationLabel, doneCount, onPickLo
             <div className="current-waqt">আজকের ফজরের ওয়াক্ত এখনো শুরু হয়নি</div>
           )}
           <div className="hero-progress">
-            আজ ৫ ওয়াক্তের মধ্যে {toBanglaDigits(String(doneCount))}টি পড়া হয়েছে {doneCount === 5 ? '· আলহামদুলিল্লাহ 🌙' : ''}
+            আজ ৫ ওয়াক্তের মধ্যে {toBanglaDigits(String(doneCount))}টি পড়া হয়েছে {doneCount === 5 ? '· আলহামদুলিল্লাহ' : ''}
           </div>
         </>
       ) : (

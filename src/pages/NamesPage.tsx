@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { NAMES_99 } from '../lib/names99'
 import { toBanglaDigits } from '../lib/storage'
+import Icon from '../components/Icon'
 
 const bn = (n: number) => toBanglaDigits(String(n))
 
@@ -30,7 +31,7 @@ export default function NamesPage() {
     <div className="page-stack">
       <section className="card name-today">
         <div className="daily-head">
-          <span className="daily-badge">আজকের নাম · {bn(todayIdx + 1)}/৯৯</span>
+          <span className="daily-badge"><Icon name="sparkles" size={15} /> আজকের নাম · {bn(todayIdx + 1)}/৯৯</span>
         </div>
         <div className="name-today-name">{today.bn}</div>
         <div className="name-today-meaning">{today.meaning}</div>
@@ -42,6 +43,7 @@ export default function NamesPage() {
       <section className="card">
         <h2>সব নাম (৯৯টি)</h2>
         <div className="dua-search">
+          <span className="search-ic" aria-hidden><Icon name="search" size={18} /></span>
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}

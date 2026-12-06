@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { DayLog } from '../lib/types'
 import { AMOL_ITEMS, ZIKIRS } from '../lib/types'
 import { clampZikir, clampZikirCount, toBanglaDigits } from '../lib/storage'
+import Icon from './Icon'
 
 interface Props {
   log: DayLog
@@ -95,30 +96,34 @@ export default function AmolTab({ log, onChange }: Props) {
         <div className="lantern-wrap">
           <svg className="lantern" width="72" height="96" viewBox="0 0 72 96" role="img" aria-label={`লণ্ঠন ${Math.round(lanternLit * 100)}% জ্বলছে`}>
             <path d="M36 4 L44 12 H28 Z" fill="var(--gold)" />
-            <rect x="24" y="12" width="24" height="8" rx="3" fill="var(--green)" />
-            <path d="M20 20 H52 L58 78 Q58 88 48 88 H24 Q14 88 14 78 Z" fill="none" stroke="var(--green)" strokeWidth="3" />
+            <rect x="24" y="12" width="24" height="8" rx="3" fill="var(--accent)" />
+            <path d="M20 20 H52 L58 78 Q58 88 48 88 H24 Q14 88 14 78 Z" fill="none" stroke="var(--accent)" strokeWidth="3" />
             <ellipse
               className="lantern-flame"
               cx="36" cy="56" rx="13" ry="20"
-              fill="#fbbf24"
+              fill="var(--gold)"
               opacity={0.25 + lanternLit * 0.75}
             />
-            <circle cx="36" cy="56" r="7" fill="#f59e0b" opacity={lanternLit > 0 ? 1 : 0.25} />
+            <circle cx="36" cy="56" r="7" fill="var(--amber)" opacity={lanternLit > 0 ? 1 : 0.25} />
             <text x="36" y="98" textAnchor="middle" fontSize="0" fill="none" />
           </svg>
           <div>
-            <div style={{ fontWeight: 700, fontSize: 17 }}>
+            <div className="lantern-title">
               {doneAmol === 0
-                ? 'লণ্ঠনটি এখনো নিভে আছে — একটি আমল দিয়ে শুরু করুন 🕯️'
+                ? 'লণ্ঠনটি এখনো নিভে আছে — একটি আমল দিয়ে শুরু করুন'
                 : doneAmol === totalAmol
-                  ? 'আলহামদুলিল্লাহ! লণ্ঠন পুরো জ্বলছে ✨'
+                  ? 'আলহামদুলিল্লাহ, লণ্ঠন পুরো জ্বলছে'
                   : `লণ্ঠন ${toBanglaDigits(String(Math.round(lanternLit * 100)))}% জ্বলছে — আরও ${toBanglaDigits(String(totalAmol - doneAmol))}টি আমল বাকি`}
             </div>
             <div className="muted" style={{ margin: '4px 0 0' }}>
               প্রতিটি আমলে লণ্ঠন আরও উজ্জ্বল হয়। মিস হলে লণ্ঠন নিভে যায় না — কাল আবার জ্বালান।
             </div>
             <div className="lantern-stars" aria-hidden>
-              {'★'.repeat(doneAmol)}{'☆'.repeat(totalAmol - doneAmol)}
+              {Array.from({ length: totalAmol }, (_, i) => (
+                <span key={i} className={i < doneAmol ? 'lit' : ''}>
+                  <Icon name="star" size={14} filled={i < doneAmol} />
+                </span>
+              ))}
             </div>
           </div>
         </div>
@@ -187,7 +192,7 @@ export default function AmolTab({ log, onChange }: Props) {
             )}
           </button>
           <button type="button" className="btn-ghost" style={{ width: 'auto', marginTop: 0 }} onClick={() => resetZikir(z.id)}>
-            ↺ {z.bn} রিসেট করুন
+            <Icon name="refresh" size={16} /> {z.bn} রিসেট করুন
           </button>
         </div>
         <div className="zikir-list">
@@ -201,8 +206,8 @@ export default function AmolTab({ log, onChange }: Props) {
                   <span className="zikir-ar">{x.arabic}</span>
                   <span className="zikir-bn">{x.bn} · লক্ষ্য {toBanglaDigits(String(x.target))} · {toBanglaDigits(String(pct))}%</span>
                 </button>
-                <div className="zikir-count">{done ? '✓ ' : ''}{toBanglaDigits(String(count))}</div>
-                <button type="button" className="zikir-reset" onClick={() => resetZikir(x.id)} aria-label="রিসেট">↺</button>
+                <div className="zikir-count">{done ? <Icon name="check" size={16} /> : ''}{toBanglaDigits(String(count))}</div>
+                <button type="button" className="zikir-reset" onClick={() => resetZikir(x.id)} aria-label="রিসেট"><Icon name="refresh" size={17} /></button>
               </div>
             )
           })}

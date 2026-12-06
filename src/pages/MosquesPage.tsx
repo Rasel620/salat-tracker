@@ -3,6 +3,7 @@ import { Geolocation } from '@capacitor/geolocation'
 import type { LocationSetting } from '../lib/types'
 import { CITIES } from '../lib/types'
 import { toBanglaDigits } from '../lib/storage'
+import Icon from '../components/Icon'
 
 interface Props {
   location: LocationSetting
@@ -140,12 +141,12 @@ export default function MosquesPage({ location }: Props) {
               বর্তমান লোকেশন ({location.label})-এর সঠিক অবস্থান জানা নেই — GPS দিয়ে খুঁজুন।
             </p>
             <button type="button" className="btn-primary" onClick={useGps}>
-              📍 GPS দিয়ে আমার আশেপাশে খুঁজুন
+              <Icon name="locate" size={18} /> GPS দিয়ে আমার আশেপাশে খুঁজুন
             </button>
           </>
         ) : (
           <button type="button" className="btn-ghost" style={{ marginTop: 0 }} onClick={useGps}>
-            📍 GPS দিয়ে আবার খুঁজুন
+            <Icon name="locate" size={16} /> GPS দিয়ে আবার খুঁজুন
           </button>
         )}
         {error && <p className="error">{error}</p>}
@@ -160,7 +161,7 @@ export default function MosquesPage({ location }: Props) {
           {results.map((m, i) => (
             <div key={`${m.name}-${i}`} className="mosque-row">
               <div className="mosque-info">
-                <span className="mosque-name">🕌 {m.name}</span>
+                <span className="mosque-name"><Icon name="mosque" size={20} /> {m.name}</span>
                 <span className="mosque-dist">{formatDistance(m.distanceKm)} দূরে</span>
               </div>
               <a

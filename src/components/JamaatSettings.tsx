@@ -1,6 +1,7 @@
 import type { JamaatTimes, MosqueProfile, PrayerKey } from '../lib/types'
 import { DEFAULT_JAMAAT_TIMES, PRAYERS } from '../lib/types'
 import TimePicker12 from './TimePicker12'
+import Icon from './Icon'
 
 interface Props {
   jamaat: JamaatTimes
@@ -45,7 +46,7 @@ export default function JamaatSettings({
               aria-pressed={p.id === activeProfileId}
               onClick={() => onSwitchProfile(p.id)}
             >
-              🕌 {p.name}
+              <Icon name="mosque" size={16} /> {p.name}
             </button>
           ))}
         </div>

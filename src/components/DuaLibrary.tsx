@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { DUAS, SURAS, ZIKIRS } from '../lib/types'
 import { getBookmarks, saveBookmarks, toBanglaDigits } from '../lib/storage'
+import Icon from './Icon'
 
 const CATS: Record<string, string> = {
   'ঘুম থেকে ওঠার দোয়া': 'সকাল-সন্ধ্যা',
@@ -48,7 +49,7 @@ export default function DuaLibrary() {
   return (
     <div>
       <section className="dua-day">
-        <h2 style={{ margin: '0 0 4px', color: '#fff' }}>🤲 আজকের দোয়া</h2>
+        <h2 className="h2-icon"><Icon name="hands-dua" size={20} /> আজকের দোয়া</h2>
         <div style={{ fontWeight: 700, fontSize: 17 }}>{duaOfDay.title}</div>
         <p className="dua-ar" style={{ fontSize }}>{duaOfDay.arabic}</p>
         <p style={{ margin: '4px 0' }}><strong>উচ্চারণ:</strong> {duaOfDay.translit}</p>
@@ -58,6 +59,7 @@ export default function DuaLibrary() {
       <section className="card">
         <h2>দোয়া লাইব্রেরি</h2>
         <div className="dua-search">
+          <span className="search-ic" aria-hidden><Icon name="search" size={18} /></span>
           <input
             type="search"
             value={query}
@@ -69,8 +71,7 @@ export default function DuaLibrary() {
         <div className="font-row">
           <span>আরবি অক্ষর</span>
           <input type="range" min={18} max={34} value={fontSize} aria-label="আরবি অক্ষরের আকার" onChange={(e) => setFontSize(Number(e.target.value))} />
-          <span>{toBanglaDigits(String(fontSize))}px</span>
-        </div>
+          <span>{toBanglaDigits(String(fontSize))}px</span>        </div>
         <div className="cat-chips">
           {ALL_CATS.map((c) => (
             <button key={c} type="button" className={`cat-chip ${cat === c ? 'active' : ''}`} onClick={() => setCat(c)}>
@@ -100,13 +101,16 @@ export default function DuaLibrary() {
                 <span style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                   <button
                     type="button"
-                    className="bookmark-btn"
+                    className={`bookmark-btn ${bookmarks.includes(d.title) ? 'on' : ''}`}
                     aria-label="বুকমার্ক"
+                    aria-pressed={bookmarks.includes(d.title)}
                     onClick={(e) => { e.stopPropagation(); toggleBookmark(d.title) }}
                   >
-                    {bookmarks.includes(d.title) ? '★' : '☆'}
+                    <Icon name="star" size={19} filled={bookmarks.includes(d.title)} />
                   </button>
-                  <span aria-hidden>{open === d.i ? '▴' : '▾'}</span>
+                  <span className="dua-chevron" aria-hidden>
+                    <Icon name={open === d.i ? 'chevron-up' : 'chevron-down'} size={18} />
+                  </span>
                 </span>
               </div>
               {open === d.i && (

@@ -9,6 +9,7 @@ import {
   toBanglaDigits,
   type FridayState,
 } from '../lib/storage'
+import Icon from '../components/Icon'
 
 const bn = (n: number) => toBanglaDigits(String(n))
 
@@ -89,7 +90,7 @@ export default function FridayPage({ times }: Props) {
   return (
     <div className="page-stack">
       <section className={`card ${kahfOpen ? 'kahf-open' : ''}`}>
-        <h2>📖 সূরা কাহফ</h2>
+        <h2 className="h2-icon"><Icon name="book-open" size={20} /> সূরা কাহফ</h2>
         {kahfOpen ? (
           <p className="gentle" style={{ marginTop: 0 }}>
             এখন সূরা কাহফ পড়ার সময় চলছে (বৃহস্পতিবার সূর্যাস্ত থেকে শুক্রবার সূর্যাস্ত পর্যন্ত)।
@@ -123,7 +124,7 @@ export default function FridayPage({ times }: Props) {
           ))}
         </div>
         {doneCount === FRIDAY_ITEMS.length && (
-          <p className="gentle">আলহামদুলিল্লাহ! জুমার সব প্রস্তুতি সম্পন্ন। ✨</p>
+          <p className="gentle">আলহামদুলিল্লাহ, জুমার সব প্রস্তুতি সম্পন্ন</p>
         )}
       </section>
 
@@ -151,7 +152,7 @@ export default function FridayPage({ times }: Props) {
             )}
           </button>
           <button type="button" className="btn-ghost" style={{ width: 'auto', marginTop: 0 }} onClick={resetDurood}>
-            ↺ দরুদ রিসেট করুন
+            <Icon name="refresh" size={16} /> দরুদ রিসেট করুন
           </button>
         </div>
       </section>

@@ -3,6 +3,7 @@ import type { PrayerKey, PrayerTimes } from '../lib/types'
 import { resolveJamaatTimes } from '../lib/prayerApi'
 import type { ProfilesState } from '../lib/storage'
 import JamaatSettings from '../components/JamaatSettings'
+import Icon from '../components/Icon'
 
 interface Props {
   state: ProfilesState
@@ -65,11 +66,11 @@ export default function ProfilesPage({
                   onClick={() => setSelectedId(p.id)}
                   aria-label={`${p.name} প্রোফাইল সম্পাদনা করুন`}
                 >
-                  <span className="profile-name">🕌 {p.name}</span>
+                  <span className="profile-name"><Icon name="mosque" size={20} /> {p.name}</span>
                   <span className="profile-sub">{isSelected ? 'সম্পাদনা হচ্ছে' : 'সময় দেখতে ট্যাপ করুন'}</span>
                 </button>
                 {isActive ? (
-                  <span className="profile-active-badge">✓ সক্রিয়</span>
+                  <span className="profile-active-badge"><Icon name="check" size={14} /> সক্রিয়</span>
                 ) : (
                   <button type="button" className="btn-mini" onClick={() => onSwitch(p.id)}>
                     সক্রিয় করুন
@@ -129,7 +130,7 @@ export default function ProfilesPage({
               }
             }}
           >
-            এই প্রোফাইল মুছে ফেলুন
+            <Icon name="trash" size={16} /> এই প্রোফাইল মুছে ফেলুন
           </button>
         )}
       </section>

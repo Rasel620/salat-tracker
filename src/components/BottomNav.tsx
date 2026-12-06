@@ -1,3 +1,5 @@
+import Icon from './Icon'
+
 export type Tab = 'namaz' | 'amol' | 'stats' | 'dua'
 
 interface Props {
@@ -6,10 +8,10 @@ interface Props {
 }
 
 const ITEMS: { key: Tab; label: string; icon: string }[] = [
-  { key: 'namaz', label: 'নামাজ', icon: '🕌' },
-  { key: 'amol', label: 'আমল', icon: '📖' },
-  { key: 'stats', label: 'পরিসংখ্যান', icon: '📊' },
-  { key: 'dua', label: 'দোয়া', icon: '🤲' },
+  { key: 'namaz', label: 'নামাজ', icon: 'mosque' },
+  { key: 'amol', label: 'আমল', icon: 'book-open' },
+  { key: 'stats', label: 'পরিসংখ্যান', icon: 'chart' },
+  { key: 'dua', label: 'দোয়া', icon: 'hands-dua' },
 ]
 
 export default function BottomNav({ tab, onChange }: Props) {
@@ -23,7 +25,9 @@ export default function BottomNav({ tab, onChange }: Props) {
           onClick={() => onChange(item.key)}
           aria-current={tab === item.key ? 'page' : undefined}
         >
-          <span className="nav-icon" aria-hidden>{item.icon}</span>
+          <span className="nav-icon" aria-hidden>
+            <Icon name={item.icon} size={22} />
+          </span>
           <span className="nav-label">{item.label}</span>
         </button>
       ))}

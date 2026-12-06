@@ -4,6 +4,7 @@ import { PRAYERS, STATUS_LINES } from '../lib/types'
 import { dateKey, formatTime12, getAllDays, toBanglaDigits } from '../lib/storage'
 import { toMinutes, waqtEnd } from '../lib/prayerApi'
 import TimePicker12 from './TimePicker12'
+import Icon from './Icon'
 
 interface Props {
   times: PrayerTimes | null
@@ -19,9 +20,9 @@ const ARABIC: Record<PrayerKey, string> = {
 }
 
 const LOG_OPTIONS: { key: Exclude<PrayerStatus, ''>; title: string; icon: string; hint: string }[] = [
-  { key: 'jamaat', title: 'জামাতে', icon: '🕌', hint: 'মসজিদে জামাতে পড়েছি' },
-  { key: 'eka', title: 'একা', icon: '🏠', hint: 'বাসায় একা পড়েছি' },
-  { key: 'qaza', title: 'কাজা', icon: '🔁', hint: 'পরে কাজা হিসেবে পড়েছি' },
+  { key: 'jamaat', title: 'জামাতে', icon: 'mosque', hint: 'মসজিদে জামাতে পড়েছি' },
+  { key: 'eka', title: 'একা', icon: 'home', hint: 'বাসায় একা পড়েছি' },
+  { key: 'qaza', title: 'কাজা', icon: 'repeat', hint: 'পরে কাজা হিসেবে পড়েছি' },
 ]
 
 export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange, onChangeJamaat }: Props) {
@@ -149,16 +150,16 @@ export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange,
                         title="জামাতের সময় বদলান"
                         onClick={(e) => { e.stopPropagation(); setEditing(p.key) }}
                       >
-                        {formatTime12(jamaat[p.key])} ✏️
+                        {formatTime12(jamaat[p.key])} <Icon name="edit" size={15} />
                       </span>
                     )}
                   </span>
                 </span>
               </span>
               {cur ? (
-                <span className={`prayer-status-line ${cur === 'hoyni' ? 'status-hoyni' : ''}`}>{STATUS_LINES[cur]}</span>
+                <span className={`prayer-status-line ${cur === 'hoyni' ? 'status-hoyni' : cur === 'qaza' ? 'status-qaza' : ''}`}>{STATUS_LINES[cur]}</span>
               ) : isCurrent ? (
-                <span className="prayer-hint" style={{ color: 'var(--green-2)' }}>● এখন পড়ার সময় — ট্যাপ করে লগ করুন</span>
+                <span className="prayer-hint" style={{ color: 'var(--accent-ink)' }}>এখন পড়ার সময় — ট্যাপ করে লগ করুন</span>
               ) : missed ? (
                 <span className="prayer-hint">ওয়াক্ত চলে গেছে — কাজা পড়ে নিন, ইনশাআল্লাহ পরের ওয়াক্ত থেকে আবার শুরু করুন</span>
               ) : (
@@ -172,11 +173,11 @@ export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange,
       {lastChange && (
         <div className="undo-row">
           <button type="button" className="btn-ghost" style={{ marginTop: 0 }} onClick={() => { onChange(lastChange.key, lastChange.prev); setLastChange(null) }}>
-            ↩️ ভুল হয়েছে? আগের অবস্থায় ফেরান
+            <Icon name="undo" size={16} /> ভুল হয়েছে? আগের অবস্থায় ফেরান
           </button>
         </div>
       )}
-      <p className="gentle">একদিন মিস মানেই শেষ নয় — পরের নামাজ থেকে আবার শুরু করুন। 🤲</p>
+      <p className="gentle">একদিন মিস মানেই শেষ নয় — পরের নামাজ থেকে আবার শুরু করুন</p>
 
       {sheet && sheetPrayer && (
         <div className="sheet-backdrop" onClick={() => setSheet(null)}>
@@ -195,12 +196,12 @@ export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange,
                   className={`log-opt ${status[sheetPrayer.key] === opt.key ? 'active' : ''}`}
                   onClick={() => pick(sheetPrayer.key, opt.key)}
                 >
-                  <span className="opt-icon" aria-hidden>{opt.icon}</span>
+                  <span className="opt-icon" aria-hidden><Icon name={opt.icon} size={24} /></span>
                   <span>{opt.title}<small>{opt.hint}</small></span>
                 </button>
               ))}
               <button type="button" className="log-opt" onClick={() => pick(sheetPrayer.key, 'hoyni')}>
-                <span className="opt-icon" aria-hidden>✕</span>
+                <span className="opt-icon" aria-hidden><Icon name="close" size={22} /></span>
                 <span>পড়া হয়নি<small>এই ওয়াক্ত পড়া হয়নি</small></span>
               </button>
             </div>
