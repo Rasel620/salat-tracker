@@ -68,7 +68,21 @@ function currentWaqt(times: PrayerTimes, now: Date): CurrentInfo | null {
   entries.forEach((e, i) => {
     if (e.mins <= mins) idx = i
   })
-  if (idx < 0) return null
+  if (idx < 0) {
+    // Before today's Fajr, last night's Isha is still running — it ends
+    // at today's Fajr. Returning null here made the hero claim no waqt
+    // was running at all ("আজকের ফজরের ওয়াক্ত এখনো শুরু হয়নি").
+    const fajr = entries[0]
+    const target = new Date(now)
+    target.setHours(Math.floor(fajr.mins / 60), fajr.mins % 60, 0, 0)
+    const diff = target.getTime() - now.getTime()
+    return {
+      key: 'isha' as PrayerKey,
+      label: 'ইশা',
+      end: times.fajr,
+      countdown: diff > 0 ? formatCountdown(diff) : null,
+    }
+  }
   const e = entries[idx]
   const end = waqtEnd(e.key, times, times.fajr)
   const endMins = toMinutes(end)

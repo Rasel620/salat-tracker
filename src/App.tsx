@@ -39,9 +39,13 @@ export default function App() {
 
   // Re-render every 30s so "current waqt" / missed hints / countdowns
   // update when a waqt boundary passes while the app is open, and roll
-  // the log over to the new day at midnight.
+  // the log over to the new day at midnight. A tick state is required:
+  // returning the same `today` object from the updater makes React bail
+  // out without re-rendering, so PrayerCard's hints went stale.
+  const [, setTick] = useState(0)
   useEffect(() => {
     const id = window.setInterval(() => {
+      setTick((t) => t + 1)
       const k = dateKey()
       setToday((prev) => (prev.date === k ? prev : getDay(k)))
     }, 30000)

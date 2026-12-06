@@ -92,12 +92,18 @@ export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange,
           const cur = status[p.key]
           const isAutoMaghrib = p.key === 'maghrib' && !jamaatRaw.maghrib
           const waqtStarted = times ? toMinutes(times[p.key]) <= nowMins : false
-          const missed = waqtStarted && !cur && p.key !== currentKey
+          // Fajr is the exception: its waqt ENDS at sunrise, long before
+          // Dhuhr starts. Without this, the Fajr row kept showing
+          // "এখন পড়ার সময়" all morning (currentKey stays 'fajr' until
+          // Dhuhr) while the hero correctly said Fajr's waqt was over.
+          const fajrEnded = p.key === 'fajr' && times ? nowMins >= toMinutes(times.sunrise) : false
+          const isCurrent = p.key === currentKey && !fajrEnded
+          const missed = waqtStarted && !cur && !isCurrent
           return (
             <button
               key={p.key}
               type="button"
-              className={`prayer-row ${cur ? 'done-' + cur : ''} ${p.key === currentKey && !cur ? 'current' : ''} ${missed ? 'missed' : ''}`}
+              className={`prayer-row ${cur ? 'done-' + cur : ''} ${isCurrent && !cur ? 'current' : ''} ${missed ? 'missed' : ''}`}
               onClick={() => setSheet(p.key)}
             >
               <span className="prayer-head">
@@ -151,7 +157,7 @@ export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange,
               </span>
               {cur ? (
                 <span className={`prayer-status-line ${cur === 'hoyni' ? 'status-hoyni' : ''}`}>{STATUS_LINES[cur]}</span>
-              ) : p.key === currentKey ? (
+              ) : isCurrent ? (
                 <span className="prayer-hint" style={{ color: 'var(--green-2)' }}>● এখন পড়ার সময় — ট্যাপ করে লগ করুন</span>
               ) : missed ? (
                 <span className="prayer-hint">ওয়াক্ত চলে গেছে — কাজা পড়ে নিন, ইনশাআল্লাহ পরের ওয়াক্ত থেকে আবার শুরু করুন</span>
