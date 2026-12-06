@@ -23,12 +23,30 @@ export default function App() {
   const [jamaatTimes, setJamaatTimes] = useState<JamaatTimes>(() => getJamaatTimes())
   const [theme, setTheme] = useState<Theme>(() => getTheme())
   const jamaatResolved = resolveJamaatTimes(times, jamaatTimes)
+  // Effective dark mode: 'system' follows the OS. (The stored theme alone
+  // is not enough — with theme='system' on a dark phone the old toggle
+  // compared against 'dark' and the first tap was a no-op.)
+  const isDark =
+    theme === 'dark' ||
+    (theme === 'system' &&
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches)
 
   useEffect(() => {
     const root = document.documentElement
-    const dark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-    root.setAttribute('data-theme', dark ? 'dark' : 'light')
-  }, [theme])
+    root.setAttribute('data-theme', isDark ? 'dark' : 'light')
+  }, [isDark])
+
+  // Re-render every 30s so "current waqt" / missed hints / countdowns
+  // update when a waqt boundary passes while the app is open, and roll
+  // the log over to the new day at midnight.
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const k = dateKey()
+      setToday((prev) => (prev.date === k ? prev : getDay(k)))
+    }, 30000)
+    return () => window.clearInterval(id)
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -62,6 +80,10 @@ export default function App() {
   }
 
   const changeJamaat = (key: PrayerKey, value: string) => {
+    // A cleared time input reports '' — for every prayer except Maghrib
+    // (where '' means "auto") that would be stored as 00:00 and break the
+    // next-jamaat countdown, so ignore it and keep the previous time.
+    if (value === '' && key !== 'maghrib') return
     const next = { ...jamaatTimes, [key]: value }
     setJamaatTimes(next)
     saveJamaatTimes(next)
@@ -73,7 +95,7 @@ export default function App() {
   }
 
   const toggleTheme = () => {
-    const next: Theme = theme === 'dark' ? 'light' : 'dark'
+    const next: Theme = isDark ? 'light' : 'dark'
     setTheme(next)
     saveTheme(next)
   }
@@ -88,7 +110,7 @@ export default function App() {
         locationLabel={location.label}
         doneCount={doneCount}
         onPickLocation={() => setShowPicker(true)}
-        theme={theme}
+        theme={isDark ? 'dark' : 'light'}
         onToggleTheme={toggleTheme}
       />
 
@@ -96,7 +118,7 @@ export default function App() {
         {tab === 'namaz' && (
           <>
             <PrayerCard times={times} jamaat={jamaatResolved} jamaatRaw={jamaatTimes} status={today.prayers} onChange={changePrayer} onChangeJamaat={changeJamaat} />
-            <JamaatSettings jamaat={jamaatTimes} onChange={changeJamaat} onReset={resetJamaat} />
+            <JamaatSettings jamaat={jamaatTimes} maghribAuto={jamaatResolved.maghrib} onChange={changeJamaat} onReset={resetJamaat} />
             <section className="card">
               <h2>🌙 তাহাজ্জুদ ও বিতর</h2>
               <p className="muted">
@@ -114,7 +136,7 @@ export default function App() {
               {today.tahajjud && (
                 <label className="field">
                   তাহাজ্জুদের রাকাত
-                  <input type="number" min={0} max={12} value={today.tahajjudRakat} onChange={(e) => changeLog({ ...today, tahajjudRakat: Number(e.target.value) || 0 })} />
+                  <input type="number" min={0} max={12} value={today.tahajjudRakat} onChange={(e) => changeLog({ ...today, tahajjudRakat: Math.min(12, Math.max(0, Number(e.target.value) || 0)) })} />
                 </label>
               )}
             </section>

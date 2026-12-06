@@ -1,10 +1,12 @@
 import type { LocationSetting, PrayerKey, PrayerTimes } from './types'
 
 // Fallback times for Dhaka (approx.) when the API is unreachable.
+// Matches Aladhan method 1 (Karachi) + Hanafi Asr, so offline times agree
+// with the live ones.
 const FALLBACK: PrayerTimes = {
   fajr: '05:06',
   dhuhr: '11:49',
-  asr: '15:35',
+  asr: '15:36',
   maghrib: '17:11',
   isha: '18:31',
   hijri: '',
@@ -22,12 +24,17 @@ export async function fetchPrayerTimes(loc: LocationSetting, date: Date = new Da
   const stamp = `${dd}-${mm}-${yyyy}`
   try {
     let url: string
+    // Bangladesh: method 1 (University of Islamic Sciences, Karachi) +
+    // school=1 (Hanafi Asr). Verified live 2026-12-05 for Dhaka:
+    // method 2 (ISNA) gives Fajr 05:20 / Asr 14:51 (Shafi) / Isha 18:18,
+    // while method 1 + Hanafi gives Fajr 05:06 / Asr 15:36 / Isha 18:31 —
+    // the timetable Bangladeshi mosques use.
     if (loc.kind === 'gps' && loc.latitude != null && loc.longitude != null) {
-      url = `https://api.aladhan.com/v1/timings/${stamp}?latitude=${loc.latitude}&longitude=${loc.longitude}&method=2`
+      url = `https://api.aladhan.com/v1/timings/${stamp}?latitude=${loc.latitude}&longitude=${loc.longitude}&method=1&school=1`
     } else {
       const city = encodeURIComponent(loc.city ?? 'Dhaka')
       const country = encodeURIComponent(loc.country ?? 'Bangladesh')
-      url = `https://api.aladhan.com/v1/timingsByCity/${stamp}?city=${city}&country=${country}&method=2`
+      url = `https://api.aladhan.com/v1/timingsByCity/${stamp}?city=${city}&country=${country}&method=1&school=1`
     }
     const res = await fetch(url)
     if (!res.ok) throw new Error('API error')

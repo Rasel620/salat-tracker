@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { JamaatTimes, PrayerKey, PrayerStatus, PrayerTimes } from '../lib/types'
 import { PRAYERS, STATUS_LABELS } from '../lib/types'
 import { dateKey, getAllDays, toBanglaDigits } from '../lib/storage'
@@ -27,6 +27,7 @@ export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange,
   const [editing, setEditing] = useState<PrayerKey | null>(null)
   const [sheet, setSheet] = useState<PrayerKey | null>(null)
   const [lastChange, setLastChange] = useState<{ key: PrayerKey; prev: PrayerStatus } | null>(null)
+  const undoTimer = useRef<number | null>(null)
 
   const nowMins = new Date().getHours() * 60 + new Date().getMinutes()
   // Current waqt: the last one whose waqt has started and next hasn't.
@@ -50,13 +51,18 @@ export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange,
       const bnDay = d.toLocaleDateString('bn-BD', { weekday: 'short' })
       return { key: dateKey(d), label: bnDay, n, today: i === 6 }
     })
-  }, [])
+    // Recompute when today's log changes — with [] this strip never
+    // updated after logging a prayer until the page was reloaded.
+  }, [status])
 
   const pick = (key: PrayerKey, s: PrayerStatus) => {
     setLastChange({ key, prev: status[key] })
     onChange(key, s)
     setSheet(null)
-    window.setTimeout(() => setLastChange(null), 10000)
+    // Clear the previous undo timer: without this, an earlier pick's
+    // timeout fired 10s after *that* pick and hid a newer pick's undo.
+    if (undoTimer.current !== null) window.clearTimeout(undoTimer.current)
+    undoTimer.current = window.setTimeout(() => setLastChange(null), 10000)
   }
 
   const sheetPrayer = sheet ? PRAYERS.find((p) => p.key === sheet) : null

@@ -1,5 +1,5 @@
 import type { DayLog, JamaatTimes, LocationSetting, PrayerKey, PrayerStatus } from './types'
-import { DEFAULT_JAMAAT_TIMES } from './types'
+import { DEFAULT_JAMAAT_TIMES, ZIKIRS } from './types'
 
 const PREFIX = 'salat-tracker-'
 
@@ -43,19 +43,43 @@ function write(key: string, value: unknown): void {
   }
 }
 
+/**
+ * A zikir count can never exceed its target (e.g. 33 or 100): once the
+ * target is reached the session is complete. Clamp every known zikir to
+ * [0, target] so counts stored by older builds (which kept counting past
+ * the target) are healed on read/save and every display/total agrees.
+ */
+export function clampZikirCount(id: string, n: number): number {
+  const target = ZIKIRS.find((z) => z.id === id)?.target
+  const v = Math.max(0, Math.floor(Number(n) || 0))
+  return target ? Math.min(target, v) : v
+}
+
+export function clampZikir(zikir: Record<string, number>): Record<string, number> {
+  const out: Record<string, number> = { ...zikir }
+  for (const z of ZIKIRS) out[z.id] = clampZikirCount(z.id, zikir[z.id] ?? 0)
+  return out
+}
+
 export function getDay(date: string): DayLog {
   const all = read<Record<string, DayLog>>('days', {})
-  return all[date] ?? emptyDay(date)
+  const log = all[date] ?? emptyDay(date)
+  return { ...log, zikir: clampZikir(log.zikir ?? {}) }
 }
 
 export function saveDay(log: DayLog): void {
   const all = read<Record<string, DayLog>>('days', {})
-  all[log.date] = log
+  all[log.date] = { ...log, zikir: clampZikir(log.zikir ?? {}) }
   write('days', all)
 }
 
 export function getAllDays(): Record<string, DayLog> {
-  return read<Record<string, DayLog>>('days', {})
+  const all = read<Record<string, DayLog>>('days', {})
+  const out: Record<string, DayLog> = {}
+  for (const [date, log] of Object.entries(all)) {
+    out[date] = { ...log, zikir: clampZikir(log.zikir ?? {}) }
+  }
+  return out
 }
 
 export function setPrayer(date: string, key: PrayerKey, status: PrayerStatus): DayLog {

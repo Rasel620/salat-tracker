@@ -82,20 +82,33 @@ export default function DuaLibrary() {
           {filtered.length === 0 && <p className="muted">কোনো দোয়া পাওয়া যায়নি — অন্য শব্দে খুঁজে দেখুন।</p>}
           {filtered.map((d) => (
             <div key={d.title} className="dua-item">
-              <button type="button" className="dua-head" onClick={() => setOpen(open === d.i ? null : d.i)}>
+              {/* Outer is a div, not a <button>: the bookmark is a real
+                  button, and a button inside a button is invalid HTML. */}
+              <div
+                className="dua-head"
+                role="button"
+                tabIndex={0}
+                onClick={() => setOpen(open === d.i ? null : d.i)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    setOpen(open === d.i ? null : d.i)
+                  }
+                }}
+              >
                 <span>{d.title} <span className="muted" style={{ fontWeight: 400 }}>· {CATS[d.title]}</span></span>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <span
+                  <button
+                    type="button"
                     className="bookmark-btn"
-                    role="button"
                     aria-label="বুকমার্ক"
                     onClick={(e) => { e.stopPropagation(); toggleBookmark(d.title) }}
                   >
                     {bookmarks.includes(d.title) ? '★' : '☆'}
-                  </span>
+                  </button>
                   <span aria-hidden>{open === d.i ? '▴' : '▾'}</span>
                 </span>
-              </button>
+              </div>
               {open === d.i && (
                 <div className="dua-body">
                   <p className="dua-ar" style={{ fontSize }}>{d.arabic}</p>

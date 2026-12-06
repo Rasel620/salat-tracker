@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { qiblaBearing, qiblaDistanceKm } from '../lib/prayerApi'
 import { toBanglaDigits } from '../lib/storage'
+import { CITIES } from '../lib/types'
 import type { LocationSetting } from '../lib/types'
 
 interface Props {
   location: LocationSetting
 }
 
-// Default: Dhaka
+// Default: Dhaka (used for custom cities, whose coordinates are unknown).
 const DEFAULT_POS = { lat: 23.8103, lon: 90.4125 }
 
 export default function Qibla({ location }: Props) {
@@ -15,10 +16,19 @@ export default function Qibla({ location }: Props) {
   const [supported, setSupported] = useState(false)
   const [open, setOpen] = useState(false)
 
+  // GPS → exact coords; preset city → that city's coords (Sylhet 277.0°,
+  // Chattogram 279.3° — Dhaka's 277.6° is not right for them); anything
+  // else → Dhaka fallback.
+  const cityPos =
+    location.kind === 'city'
+      ? CITIES.find((c) => c.city === location.city)
+      : undefined
   const pos =
     location.kind === 'gps' && location.latitude != null && location.longitude != null
       ? { lat: location.latitude, lon: location.longitude }
-      : DEFAULT_POS
+      : cityPos
+        ? { lat: cityPos.lat, lon: cityPos.lon }
+        : DEFAULT_POS
   const bearing = Math.round(qiblaBearing(pos.lat, pos.lon))
   const distance = qiblaDistanceKm(pos.lat, pos.lon)
   const facing = heading != null && Math.abs(((heading - bearing + 540) % 360) - 180) <= 10

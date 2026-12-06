@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { DayLog } from '../lib/types'
 import { AMOL_ITEMS, ZIKIRS } from '../lib/types'
-import { toBanglaDigits } from '../lib/storage'
+import { clampZikir, clampZikirCount, toBanglaDigits } from '../lib/storage'
 
 interface Props {
   log: DayLog
@@ -16,21 +16,77 @@ const GROUPS: { title: string; ids: string[] }[] = [
 
 export default function AmolTab({ log, onChange }: Props) {
   const [activeZikir, setActiveZikir] = useState(ZIKIRS[0].id)
+  const [shaking, setShaking] = useState(false)
+
+  // Rapid-tap safe zikir counts: taps update local state immediately and
+  // the save to the parent is debounced, so fast taps are never lost.
+  // Counts are clamped to each zikir's target everywhere they are used.
+  const [localZikir, setLocalZikir] = useState<Record<string, number>>(() => clampZikir(log.zikir ?? {}))
+  const logRef = useRef(log)
+  logRef.current = log
+  const localRef = useRef(localZikir)
+  localRef.current = localZikir
+  const saveTimer = useRef<number | undefined>(undefined)
+
+  // A new day (midnight rollover) starts from that day's saved counts.
+  useEffect(() => {
+    const next = clampZikir(logRef.current.zikir ?? {})
+    setLocalZikir(next)
+    localRef.current = next
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [log.date])
+
+  // Flush a pending debounced save if the tab unmounts mid-burst.
+  useEffect(() => {
+    return () => {
+      if (saveTimer.current !== undefined) {
+        window.clearTimeout(saveTimer.current)
+        saveTimer.current = undefined
+        onChange({ ...logRef.current, zikir: localRef.current })
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const toggleAmol = (id: string) => {
     onChange({ ...log, amol: { ...log.amol, [id]: !log.amol[id] } })
   }
   const bumpZikir = (id: string) => {
-    onChange({ ...log, zikir: { ...log.zikir, [id]: (log.zikir[id] ?? 0) + 1 } })
+    const target = ZIKIRS.find((x) => x.id === id)?.target ?? 0
+    const cur = clampZikirCount(id, localRef.current[id] ?? 0)
+    if (cur >= target) {
+      // Target already reached: the count must NOT grow past the target.
+      // Tapping the big circle only shakes it as a "done" signal.
+      if (id === activeZikir) setShaking(true)
+      return
+    }
+    const next = { ...localRef.current, [id]: cur + 1 }
+    setLocalZikir(next)
+    localRef.current = next
+    window.clearTimeout(saveTimer.current)
+    saveTimer.current = window.setTimeout(() => {
+      saveTimer.current = undefined
+      onChange({ ...logRef.current, zikir: localRef.current })
+    }, 250)
   }
   const resetZikir = (id: string) => {
-    onChange({ ...log, zikir: { ...log.zikir, [id]: 0 } })
+    window.clearTimeout(saveTimer.current)
+    saveTimer.current = undefined
+    const next = { ...localRef.current, [id]: 0 }
+    setLocalZikir(next)
+    localRef.current = next
+    onChange({ ...logRef.current, zikir: next })
   }
   const doneAmol = AMOL_ITEMS.filter((a) => log.amol[a.id]).length
   const totalAmol = AMOL_ITEMS.length
   const lanternLit = doneAmol / totalAmol
   const z = ZIKIRS.find((x) => x.id === activeZikir) ?? ZIKIRS[0]
-  const zCount = log.zikir[z.id] ?? 0
+  const zCount = clampZikirCount(z.id, localZikir[z.id] ?? 0)
+  const zDone = zCount >= z.target
+  // Percent is count/target*100 on the CLAMPED count, hard-capped at 100 —
+  // it can never read above 100%.
   const zPct = Math.min(100, Math.round((zCount / z.target) * 100))
+  const totalZikir = ZIKIRS.reduce((s, x) => s + clampZikirCount(x.id, localZikir[x.id] ?? 0), 0)
 
   return (
     <div>
@@ -91,11 +147,11 @@ export default function AmolTab({ log, onChange }: Props) {
         <div className="field-row">
           <label className="field">
             পৃষ্ঠা
-            <input type="number" min={0} value={log.tilawatPages} onChange={(e) => onChange({ ...log, tilawatPages: Number(e.target.value) || 0 })} />
+            <input type="number" min={0} value={log.tilawatPages} onChange={(e) => onChange({ ...log, tilawatPages: Math.max(0, Number(e.target.value) || 0) })} />
           </label>
           <label className="field">
             মিনিট
-            <input type="number" min={0} value={log.tilawatMinutes} onChange={(e) => onChange({ ...log, tilawatMinutes: Number(e.target.value) || 0 })} />
+            <input type="number" min={0} value={log.tilawatMinutes} onChange={(e) => onChange({ ...log, tilawatMinutes: Math.max(0, Number(e.target.value) || 0) })} />
           </label>
         </div>
         <label className="field">
@@ -106,7 +162,7 @@ export default function AmolTab({ log, onChange }: Props) {
 
       <section className="card">
         <h2>জিকির কাউন্টার</h2>
-        <p className="muted">বড় বৃত্তে ট্যাপ করুন — লক্ষ্য পূরণ হলে সবুজ হবে।</p>
+        <p className="muted">বড় বৃত্তে ট্যাপ করুন — লক্ষ্য পূরণ হলে count আর বাড়বে না, আবার শুরু করতে রিসেট করুন।</p>
         <div className="zikir-picker">
           {ZIKIRS.map((x) => (
             <button key={x.id} type="button" className={`zikir-pick ${x.id === activeZikir ? 'active' : ''}`} onClick={() => setActiveZikir(x.id)}>
@@ -115,10 +171,20 @@ export default function AmolTab({ log, onChange }: Props) {
           ))}
         </div>
         <div className="zikir-circle-wrap">
-          <button type="button" className="zikir-circle" onClick={() => bumpZikir(z.id)} aria-label={`${z.bn} গুনুন`}>
+          <button
+            type="button"
+            className={`zikir-circle ${zDone ? 'done' : ''} ${shaking ? 'shake' : ''}`}
+            onClick={() => bumpZikir(z.id)}
+            onAnimationEnd={() => setShaking(false)}
+            aria-label={zDone ? `${z.bn} সম্পূর্ণ, লক্ষ্য পূরণ হয়েছে` : `${z.bn} গুনুন`}
+          >
             <span className="zikir-ar-big">{z.arabic}</span>
             <span className="zikir-count-big">{toBanglaDigits(String(zCount))}</span>
-            <span className="zikir-target">লক্ষ্য {toBanglaDigits(String(z.target))} · {toBanglaDigits(String(zPct))}%</span>
+            {zDone ? (
+              <span className="zikir-target zikir-done-label">✓ সম্পূর্ণ · লক্ষ্য {toBanglaDigits(String(z.target))} পূরণ হয়েছে</span>
+            ) : (
+              <span className="zikir-target">লক্ষ্য {toBanglaDigits(String(z.target))} · {toBanglaDigits(String(zPct))}%</span>
+            )}
           </button>
           <button type="button" className="btn-ghost" style={{ width: 'auto', marginTop: 0 }} onClick={() => resetZikir(z.id)}>
             ↺ {z.bn} রিসেট করুন
@@ -126,20 +192,24 @@ export default function AmolTab({ log, onChange }: Props) {
         </div>
         <div className="zikir-list">
           {ZIKIRS.map((x) => {
-            const count = log.zikir[x.id] ?? 0
+            const count = clampZikirCount(x.id, localZikir[x.id] ?? 0)
             const done = count >= x.target
+            const pct = Math.min(100, Math.round((count / x.target) * 100))
             return (
               <div key={x.id} className={`zikir-row ${done ? 'done' : ''}`}>
                 <button type="button" className="zikir-main" onClick={() => { setActiveZikir(x.id); bumpZikir(x.id) }}>
                   <span className="zikir-ar">{x.arabic}</span>
-                  <span className="zikir-bn">{x.bn} · লক্ষ্য {toBanglaDigits(String(x.target))}</span>
+                  <span className="zikir-bn">{x.bn} · লক্ষ্য {toBanglaDigits(String(x.target))} · {toBanglaDigits(String(pct))}%</span>
                 </button>
-                <div className="zikir-count">{toBanglaDigits(String(count))}</div>
+                <div className="zikir-count">{done ? '✓ ' : ''}{toBanglaDigits(String(count))}</div>
                 <button type="button" className="zikir-reset" onClick={() => resetZikir(x.id)} aria-label="রিসেট">↺</button>
               </div>
             )
           })}
         </div>
+        <p className="muted" style={{ textAlign: 'center', margin: '10px 0 0' }}>
+          আজ মোট জিকির: {toBanglaDigits(String(totalZikir))} বার
+        </p>
       </section>
     </div>
   )

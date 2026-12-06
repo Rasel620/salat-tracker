@@ -82,19 +82,19 @@ export const ZIKIRS = [
   { id: 'la-hawla', arabic: 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', bn: 'লা হাওলা ওয়ালা কুওয়াতা ইল্লা বিল্লাহ', target: 33 },
 ]
 
-export const CITIES: { label: string; city: string }[] = [
-  { label: 'ঢাকা', city: 'Dhaka' },
-  { label: 'চট্টগ্রাম', city: 'Chattogram' },
-  { label: 'সিলেট', city: 'Sylhet' },
-  { label: 'খুলনা', city: 'Khulna' },
-  { label: 'রাজশাহী', city: 'Rajshahi' },
-  { label: 'বরিশাল', city: 'Barishal' },
-  { label: 'রংপুর', city: 'Rangpur' },
-  { label: 'ময়মনসিংহ', city: 'Mymensingh' },
-  { label: 'কুমিল্লা', city: 'Cumilla' },
-  { label: 'নারায়ণগঞ্জ', city: 'Narayanganj' },
-  { label: 'গাজীপুর', city: 'Gazipur' },
-  { label: 'কক্সবাজার', city: "Cox's Bazar" },
+export const CITIES: { label: string; city: string; lat: number; lon: number }[] = [
+  { label: 'ঢাকা', city: 'Dhaka', lat: 23.8103, lon: 90.4125 },
+  { label: 'চট্টগ্রাম', city: 'Chattogram', lat: 22.3569, lon: 91.7832 },
+  { label: 'সিলেট', city: 'Sylhet', lat: 24.8949, lon: 91.8687 },
+  { label: 'খুলনা', city: 'Khulna', lat: 22.8456, lon: 89.5403 },
+  { label: 'রাজশাহী', city: 'Rajshahi', lat: 24.3745, lon: 88.6042 },
+  { label: 'বরিশাল', city: 'Barishal', lat: 22.701, lon: 90.3535 },
+  { label: 'রংপুর', city: 'Rangpur', lat: 25.7439, lon: 89.2752 },
+  { label: 'ময়মনসিংহ', city: 'Mymensingh', lat: 24.7471, lon: 90.4203 },
+  { label: 'কুমিল্লা', city: 'Cumilla', lat: 23.4683, lon: 91.1789 },
+  { label: 'নারায়ণগঞ্জ', city: 'Narayanganj', lat: 23.6238, lon: 90.5 },
+  { label: 'গাজীপুর', city: 'Gazipur', lat: 23.9999, lon: 90.4203 },
+  { label: 'কক্সবাজার', city: "Cox's Bazar", lat: 21.4272, lon: 92.0058 },
 ]
 
 export const DUAS = [

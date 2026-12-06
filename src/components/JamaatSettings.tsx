@@ -3,11 +3,13 @@ import { DEFAULT_JAMAAT_TIMES, PRAYERS } from '../lib/types'
 
 interface Props {
   jamaat: JamaatTimes
+  /** Resolved auto Maghrib jamaat (waqt + 5 min) for "নিজে বসান". */
+  maghribAuto: string
   onChange: (key: PrayerKey, value: string) => void
   onReset: () => void
 }
 
-export default function JamaatSettings({ jamaat, onChange, onReset }: Props) {
+export default function JamaatSettings({ jamaat, maghribAuto, onChange, onReset }: Props) {
   const isDefault =
     (Object.keys(DEFAULT_JAMAAT_TIMES) as PrayerKey[]).every(
       (k) => jamaat[k] === DEFAULT_JAMAAT_TIMES[k],
@@ -30,7 +32,7 @@ export default function JamaatSettings({ jamaat, onChange, onReset }: Props) {
                 <button
                   type="button"
                   className="link-btn"
-                  onClick={() => onChange('maghrib', '17:16')}
+                  onClick={() => onChange('maghrib', maghribAuto)}
                 >
                   নিজে বসান
                 </button>

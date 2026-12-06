@@ -18,7 +18,9 @@ function dayScore(log: DayLog | undefined): number {
     else if (v === 'qaza') s += 8
   }
   if (log.tahajjud) s += 5
-  return Math.min(105, s)
+  // 5 x jamaat (20) = 100, + tahajjud 5 = 105: cap at 100 so the score
+  // never exceeds its "/100" label (and the score ring math stays sane).
+  return Math.min(100, s)
 }
 
 function scoreLabel(score: number): string {
@@ -124,7 +126,7 @@ export default function StatsTab() {
   })
   const radarPoint = (r: number, angle: number) => {
     const cx = 110
-    const cy = 100
+    const cy = 105
     return `${cx + r * 80 * Math.cos(angle)},${cy + r * 80 * Math.sin(angle)}`
   }
   const radarOuter = radar.map((r) => radarPoint(1, r.angle)).join(' ')
@@ -206,11 +208,11 @@ export default function StatsTab() {
       <section className="card">
         <h2>কোন ওয়াক্তে কেমন — রাডার</h2>
         <div className="radar-wrap">
-          <svg width="220" height="200" viewBox="0 0 220 200" role="img" aria-label="পাঁচ ওয়াক্তের রাডার চার্ট">
+          <svg width="220" height="210" viewBox="0 0 220 210" role="img" aria-label="পাঁচ ওয়াক্তের রাডার চার্ট">
             <polygon points={radarOuter} fill="none" stroke="var(--border)" strokeWidth="1.5" />
             <polygon points={radarInner} fill="rgba(16,185,129,.35)" stroke="var(--green-3)" strokeWidth="2" />
             {radar.map((r) => (
-              <text key={r.bn} x={110 + 96 * Math.cos(r.angle)} y={100 + 96 * Math.sin(r.angle)} textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--text)">
+              <text key={r.bn} x={110 + 90 * Math.cos(r.angle)} y={105 + 90 * Math.sin(r.angle)} textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--text)">
                 {r.bn}
               </text>
             ))}
@@ -227,7 +229,9 @@ export default function StatsTab() {
             return (
               <div key={d.date} className="bar-col" title={`${d.date}: ${n}/৫`}>
                 <div className="bar" style={{ height: `${(n / maxBar) * 100}%` }} />
-                <div className="bar-label">{toBanglaDigits(d.date.slice(8))}</div>
+                {/* Day labels only on the 7-day view: 30 labels in ~300px
+                    overflow and overlap at phone width. */}
+                {range === 7 && <div className="bar-label">{toBanglaDigits(d.date.slice(8))}</div>}
               </div>
             )
           })}

@@ -62,12 +62,12 @@ export default function LocationPicker({ current, onSave, onClose }: Props) {
             </button>
           ))}
         </div>
-        <h3>অন্য শহর</h3>
+        <h3>বাংলাদেশের অন্য শহর</h3>
         <div className="custom-row">
           <input
             value={custom}
             onChange={(e) => setCustom(e.target.value)}
-            placeholder="শহরের নাম লিখুন (যেমন: Cox's Bazar)"
+            placeholder="বাংলাদেশের শহরের নাম লিখুন (যেমন: Cox's Bazar)"
             aria-label="শহরের নাম"
           />
           <button
