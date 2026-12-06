@@ -5,6 +5,7 @@ import type { LocationSetting, PrayerKey, PrayerTimes } from './types'
 // with the live ones.
 const FALLBACK: PrayerTimes = {
   fajr: '05:06',
+  sunrise: '06:28',
   dhuhr: '11:49',
   asr: '15:36',
   maghrib: '17:11',
@@ -43,6 +44,7 @@ export async function fetchPrayerTimes(loc: LocationSetting, date: Date = new Da
     const h = json.data.date.hijri
     return {
       fajr: clean(t.Fajr),
+      sunrise: clean(t.Sunrise),
       dhuhr: clean(t.Dhuhr),
       asr: clean(t.Asr),
       maghrib: clean(t.Maghrib),
@@ -52,6 +54,29 @@ export async function fetchPrayerTimes(loc: LocationSetting, date: Date = new Da
     }
   } catch {
     return { ...FALLBACK }
+  }
+}
+
+/** When a prayer's waqt ENDS ("HH:MM"):
+ *  Fajr → Sunrise, Dhuhr → Asr start, Asr → Maghrib start,
+ *  Maghrib → Isha start, Isha → next day's Fajr.
+ *  `nextFajr` is tomorrow's Fajr when known; callers that only have
+ *  today's times pass today's Fajr (it shifts by ~1 minute a day).
+ *  Every end is after its start on the day's clock except Isha's,
+ *  which falls after midnight — callers building a Date from it must
+ *  add a day for Isha. */
+export function waqtEnd(key: PrayerKey, times: PrayerTimes, nextFajr?: string): string {
+  switch (key) {
+    case 'fajr':
+      return times.sunrise
+    case 'dhuhr':
+      return times.asr
+    case 'asr':
+      return times.maghrib
+    case 'maghrib':
+      return times.isha
+    case 'isha':
+      return nextFajr ?? times.fajr
   }
 }
 

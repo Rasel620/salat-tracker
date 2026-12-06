@@ -3,6 +3,8 @@ export type PrayerStatus = 'jamaat' | 'eka' | 'qaza' | 'hoyni' | ''
 
 export interface PrayerTimes {
   fajr: string
+  /** Sunrise (শূরুক) — Fajr's waqt ends here. From the Aladhan `Sunrise` timing. */
+  sunrise: string
   dhuhr: string
   asr: string
   maghrib: string

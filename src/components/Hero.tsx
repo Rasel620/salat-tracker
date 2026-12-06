@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { PrayerKey, PrayerTimes } from '../lib/types'
 import { PRAYERS } from '../lib/types'
 import { banglaDate, toBanglaDigits } from '../lib/storage'
-import { formatCountdown, toMinutes } from '../lib/prayerApi'
+import { formatCountdown, toMinutes, waqtEnd } from '../lib/prayerApi'
 import type { Theme } from '../lib/storage'
 
 interface Props {
@@ -49,6 +49,36 @@ function nextIn(
   return { key: first.key, label: first.bn, time: schedule[first.key], countdown: formatCountdown(target.getTime() - now.getTime()), progress }
 }
 
+interface CurrentInfo {
+  key: PrayerKey
+  label: string
+  end: string
+  /** null when this waqt's end has already passed (e.g. Fajr after sunrise). */
+  countdown: string | null
+}
+
+/** The waqt running right now (the last one whose start has passed today),
+ *  and when it ends. Before Fajr no waqt of today has started yet → null.
+ *  Isha's end is tomorrow's Fajr: today's Fajr time is used as the proxy
+ *  (tomorrow's differs by ~1 minute) and the target date rolls a day. */
+function currentWaqt(times: PrayerTimes, now: Date): CurrentInfo | null {
+  const mins = now.getHours() * 60 + now.getMinutes()
+  const entries = PRAYERS.map((p) => ({ key: p.key, bn: p.bn, mins: toMinutes(times[p.key]) }))
+  let idx = -1
+  entries.forEach((e, i) => {
+    if (e.mins <= mins) idx = i
+  })
+  if (idx < 0) return null
+  const e = entries[idx]
+  const end = waqtEnd(e.key, times, times.fajr)
+  const endMins = toMinutes(end)
+  const target = new Date(now)
+  target.setHours(Math.floor(endMins / 60), endMins % 60, 0, 0)
+  if (e.key === 'isha') target.setDate(target.getDate() + 1)
+  const diff = target.getTime() - now.getTime()
+  return { key: e.key, label: e.bn, end, countdown: diff > 0 ? formatCountdown(diff) : null }
+}
+
 export default function Hero({ times, jamaat, locationLabel, doneCount, onPickLocation, theme, onToggleTheme }: Props) {
   const [, setNow] = useState(Date.now())
   useEffect(() => {
@@ -61,6 +91,7 @@ export default function Hero({ times, jamaat, locationLabel, doneCount, onPickLo
     ? nextIn({ fajr: times.fajr, dhuhr: times.dhuhr, asr: times.asr, maghrib: times.maghrib, isha: times.isha }, now, 'fajr')
     : null
   const nextJamaat: NextInfo | null = jamaat ? nextIn(jamaat, now, 'fajr') : null
+  const current: CurrentInfo | null = times ? currentWaqt(times, now) : null
 
   const R = 62
   const C = 2 * Math.PI * R
@@ -114,6 +145,22 @@ export default function Hero({ times, jamaat, locationLabel, doneCount, onPickLo
               <div className="countdown">⏳ {toBanglaDigits(nextJamaat.countdown)}</div>
             </div>
           </div>
+          {current ? (
+            <div className="current-waqt">
+              {current.countdown ? (
+                <>
+                  এখন {current.label} এর ওয়াক্ত · শেষ {toBanglaDigits(current.end)} ·{' '}
+                  <strong>শেষ হতে বাকি {toBanglaDigits(current.countdown)}</strong>
+                </>
+              ) : (
+                <>
+                  {current.label} এর ওয়াক্ত শেষ হয়ে গেছে · শেষ ছিল {toBanglaDigits(current.end)}
+                </>
+              )}
+            </div>
+          ) : (
+            <div className="current-waqt">আজকের ফজরের ওয়াক্ত এখনো শুরু হয়নি</div>
+          )}
           <div className="hero-progress">
             আজ {toBanglaDigits(String(doneCount))}/৫ ওয়াক্ত হয়েছে {doneCount === 5 ? '· আলহামদুলিল্লাহ 🌙' : ''}
           </div>
