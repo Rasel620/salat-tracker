@@ -79,7 +79,7 @@ export default function Qibla({ location }: Props) {
             <circle cx="90" cy="90" r="6" fill="var(--amber)" />
           </g>
         )}
-        <text x="90" y="96" textAnchor="middle" fontSize="15" fontWeight="600" fill="var(--text)">{toBanglaDigits(String(bearing))}°</text>
+        <text className="bn-num" x="90" y="96" textAnchor="middle" fontSize="15" fontWeight="600" fill="var(--text)">{toBanglaDigits(String(bearing))}°</text>
       </svg>
       <div className="qibla-deg">কিবলা {toBanglaDigits(String(bearing))}° · উত্তর থেকে</div>
       <div className="muted" style={{ textAlign: 'center' }}>

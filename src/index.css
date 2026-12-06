@@ -88,6 +88,31 @@ button, a, input, select, textarea, .amol-item, .dua-head {
 }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+/* ---------- Bengali numerals — one safe treatment ----------
+   Why: Hind Siliguri's Bengali digit ১ (U+09E7, glyph bnOne) is defective
+   at medium weight — its single outline contour self-intersects, so under
+   the standard nonzero fill rule most of the glyph cancels and only a
+   small fragment renders (the "‹" users saw in the 34px/500 zikir count).
+   At 600 the same glyph's counter collapses to a slit. Weight 400 is
+   unaffected, which is why small 400-weight labels always looked fine.
+   Noto Sans Bengali renders every Bengali digit correctly at 400/500/600
+   and gives all digits one advance width, so ticking counters and
+   countdowns never jitter. Every numeral display therefore puts Noto
+   first; <strong>/<b> are included because digits inside emphasised
+   inline text (streaks, qaza totals, finish dates) take weight 600+. */
+.bn-num,
+strong, b,
+.hero-date, .daily-badge, .daily-source, .lantern-title,
+.ring-count, .next-box .next-time, .next-box .countdown, .current-waqt,
+.time-value, .time-end, .week-dot, .tp-select, .qibla-deg,
+.zikir-count-big, .zikir-count,
+.score-num, .stat-num, .bar-label, .per-num, .streak-line,
+.qaza-total-num, .qaza-remain, .ramadan-time, .ramadan-count,
+.fast-cell, .fast-editor-date, .step-val,
+.cal-table, .month-label, .mosque-dist, .name-num {
+  font-family: "Noto Sans Bengali", "Hind Siliguri", sans-serif;
+}
+
 .app { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--bg); padding-bottom: 96px; }
 
 /* ---------- Hero — the one moment: solid deep emerald, gold ring ---------- */
@@ -203,7 +228,7 @@ button, a, input, select, textarea, .amol-item, .dua-head {
   min-height: 44px; min-width: 72px; padding: 8px 10px;
   border: 1px solid var(--border-strong); border-radius: 8px;
   font-size: 16px; font-weight: 600; color: var(--text);
-  background: var(--card); font-family: inherit;
+  background: var(--card);
 }
 .tp-colon { font-size: 17px; font-weight: 600; color: var(--text-2); }
 .tp-ampm { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; }
@@ -314,7 +339,7 @@ button, a, input, select, textarea, .amol-item, .dua-head {
 }
 .zikir-done-label { font-weight: 600; }
 .zikir-circle .zikir-ar-big { font-family: "Amiri", serif; font-size: 30px; line-height: 1.6; }
-.zikir-circle .zikir-count-big { font-size: 34px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.zikir-circle .zikir-count-big { font-size: 34px; font-weight: 500; line-height: 1.2; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 .zikir-circle .zikir-target { font-size: 14px; opacity: 0.9; }
 .zikir-picker { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .zikir-pick { border: 1px solid var(--border-strong); background: var(--card); border-radius: 8px; padding: 8px 12px; font-size: 14px; min-height: 40px; color: var(--text); }

@@ -176,7 +176,7 @@ export default function StatsTab() {
         <div className="badge-row">
           {BADGES.map((b) => (
             <span key={b.days} className={`badge ${streakInfo.best >= b.days ? 'earned' : ''}`}>
-              <Icon name={streakInfo.best >= b.days ? 'award' : 'lock'} size={15} /> {b.label}
+              <Icon name={streakInfo.best >= b.days ? 'medal' : 'lock'} size={15} /> {b.label}
             </span>
           ))}
         </div>

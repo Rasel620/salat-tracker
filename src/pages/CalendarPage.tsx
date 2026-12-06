@@ -60,7 +60,7 @@ function downloadPng(rows: CalendarDay[], title: string, subtitle: string) {
   ctx.fillStyle = '#0b4f38'
   ctx.fillRect(0, 0, W, titleH)
   ctx.fillStyle = '#ffffff'
-  ctx.font = '600 40px "Hind Siliguri", "Noto Sans Bengali", sans-serif'
+  ctx.font = '600 40px "Noto Sans Bengali", "Hind Siliguri", sans-serif'
   ctx.textAlign = 'center'
   ctx.fillText(title, W / 2, 52)
   ctx.font = '26px "Hind Siliguri", "Noto Sans Bengali", sans-serif'
@@ -78,7 +78,7 @@ function downloadPng(rows: CalendarDay[], title: string, subtitle: string) {
     ctx.fillText(h, i === 0 ? colX[0] : colX[i], titleH + 38)
   })
 
-  ctx.font = '25px "Hind Siliguri", "Noto Sans Bengali", sans-serif'
+  ctx.font = '25px "Noto Sans Bengali", "Hind Siliguri", sans-serif'
   rows.forEach((r, ri) => {
     const y = titleH + headH + ri * rowH
     if (ri % 2 === 1) {
