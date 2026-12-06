@@ -207,8 +207,12 @@ h1, h2, h3 { line-height: 1.5; }
 
 /* Tahajjud + Qibla */
 .toggle-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-.toggle-btn { flex: 1; min-width: 140px; border: 1px solid var(--border); background: var(--card); border-radius: 12px; padding: 12px; font-size: 15px; font-weight: 600; }
+.toggle-hint { margin: 10px 0 0; font-size: 13.5px; }
+.toggle-btn { flex: 1; min-width: 140px; min-height: 68px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 1px solid var(--border); background: var(--card); border-radius: 12px; padding: 10px 12px; }
+.toggle-btn .toggle-state { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.toggle-btn .toggle-action { font-size: 16px; font-weight: 700; }
 .toggle-btn.on { background: var(--green); color: #fff; border-color: var(--green); }
+.toggle-btn.on .toggle-state { color: rgba(255, 255, 255, 0.85); }
 .field { display: block; font-size: 15px; font-weight: 600; margin-top: 10px; }
 .field input, .field textarea, .custom-row input {
   display: block; width: 100%; margin-top: 5px; padding: 11px 12px;

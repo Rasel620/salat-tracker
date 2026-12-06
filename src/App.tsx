@@ -125,12 +125,33 @@ export default function App() {
                 রাতের শেষ তৃতীয়াংশ শুরু {lastThird ? formatTime12(lastThird) : '…'} — এই সময়ে
                 তাহাজ্জুদ পড়া সবচেয়ে ফজিলতপূর্ণ।
               </p>
+              <p className="muted toggle-hint">পড়ে থাকলে বোতামে ট্যাপ করুন।</p>
               <div className="toggle-row">
-                <button type="button" className={`toggle-btn ${today.tahajjud ? 'on' : ''}`} onClick={() => changeLog({ ...today, tahajjud: !today.tahajjud })}>
-                  🌙 তাহাজ্জুদ {today.tahajjud ? 'পড়েছি' : 'পড়িনি'}
+                <button type="button" className={`toggle-btn ${today.tahajjud ? 'on' : ''}`} aria-pressed={today.tahajjud} onClick={() => changeLog({ ...today, tahajjud: !today.tahajjud })}>
+                  {today.tahajjud ? (
+                    <>
+                      <span className="toggle-state">আবার ট্যাপ করলে উঠে যাবে</span>
+                      <span className="toggle-action">✓ তাহাজ্জুদ পড়া হয়েছে</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="toggle-state">পড়া হয়নি</span>
+                      <span className="toggle-action">○ 🌙 তাহাজ্জুদ পড়েছি</span>
+                    </>
+                  )}
                 </button>
-                <button type="button" className={`toggle-btn ${today.witr ? 'on' : ''}`} onClick={() => changeLog({ ...today, witr: !today.witr })}>
-                  বিতর {today.witr ? 'পড়েছি' : 'পড়িনি'}
+                <button type="button" className={`toggle-btn ${today.witr ? 'on' : ''}`} aria-pressed={today.witr} onClick={() => changeLog({ ...today, witr: !today.witr })}>
+                  {today.witr ? (
+                    <>
+                      <span className="toggle-state">আবার ট্যাপ করলে উঠে যাবে</span>
+                      <span className="toggle-action">✓ বিতর পড়া হয়েছে</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="toggle-state">পড়া হয়নি</span>
+                      <span className="toggle-action">○ বিতর পড়েছি</span>
+                    </>
+                  )}
                 </button>
               </div>
               {today.tahajjud && (
