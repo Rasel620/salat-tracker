@@ -20,6 +20,13 @@ import MosquesPage from './pages/MosquesPage'
 import NamesPage from './pages/NamesPage'
 import ProfilesPage from './pages/ProfilesPage'
 import SettingsPage from './pages/SettingsPage'
+import QuranPage from './pages/QuranPage'
+import HadithPage from './pages/HadithPage'
+import ZakatPage from './pages/ZakatPage'
+import HijriCalendarPage from './pages/HijriCalendarPage'
+import QuizPage from './pages/QuizPage'
+import HajjPage from './pages/HajjPage'
+import HomeGrid from './components/HomeGrid'
 import { fetchPrayerTimes, lastThirdStart, resolveJamaatTimes } from './lib/prayerApi'
 import { resolveGpsName } from './lib/geocode'
 import { useReminders } from './lib/reminders'
@@ -241,6 +248,26 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  /** Home feature-grid routing: drawer pages, bottom tabs, or scroll
+   *  to the Qibla card on the Namaz tab. */
+  const openGridKey = (key: string) => {
+    const pages: Page[] = ['qaza', 'ramadan', 'friday', 'calendar', 'mosques', 'names', 'profiles', 'settings', 'quran', 'hadith', 'zakat', 'hijri', 'quiz', 'hajj']
+    if ((pages as string[]).includes(key)) {
+      navigate(key as Page)
+      return
+    }
+    if (key === 'dua') return changeTab('dua')
+    if (key === 'amol') return changeTab('amol')
+    if (key === 'namaz') return changeTab('namaz')
+    if (key === 'qibla') {
+      changeTab('namaz')
+      // The tab switch re-renders first; scroll once the Qibla card is in the DOM.
+      window.setTimeout(() => {
+        document.querySelector('.qibla-dial')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }, 120)
+    }
+  }
+
   const lastThird = times ? lastThirdStart(times.maghrib, times.fajr) : null
 
   return (
@@ -255,6 +282,7 @@ export default function App() {
           theme={isDark ? 'dark' : 'light'}
           onToggleTheme={toggleTheme}
           onOpenMenu={() => setMenuOpen(true)}
+          onOpenFriday={() => navigate('friday')}
         />
       ) : (
         <header className="page-head">
@@ -275,6 +303,7 @@ export default function App() {
               <>
                 <DailyCard />
                 <PrayerCard times={times} status={today.prayers} onChange={changePrayer} />
+                <HomeGrid onOpen={openGridKey} />
                 <JamaatSettings
                   jamaat={jamaatTimes}
                   maghribAuto={jamaatResolved.maghrib}
@@ -336,6 +365,12 @@ export default function App() {
           </>
         )}
 
+        {page === 'quran' && <QuranPage />}
+        {page === 'hadith' && <HadithPage />}
+        {page === 'zakat' && <ZakatPage />}
+        {page === 'hijri' && <HijriCalendarPage />}
+        {page === 'quiz' && <QuizPage />}
+        {page === 'hajj' && <HajjPage />}
         {page === 'qaza' && <QazaPage />}
         {page === 'ramadan' && <RamadanPage times={times} />}
         {page === 'friday' && <FridayPage times={times} />}

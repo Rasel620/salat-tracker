@@ -11,6 +11,12 @@ export type Page =
   | 'mosques'
   | 'names'
   | 'settings'
+  | 'quran'
+  | 'hadith'
+  | 'zakat'
+  | 'hijri'
+  | 'quiz'
+  | 'hajj'
 
 export const PAGE_TITLES: Record<Exclude<Page, 'home'>, string> = {
   profiles: 'মসজিদ প্রোফাইল',
@@ -21,6 +27,12 @@ export const PAGE_TITLES: Record<Exclude<Page, 'home'>, string> = {
   mosques: 'কাছের মসজিদ',
   names: 'আল্লাহর ৯৯ নাম',
   settings: 'সেটিংস',
+  quran: 'কুরআন',
+  hadith: 'হাদিস সংগ্রহ',
+  zakat: 'যাকাত ক্যালকুলেটর',
+  hijri: 'হিজরি ক্যালেন্ডার',
+  quiz: 'ইসলামিক কুইজ',
+  hajj: 'হজ্জ ও উমরাহ গাইড',
 }
 
 interface Props {
@@ -33,6 +45,12 @@ interface Props {
 
 const ITEMS: { key: Page; icon: string; label: string; desc: string }[] = [
   { key: 'home', icon: 'home', label: 'হোম', desc: 'আজকের নামাজ ও সময়' },
+  { key: 'quran', icon: 'book-open', label: 'কুরআন', desc: 'বাংলা অনুবাদসহ সূরা পড়ুন' },
+  { key: 'hadith', icon: 'bookmark', label: 'হাদিস সংগ্রহ', desc: 'সহিহ হাদিসের বাংলা অনুবাদ' },
+  { key: 'zakat', icon: 'chart', label: 'যাকাত ক্যালকুলেটর', desc: 'নিসাব ও ২.৫% যাকাতের হিসাব' },
+  { key: 'hijri', icon: 'moon', label: 'হিজরি ক্যালেন্ডার', desc: 'হিজরি মাস ও গুরুত্বপূর্ণ দিন' },
+  { key: 'quiz', icon: 'star', label: 'ইসলামিক কুইজ', desc: 'প্রশ্নোত্তরে ইসলাম শিখুন' },
+  { key: 'hajj', icon: 'kaaba', label: 'হজ্জ ও উমরাহ গাইড', desc: 'ধাপে ধাপে হজ্জ ও উমরাহ' },
   { key: 'qaza', icon: 'clock', label: 'কাজা ট্র্যাকার', desc: 'ছুটে যাওয়া নামাজের হিসাব ও প্ল্যান' },
   { key: 'ramadan', icon: 'moon', label: 'রমজান', desc: 'সেহরি, ইফতার, রোজা ও তারাবি' },
   { key: 'friday', icon: 'tasbih', label: 'শুক্রবার', desc: 'সূরা কাহফ, জুমার checklist ও দরুদ' },

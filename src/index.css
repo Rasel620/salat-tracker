@@ -7,31 +7,32 @@
    spacing on the 4px scale; one easing curve.
    (unslop by Damir Sokolovsky, CC BY 4.0) */
 :root {
-  --bg: #f5f6f2;
+  --bg: #fdf6e3;
   --card: #ffffff;
-  --card-2: #edf0ea;
+  --card-2: #f1ead3;
   --text: #1e2621;
   --text-2: #4d5850;
   --muted: #66736a;
   --border: rgba(30, 38, 33, 0.1);
   --border-strong: rgba(30, 38, 33, 0.18);
-  --accent: #0b6e4f;
+  --accent: #0b6b4a;
   --accent-strong: #095c40;
   --accent-ink: #07573c;
-  --accent-soft: rgba(11, 110, 79, 0.08);
-  --accent-line: rgba(11, 110, 79, 0.35);
-  --accent-mid: rgba(11, 110, 79, 0.45);
-  --hero-bg: #0b4f38;
-  --gold: #e0aa3e;
+  --accent-soft: rgba(11, 107, 74, 0.08);
+  --accent-line: rgba(11, 107, 74, 0.35);
+  --accent-mid: rgba(11, 107, 74, 0.45);
+  --hero-bg: #0b6b4a;
+  --leaf: #22c55e;
+  --gold: #c9a227;
   --danger: #c0362c;
   --danger-soft: rgba(192, 54, 44, 0.08);
   --amber: #9c6a14;
   --amber-soft: rgba(156, 106, 20, 0.1);
   --bar: #bfc9c0;
-  --heat-1: rgba(11, 110, 79, 0.22);
-  --heat-2: rgba(11, 110, 79, 0.45);
-  --heat-3: rgba(11, 110, 79, 0.68);
-  --heat-4: #0b6e4f;
+  --heat-1: rgba(11, 107, 74, 0.22);
+  --heat-2: rgba(11, 107, 74, 0.45);
+  --heat-3: rgba(11, 107, 74, 0.68);
+  --heat-4: #0b6b4a;
   --on-accent: #ffffff;
   --on-accent-dim: rgba(255, 255, 255, 0.85);
   --radius: 16px;
@@ -39,27 +40,28 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 [data-theme="dark"] {
-  --bg: #101311;
-  --card: #171b18;
-  --card-2: #1f2420;
-  --text: #ecefec;
-  --text-2: #a9b3aa;
-  --muted: #868f86;
-  --border: rgba(236, 239, 236, 0.09);
-  --border-strong: rgba(236, 239, 236, 0.17);
+  --bg: #0b1220;
+  --card: #141d31;
+  --card-2: #1b2740;
+  --text: #eef1f6;
+  --text-2: #a8b2c4;
+  --muted: #8591a6;
+  --border: rgba(238, 241, 246, 0.09);
+  --border-strong: rgba(238, 241, 246, 0.17);
   --accent: #35b183;
   --accent-strong: #4cc096;
   --accent-ink: #4cc096;
   --accent-soft: rgba(53, 177, 131, 0.12);
   --accent-line: rgba(53, 177, 131, 0.4);
   --accent-mid: rgba(53, 177, 131, 0.5);
-  --hero-bg: #093826;
-  --gold: #e0aa3e;
+  --hero-bg: #0b6b4a;
+  --leaf: #22c55e;
+  --gold: #c9a227;
   --danger: #e5484d;
   --danger-soft: rgba(229, 72, 77, 0.12);
   --amber: #d9a441;
   --amber-soft: rgba(217, 164, 65, 0.12);
-  --bar: #39423b;
+  --bar: #2a3550;
   --heat-1: rgba(53, 177, 131, 0.25);
   --heat-2: rgba(53, 177, 131, 0.45);
   --heat-3: rgba(53, 177, 131, 0.68);
@@ -107,8 +109,8 @@ button, a, input, select, textarea, .amol-item, .dua-head {
    inline text (streaks, qaza totals, finish dates) take weight 600+. */
 .bn-num,
 strong, b,
-.hero-date, .daily-badge, .daily-source, .lantern-title,
-.ring-count, .next-box .next-time, .next-box .countdown, .current-waqt,
+.daily-badge, .daily-source, .lantern-title,
+.date-card-hijri, .hero-next-time, .hero-tahajjud-time, .hero-countdown, .current-waqt,
 .time-value, .time-end, .week-dot, .tp-select, .qibla-deg,
 .zikir-count-big, .zikir-count,
 .score-num, .stat-num, .bar-label, .per-num, .streak-line,
@@ -120,57 +122,134 @@ strong, b,
 
 .app { max-width: 480px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; background: var(--bg); padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
 
-/* ---------- Hero — the one moment: solid deep emerald, gold ring ---------- */
+/* ---------- Hero — cream page, white cards, deep emerald + gold ----------
+   Muslim Bangla direction: the hero is no longer a solid emerald block
+   with a countdown ring. The page is warm cream; the date and the next
+   prayer live on white cards with deep-green text, a gold time and a
+   bright-green progress bar. */
 .hero {
-  background: var(--hero-bg);
-  color: #fff;
-  padding: calc(20px + env(safe-area-inset-top)) 20px 24px;
-  border-radius: 0 0 24px 24px;
+  background: var(--bg);
+  color: var(--text);
+  padding: calc(16px + env(safe-area-inset-top)) 16px 8px;
 }
 .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.hero-date { font-size: 18px; font-weight: 600; line-height: 1.6; }
-.hero-hijri { font-size: 14px; opacity: 0.88; margin-top: 2px; }
-.loc-btn {
-  margin-top: 12px; background: rgba(255, 255, 255, 0.1); color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 8px;
-  padding: 8px 12px; font-size: 14px; min-height: 44px;
-  display: inline-flex; align-items: center; gap: 8px;
+.hero-pills { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.date-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 999px; padding: 8px 12px; font-size: 14px; font-weight: 600;
+  color: var(--accent-ink); min-height: 44px; box-shadow: var(--shadow);
 }
-.loc-btn:active { transform: scale(0.98); }
+.date-pill svg { color: var(--gold); flex-shrink: 0; }
+.loc-pill {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 999px; padding: 8px 12px; font-size: 14px; font-weight: 500;
+  color: var(--text-2); min-height: 44px; box-shadow: var(--shadow);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.loc-pill svg { color: var(--accent-ink); flex-shrink: 0; }
+.loc-pill:active { transform: scale(0.98); }
 .hero-actions { display: flex; gap: 8px; flex-shrink: 0; }
 .theme-btn {
-  background: rgba(255, 255, 255, 0.1); color: #fff; border: 1px solid rgba(255, 255, 255, 0.28);
+  background: var(--card); color: var(--accent-ink); border: 1px solid var(--border);
   border-radius: 10px; width: 44px; height: 44px; min-height: 44px; flex-shrink: 0;
-  display: grid; place-items: center; padding: 0;
+  display: grid; place-items: center; padding: 0; box-shadow: var(--shadow);
 }
 .theme-btn:active { transform: scale(0.96); }
-.hero-ring { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 16px; }
-.ring-wrap { position: relative; }
-.ring-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.ring-count { font-size: 24px; font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.ring-label { font-size: 13px; opacity: 0.85; }
-.next-name { font-size: 28px; font-weight: 500; margin-top: 8px; }
-.next-name small { font-size: 15px; opacity: 0.85; font-weight: 400; }
+
+/* White date card: Hijri bold on top, Bangla date below, crescent icon. */
+.date-card {
+  margin-top: 12px; background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow);
+  display: flex; align-items: center; gap: 12px;
+}
+.date-card-icon { color: var(--gold); display: grid; place-items: center; flex-shrink: 0; }
+.date-card-text { display: flex; flex-direction: column; min-width: 0; }
+.date-card-hijri { font-size: 18px; font-weight: 600; color: var(--text); line-height: 1.5; }
+.date-card-bangla { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+/* Big next-prayer hero card — the main visual of the home screen. */
+.hero-card {
+  position: relative; overflow: hidden;
+  margin-top: 12px; background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 20px 16px 16px; box-shadow: var(--shadow);
+}
+.hero-mosque {
+  position: absolute; right: -12px; bottom: -6px; width: 190px; height: auto;
+  color: var(--accent); opacity: 0.07; pointer-events: none;
+}
+.hero-main { position: relative; display: flex; align-items: stretch; gap: 16px; }
+.hero-next { flex: 1; min-width: 0; }
+.hero-next-label { font-size: 13px; font-weight: 600; color: var(--muted); }
+.hero-next-name { font-size: 30px; font-weight: 600; color: var(--accent-ink); line-height: 1.3; margin-top: 2px; }
+.hero-next-time {
+  font-size: 26px; font-weight: 600; color: var(--gold); line-height: 1.3;
+  font-variant-numeric: tabular-nums; margin-top: 2px;
+}
+.hero-jamaat { font-size: 14px; color: var(--text-2); margin-top: 4px; }
+.hero-divider { width: 1px; background: var(--border-strong); flex-shrink: 0; }
+.hero-tahajjud { flex-shrink: 0; text-align: right; display: flex; flex-direction: column; justify-content: center; }
+.hero-tahajjud-label { font-size: 13px; font-weight: 600; color: var(--muted); }
+.hero-tahajjud-time {
+  font-size: 22px; font-weight: 600; color: var(--text); line-height: 1.3;
+  font-variant-numeric: tabular-nums; margin-top: 2px;
+}
+.hero-tahajjud-note { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.hero-sun-row {
+  position: relative; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border);
+}
+.hero-sun-item { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text-2); font-weight: 500; }
+.hero-sun-item svg { color: var(--gold); flex-shrink: 0; }
+.hero-progress-bar {
+  position: relative; height: 8px; background: var(--card-2);
+  border-radius: 4px; overflow: hidden; margin-top: 12px;
+}
+.hero-progress-fill { height: 100%; background: var(--leaf); border-radius: 4px; transition: width 1s linear; }
+.hero-foot { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; }
+.hero-live { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--accent-ink); }
+.hero-live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--leaf); flex-shrink: 0; }
+.hero-countdown { font-size: 15px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+/* Kept for RamadanPage, which pairs it with .ramadan-times. */
 .next-times { display: flex; gap: 12px; margin-top: 16px; width: 100%; }
-.next-box {
-  flex: 1; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 12px; padding: 12px; text-align: center;
-}
-.next-box .next-label { font-size: 13px; opacity: 0.88; }
-.next-box .next-time { font-size: 21px; font-weight: 600; color: var(--gold); font-variant-numeric: tabular-nums; }
-.next-box .countdown {
-  display: inline-flex; align-items: center; gap: 6px; margin-top: 8px;
-  background: rgba(0, 0, 0, 0.25); padding: 4px 12px; border-radius: 8px; font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
 .current-waqt {
   margin-top: 12px; width: 100%; box-sizing: border-box; text-align: center;
-  font-size: 13px; line-height: 1.6; background: rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; padding: 8px 12px;
-  font-variant-numeric: tabular-nums;
+  font-size: 13px; line-height: 1.6; background: var(--card); color: var(--text-2);
+  border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px;
+  font-variant-numeric: tabular-nums; box-shadow: var(--shadow);
 }
-.current-waqt strong { color: var(--gold); font-weight: 600; }
-.hero-progress { text-align: center; font-size: 14px; opacity: 0.94; margin-top: 12px; }
+.current-waqt strong { color: var(--accent-ink); font-weight: 600; }
+.hero-progress { text-align: center; font-size: 14px; color: var(--text-2); margin-top: 12px; }
+
+/* Friday-only banner: pale mint, taps through to the Friday page. */
+.friday-banner {
+  margin-top: 12px; width: 100%; box-sizing: border-box;
+  display: flex; align-items: center; gap: 12px; text-align: left;
+  background: #e8f5ec; border: 1px solid rgba(11, 107, 74, 0.25); border-radius: 12px;
+  padding: 12px 16px; color: var(--accent-ink); font-size: 15px; min-height: 56px;
+}
+[data-theme="dark"] .friday-banner { background: rgba(53, 177, 131, 0.14); }
+.friday-banner svg { flex-shrink: 0; }
+.friday-banner-text { flex: 1; line-height: 1.6; }
+.friday-banner:active { transform: scale(0.99); }
+
+/* ---------- Home feature grid ---------- */
+.home-grid { display: flex; flex-direction: column; gap: 20px; }
+.feature-section { display: flex; flex-direction: column; gap: 10px; }
+.feature-title {
+  margin: 0; font-size: 17px; font-weight: 600; color: var(--text);
+  padding-left: 12px; border-left: 3px solid var(--accent); line-height: 1.5;
+}
+.feature-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.feature-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px 4px; min-height: 76px; color: var(--text); box-shadow: var(--shadow);
+}
+.feature-tile:active { transform: scale(0.97); background: var(--accent-soft); }
+.feature-tile-icon { color: var(--accent-ink); display: grid; place-items: center; }
+.feature-tile-label { font-size: 13px; font-weight: 600; line-height: 1.4; text-align: center; }
 
 /* Scroll cue at the hero's bottom edge — a quiet "there is more below"
  * hint. Fades out (opacity only, no bounce or loop) once the user has
@@ -178,7 +257,7 @@ strong, b,
  * its layout space when hidden so nothing jumps. */
 .scroll-cue {
   margin: 8px auto 0; display: flex; align-items: center; gap: 2px;
-  background: none; border: 0; color: rgba(255, 255, 255, 0.8);
+  background: none; border: 0; color: var(--muted);
   font-size: 13px; font-family: inherit; padding: 4px 12px; min-height: 28px;
   cursor: pointer; opacity: 1;
   transition: opacity 0.2s var(--ease);
@@ -657,26 +736,23 @@ section.stat-grid { padding: 0; border: 0; background: none; box-shadow: none; }
 /* ---------- Phone-first: compact hero so the prayer list peeks ----------
    The hero was ~600px tall on a 360px phone, so the prayer list sat
    entirely below the first screen and tab taps looked like nothing
-   happened. On phone only: the ring shrinks (150 → 112), paddings and
-   gaps tighten, and the prayer list moves above the daily card so the
-   first row(s) peek into the first screen. Desktop is untouched. */
+   happened. On phone only: paddings and gaps tighten, and the prayer
+   list moves above the daily card so the first row(s) peek into the
+   first screen. Desktop is untouched. */
 @media (max-width: 480px) {
-  .hero { padding: calc(8px + env(safe-area-inset-top)) 16px 12px; }
-  .hero-date { font-size: 16px; }
-  .hero-hijri { font-size: 13px; margin-top: 0; }
-  .loc-btn { margin-top: 8px; }
-  .hero-ring { margin-top: 12px; }
-  .ring-wrap svg { width: 112px; height: 112px; }
-  .ring-count { font-size: 19px; }
-  .ring-label { font-size: 12px; }
-  .next-name { font-size: 22px; margin-top: 4px; }
-  .next-name small { font-size: 13px; }
-  .next-times { margin-top: 12px; gap: 8px; }
-  .next-box { padding: 10px 8px; }
-  .next-box .next-time { font-size: 19px; }
-  .next-box .countdown { margin-top: 4px; padding: 2px 10px; }
-  .current-waqt { margin-top: 8px; padding: 6px 10px; }
-  .hero-progress { margin-top: 8px; }
+  .hero { padding: calc(8px + env(safe-area-inset-top)) 12px 8px; }
+  .date-card { padding: 12px; margin-top: 10px; }
+  .date-card-hijri { font-size: 16px; }
+  .hero-card { padding: 16px 12px 12px; margin-top: 10px; }
+  .hero-next-name { font-size: 26px; }
+  .hero-next-time { font-size: 23px; }
+  .hero-tahajjud-time { font-size: 19px; }
+  .hero-mosque { width: 150px; }
+  .current-waqt { margin-top: 10px; padding: 6px 10px; }
+  .hero-progress { margin-top: 10px; }
+  .feature-grid { gap: 6px; }
+  .feature-tile { min-height: 72px; padding: 10px 2px; }
+  .feature-tile-label { font-size: 12px; }
 
   /* Prayer list first on phone — the daily card moves below it. */
   .content .prayer-card { order: -1; }
