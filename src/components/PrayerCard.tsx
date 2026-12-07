@@ -67,7 +67,7 @@ export default function PrayerCard({ times, status, onChange }: Props) {
   const sheetPrayer = sheet ? PRAYERS.find((p) => p.key === sheet) : null
 
   return (
-    <section className="card">
+    <section className="card prayer-card">
       <h2>আজকের নামাজ</h2>
       <p className="muted">
         ওয়াক্ত শুরুর সময় আর শেষ হওয়ার সময় দেখে নিন। নামাজের সারিতে ট্যাপ করলে লগ করার অপশন

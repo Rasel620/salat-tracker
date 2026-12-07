@@ -227,11 +227,18 @@ export default function App() {
   const navigate = (p: Page) => {
     setPage(p)
     setMenuOpen(false)
+    // Drawer/page change must be visible at once: scroll to the top of
+    // the new page, otherwise the user sees the same hero and thinks
+    // nothing happened.
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const changeTab = (t: Tab) => {
     setTab(t)
     setPage('home')
+    // Same for bottom tabs — including tapping the already-active tab,
+    // which now acts as "back to top" for that tab.
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const lastThird = times ? lastThirdStart(times.maghrib, times.fajr) : null

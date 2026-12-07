@@ -102,6 +102,29 @@ export default function Hero({ times, jamaat, locationLabel, doneCount, onPickLo
     return () => clearInterval(id)
   }, [])
 
+  // Scroll cue: visible while the hero fills the first screen, fades out
+  // (opacity only — no bounce/loop, per the motion rules) once the user
+  // has scrolled a little. The rAF throttle + flip-only setState keep it
+  // from re-rendering on every scroll event.
+  const [scrolledPast, setScrolledPast] = useState(false)
+  useEffect(() => {
+    let ticking = false
+    const onScroll = () => {
+      if (ticking) return
+      ticking = true
+      window.requestAnimationFrame(() => {
+        ticking = false
+        setScrolledPast((prev) => {
+          const next = window.scrollY > 32
+          return prev === next ? prev : next
+        })
+      })
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
   const now = new Date()
   const nextWaqt: NextInfo | null = times
     ? nextIn({ fajr: times.fajr, dhuhr: times.dhuhr, asr: times.asr, maghrib: times.maghrib, isha: times.isha }, now, 'fajr')
@@ -191,6 +214,17 @@ export default function Hero({ times, jamaat, locationLabel, doneCount, onPickLo
           <div className="next-name">নামাজের সময় আনছি…</div>
         </div>
       )}
+      <button
+        type="button"
+        className={`scroll-cue ${scrolledPast ? 'hidden' : ''}`}
+        onClick={() => document.querySelector('.content')?.scrollIntoView({ behavior: 'smooth' })}
+        aria-label="নিচে আরও আছে — স্ক্রল করুন"
+        aria-hidden={scrolledPast}
+        tabIndex={scrolledPast ? -1 : 0}
+      >
+        <span>আরও আছে</span>
+        <Icon name="chevron-down" size={16} />
+      </button>
     </header>
   )
 }

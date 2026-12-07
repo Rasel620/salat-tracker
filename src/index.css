@@ -172,6 +172,20 @@ strong, b,
 .current-waqt strong { color: var(--gold); font-weight: 600; }
 .hero-progress { text-align: center; font-size: 14px; opacity: 0.94; margin-top: 12px; }
 
+/* Scroll cue at the hero's bottom edge — a quiet "there is more below"
+ * hint. Fades out (opacity only, no bounce or loop) once the user has
+ * scrolled past the hero; tapping it scrolls to the content. It keeps
+ * its layout space when hidden so nothing jumps. */
+.scroll-cue {
+  margin: 8px auto 0; display: flex; align-items: center; gap: 2px;
+  background: none; border: 0; color: rgba(255, 255, 255, 0.8);
+  font-size: 13px; font-family: inherit; padding: 4px 12px; min-height: 28px;
+  cursor: pointer; opacity: 1;
+  transition: opacity 0.2s var(--ease);
+}
+.scroll-cue:active { transform: scale(0.97); }
+.scroll-cue.hidden { opacity: 0; pointer-events: none; }
+
 /* ---------- Content + cards ---------- */
 .content { padding: 16px 16px 0; display: flex; flex-direction: column; gap: 16px; }
 .content > div:not(.geo-divider) { display: flex; flex-direction: column; gap: 16px; width: 100%; }
@@ -639,3 +653,41 @@ section.stat-grid { padding: 0; border: 0; background: none; box-shadow: none; }
 /* Settings */
 .setting-sub { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
 .setting-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 16px; }
+
+/* ---------- Phone-first: compact hero so the prayer list peeks ----------
+   The hero was ~600px tall on a 360px phone, so the prayer list sat
+   entirely below the first screen and tab taps looked like nothing
+   happened. On phone only: the ring shrinks (150 → 112), paddings and
+   gaps tighten, and the prayer list moves above the daily card so the
+   first row(s) peek into the first screen. Desktop is untouched. */
+@media (max-width: 480px) {
+  .hero { padding: calc(8px + env(safe-area-inset-top)) 16px 12px; }
+  .hero-date { font-size: 16px; }
+  .hero-hijri { font-size: 13px; margin-top: 0; }
+  .loc-btn { margin-top: 8px; }
+  .hero-ring { margin-top: 12px; }
+  .ring-wrap svg { width: 112px; height: 112px; }
+  .ring-count { font-size: 19px; }
+  .ring-label { font-size: 12px; }
+  .next-name { font-size: 22px; margin-top: 4px; }
+  .next-name small { font-size: 13px; }
+  .next-times { margin-top: 12px; gap: 8px; }
+  .next-box { padding: 10px 8px; }
+  .next-box .next-time { font-size: 19px; }
+  .next-box .countdown { margin-top: 4px; padding: 2px 10px; }
+  .current-waqt { margin-top: 8px; padding: 6px 10px; }
+  .hero-progress { margin-top: 8px; }
+
+  /* Prayer list first on phone — the daily card moves below it. */
+  .content .prayer-card { order: -1; }
+  /* The prayer-card intro is onboarding copy; the rows themselves carry
+     the same labels (ওয়াক্ত শুরু / শেষ), so it is hidden on phone to
+     let the first rows peek. It still shows on wider screens. */
+  .prayer-card > .muted { display: none; }
+  .prayer-card .week-strip { margin-top: 8px; }
+  .prayer-card .week-dot { width: 28px; height: 28px; }
+  .prayer-list { margin-top: 8px; }
+  /* Daily card compacts on phone (it now sits below the prayer list). */
+  .daily-card { padding: 12px; }
+  .daily-text { font-size: 16px; }
+}
