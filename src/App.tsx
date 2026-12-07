@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Hero from './components/Hero'
 import PrayerCard from './components/PrayerCard'
 import JamaatSettings from './components/JamaatSettings'
@@ -21,6 +21,7 @@ import NamesPage from './pages/NamesPage'
 import ProfilesPage from './pages/ProfilesPage'
 import SettingsPage from './pages/SettingsPage'
 import { fetchPrayerTimes, lastThirdStart, resolveJamaatTimes } from './lib/prayerApi'
+import { resolveGpsName } from './lib/geocode'
 import { useReminders } from './lib/reminders'
 import {
   activeProfile,
@@ -97,6 +98,30 @@ export default function App() {
       cancelled = true
     }
   }, [location])
+
+  // One-time backfill: a GPS location saved before reverse geocoding
+  // existed has no resolved name (label "আমার লোকেশন" or a stale preset
+  // name). Resolve it once for the stored coordinates and persist it, so
+  // the hero chip shows the current location's real name without the user
+  // having to re-tap GPS. Runs at most once per app start.
+  const gpsBackfilled = useRef(false)
+  useEffect(() => {
+    if (gpsBackfilled.current) return
+    if (location.kind !== 'gps' || location.latitude == null || location.longitude == null) return
+    if (location.resolvedAt) return
+    gpsBackfilled.current = true
+    let cancelled = false
+    resolveGpsName(location.latitude, location.longitude, location).then((resolved) => {
+      if (cancelled) return
+      const next: LocationSetting = { ...location, label: resolved.label, resolvedAt: resolved.resolvedAt }
+      saveLocation(next)
+      setLocation(next)
+    })
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // Waqt + jamaat reminders (web notifications while open; native local
   // notifications on Android). Uses the ACTIVE mosque profile's times.

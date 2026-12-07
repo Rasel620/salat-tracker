@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Geolocation } from '@capacitor/geolocation'
 import type { LocationSetting } from '../lib/types'
 import { CITIES } from '../lib/types'
+import { resolveGpsName } from '../lib/geocode'
 import Icon from './Icon'
 
 interface Props {
@@ -33,7 +34,12 @@ export default function LocationPicker({ current, onSave, onClose }: Props) {
         lat = pos.coords.latitude
         lon = pos.coords.longitude
       }
-      onSave({ label: 'আমার লোকেশন', kind: 'gps', latitude: lat, longitude: lon })
+      // Resolve the real place name for these coordinates (Nominatim,
+      // cached per ~1 km in the stored setting) so the hero chip shows the
+      // current location's name — never a stale preset name. On failure the
+      // label falls back to "GPS অবস্থান".
+      const resolved = await resolveGpsName(lat, lon, current)
+      onSave({ label: resolved.label, kind: 'gps', latitude: lat, longitude: lon, resolvedAt: resolved.resolvedAt })
     } catch {
       setError('লোকেশন পাওয়া যায়নি — অনুমতি দিন অথবা শহর বেছে নিন।')
     } finally {

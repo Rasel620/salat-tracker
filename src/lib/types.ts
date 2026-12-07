@@ -73,6 +73,12 @@ export interface LocationSetting {
   country?: string
   latitude?: number
   longitude?: number
+  /**
+   * GPS only: the coordinates the label was reverse-geocoded at. The label
+   * is reused without re-fetching while fixes stay within ~1 km of this
+   * point (see lib/geocode.ts); a bigger move re-resolves the place name.
+   */
+  resolvedAt?: { lat: number; lon: number }
 }
 
 export const PRAYERS: { key: PrayerKey; bn: string; en: string }[] = [
