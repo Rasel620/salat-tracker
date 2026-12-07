@@ -222,10 +222,6 @@ strong, b,
 .time-label { font-size: 13px; color: var(--muted); }
 .time-value { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .time-end { font-size: 13px; color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.jamaat-block .time-value { color: var(--accent-ink); }
-/* Negative margins grow the tap area to ~48px tall without moving the layout. */
-.jamaat-time-btn { background: none; border: 0; padding: 10px 8px; margin: -10px -8px; font-family: inherit; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
-.jamaat-time-btn svg { color: var(--muted); }
 .jamaat-edit { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 100%; }
 /* Custom 12-hour picker (TimePicker12) — replaces the native time input,
    whose AM/PM segment clipped at narrow widths ("05:17 P"). Every segment
@@ -252,8 +248,6 @@ strong, b,
   font-size: 15px; font-weight: 600; font-family: inherit;
 }
 .tp-done:active { transform: scale(0.98); }
-.prayer-times.editing { width: 100%; }
-.prayer-times.editing .jamaat-block { align-items: flex-start; width: 100%; }
 .link-btn { background: none; border: 0; color: var(--accent-ink); font-size: 13px; font-weight: 600; padding: 10px 8px; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
 .prayer-hint { font-size: 14px; color: var(--danger); font-weight: 500; }
 .prayer-status-line { font-size: 15px; color: var(--accent-ink); font-weight: 600; }

@@ -242,7 +242,7 @@ export default function App() {
             {tab === 'namaz' && (
               <>
                 <DailyCard />
-                <PrayerCard times={times} jamaat={jamaatResolved} jamaatRaw={jamaatTimes} status={today.prayers} onChange={changePrayer} onChangeJamaat={changeJamaat} />
+                <PrayerCard times={times} status={today.prayers} onChange={changePrayer} />
                 <JamaatSettings
                   jamaat={jamaatTimes}
                   maghribAuto={jamaatResolved.maghrib}

@@ -1,19 +1,15 @@
 import { useMemo, useRef, useState } from 'react'
-import type { JamaatTimes, PrayerKey, PrayerStatus, PrayerTimes } from '../lib/types'
+import type { PrayerKey, PrayerStatus, PrayerTimes } from '../lib/types'
 import { PRAYERS, STATUS_LINES } from '../lib/types'
 import { dateKey, formatTime12, getAllDays, toBanglaDigits } from '../lib/storage'
 import { toMinutes, waqtEnd } from '../lib/prayerApi'
 import { tapHaptic } from '../lib/haptics'
-import TimePicker12 from './TimePicker12'
 import Icon from './Icon'
 
 interface Props {
   times: PrayerTimes | null
-  jamaat: Record<PrayerKey, string>
-  jamaatRaw: JamaatTimes
   status: Record<PrayerKey, PrayerStatus>
   onChange: (key: PrayerKey, status: PrayerStatus) => void
-  onChangeJamaat: (key: PrayerKey, value: string) => void
 }
 
 const ARABIC: Record<PrayerKey, string> = {
@@ -26,8 +22,7 @@ const LOG_OPTIONS: { key: Exclude<PrayerStatus, ''>; title: string; icon: string
   { key: 'qaza', title: 'কাজা', icon: 'repeat', hint: 'পরে কাজা হিসেবে পড়েছি' },
 ]
 
-export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange, onChangeJamaat }: Props) {
-  const [editing, setEditing] = useState<PrayerKey | null>(null)
+export default function PrayerCard({ times, status, onChange }: Props) {
   const [sheet, setSheet] = useState<PrayerKey | null>(null)
   const [lastChange, setLastChange] = useState<{ key: PrayerKey; prev: PrayerStatus } | null>(null)
   const undoTimer = useRef<number | null>(null)
@@ -75,8 +70,8 @@ export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange,
     <section className="card">
       <h2>আজকের নামাজ</h2>
       <p className="muted">
-        ওয়াক্ত শুরুর সময়, শেষ হওয়ার সময় আর জামাতের সময় — সবই দেখে নিন। নামাজের সারিতে ট্যাপ
-        করলে লগ করার অপশন আসবে; জামাতের সময়ে ট্যাপ করে মসজিদ অনুযায়ী বদলান।
+        ওয়াক্ত শুরুর সময় আর শেষ হওয়ার সময় দেখে নিন। নামাজের সারিতে ট্যাপ করলে লগ করার অপশন
+        আসবে। জামাতের সময় দেখতে ও বদলাতে নিচের "জামাতের সময়" অংশটি দেখুন।
       </p>
 
       <div className="week-strip" aria-label="গত ৭ দিনের এক নজর">
@@ -93,7 +88,6 @@ export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange,
       <div className="prayer-list">
         {PRAYERS.map((p) => {
           const cur = status[p.key]
-          const isAutoMaghrib = p.key === 'maghrib' && !jamaatRaw.maghrib
           const waqtStarted = times ? toMinutes(times[p.key]) <= nowMins : false
           // Fajr is the exception: its waqt ENDS at sunrise, long before
           // Dhuhr starts. Without this, the Fajr row kept showing
@@ -114,7 +108,7 @@ export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange,
                   {p.bn}
                   <span className="ar">{ARABIC[p.key]}</span>
                 </span>
-                <span className={`prayer-times ${editing === p.key ? 'editing' : ''}`}>
+                <span className="prayer-times">
                   <span className="time-block">
                     <span className="time-label">ওয়াক্ত শুরু</span>
                     <span className="time-value">{times ? formatTime12(times[p.key]) : '—'}</span>
@@ -122,39 +116,6 @@ export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange,
                       শেষ {times ? formatTime12(waqtEnd(p.key, times, times.fajr)) : '—'}
                       {p.key === 'isha' ? ' (ভোর)' : ''}
                     </span>
-                  </span>
-                  <span className="time-block jamaat-block">
-                    <span className="time-label">জামাত{isAutoMaghrib ? ' · অটো' : ''}</span>
-                    {editing === p.key ? (
-                      <span className="jamaat-edit" onClick={(e) => e.stopPropagation()}>
-                        <TimePicker12
-                          autoFocus
-                          value={jamaatRaw[p.key] || jamaat[p.key]}
-                          ariaLabel={`${p.bn} জামাতের সময়`}
-                          onChange={(v) => onChangeJamaat(p.key, v)}
-                          onDone={() => setEditing(null)}
-                        />
-                        {p.key === 'maghrib' && (
-                          <button
-                            type="button"
-                            className="link-btn"
-                            onClick={() => { onChangeJamaat('maghrib', ''); setEditing(null) }}
-                          >
-                            অটো করুন
-                          </button>
-                        )}
-                      </span>
-                    ) : (
-                      <span
-                        className="time-value jamaat-time-btn"
-                        role="button"
-                        tabIndex={0}
-                        title="জামাতের সময় বদলান"
-                        onClick={(e) => { e.stopPropagation(); setEditing(p.key) }}
-                      >
-                        {formatTime12(jamaat[p.key])} <Icon name="edit" size={15} />
-                      </span>
-                    )}
                   </span>
                 </span>
               </span>
