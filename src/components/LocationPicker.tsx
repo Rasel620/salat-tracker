@@ -16,6 +16,23 @@ export default function LocationPicker({ current, onSave, onClose }: Props) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
+  // Plain-Bangla reason for a GPS failure, from the GeolocationPositionError
+  // code (1 = denied, 2 = unavailable, 3 = timeout). Capacitor's plugin
+  // error may carry no code, so the message text is checked as a fallback.
+  function gpsErrorMessage(err: unknown): string {
+    const code = (err as { code?: number } | null)?.code
+    const msg = ((err as { message?: string } | null)?.message ?? '').toLowerCase()
+    if (code === 1 || msg.includes('denied') || msg.includes('permission')) {
+      return 'ব্রাউজার/ফোনের সেটিংসে লোকেশন অনুমতি বন্ধ আছে — অনুমতি দিয়ে আবার চেষ্টা করুন।'
+    }
+    if (code === 3 || msg.includes('timeout') || msg.includes('timed out')) {
+      return 'লোকেশন পেতে দেরি হচ্ছে — আবার চেষ্টা করুন।'
+    }
+    // code 2, or anything unrecognised: never leave the user stuck — the
+    // city list right below is the one-tap fallback.
+    return 'এই মুহূর্তে লোকেশন পাওয়া যাচ্ছে না — শহর বেছে নিন অথবা আবার চেষ্টা করুন।'
+  }
+
   async function useGps() {
     setBusy(true)
     setError('')
@@ -40,8 +57,8 @@ export default function LocationPicker({ current, onSave, onClose }: Props) {
       // label falls back to "GPS অবস্থান".
       const resolved = await resolveGpsName(lat, lon, current)
       onSave({ label: resolved.label, kind: 'gps', latitude: lat, longitude: lon, resolvedAt: resolved.resolvedAt })
-    } catch {
-      setError('লোকেশন পাওয়া যায়নি — অনুমতি দিন অথবা শহর বেছে নিন।')
+    } catch (err) {
+      setError(gpsErrorMessage(err))
     } finally {
       setBusy(false)
     }
@@ -53,9 +70,19 @@ export default function LocationPicker({ current, onSave, onClose }: Props) {
         <h2>লোকেশন বদলান</h2>
         <p className="muted">আপনার লোকেশন অনুযায়ী নামাজের সময় দেখানো হবে।</p>
         <button className="btn-primary" type="button" onClick={useGps} disabled={busy}>
-          <Icon name="locate" size={18} /> {busy ? 'লোকেশন নিচ্ছি…' : 'GPS দিয়ে আমার লোকেশন'}
+          {busy
+            ? <span className="spinner" aria-hidden="true" />
+            : <Icon name="locate" size={18} />}
+          {busy ? 'লোকেশন খোঁজা হচ্ছে…' : 'GPS দিয়ে আমার লোকেশন'}
         </button>
-        {error && <p className="error">{error}</p>}
+        {error && (
+          <div className="gps-error" role="alert">
+            <p className="error">{error}</p>
+            <button className="btn-ghost" type="button" onClick={useGps} disabled={busy}>
+              <Icon name="refresh" size={16} /> আবার চেষ্টা করুন
+            </button>
+          </div>
+        )}
         <h3>শহর বেছে নিন</h3>
         <div className="city-grid">
           {CITIES.map((c) => (
