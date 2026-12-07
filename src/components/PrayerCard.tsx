@@ -3,6 +3,7 @@ import type { JamaatTimes, PrayerKey, PrayerStatus, PrayerTimes } from '../lib/t
 import { PRAYERS, STATUS_LINES } from '../lib/types'
 import { dateKey, formatTime12, getAllDays, toBanglaDigits } from '../lib/storage'
 import { toMinutes, waqtEnd } from '../lib/prayerApi'
+import { tapHaptic } from '../lib/haptics'
 import TimePicker12 from './TimePicker12'
 import Icon from './Icon'
 
@@ -58,6 +59,7 @@ export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange,
   }, [status])
 
   const pick = (key: PrayerKey, s: PrayerStatus) => {
+    tapHaptic()
     setLastChange({ key, prev: status[key] })
     onChange(key, s)
     setSheet(null)

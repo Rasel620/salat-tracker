@@ -9,6 +9,7 @@ import {
   toBanglaDigits,
   type FridayState,
 } from '../lib/storage'
+import { tapHaptic } from '../lib/haptics'
 import Icon from '../components/Icon'
 
 const bn = (n: number) => toBanglaDigits(String(n))
@@ -74,6 +75,7 @@ export default function FridayPage({ times }: Props) {
   const duroodDone = durood >= DUROOD_TARGET
   const bumpDurood = () => {
     if (duroodDone) return
+    tapHaptic(durood + 1 >= DUROOD_TARGET ? 30 : 10)
     update({ ...state, durood: { ...state.durood, [fridayKey]: durood + 1 } })
   }
   const resetDurood = () => {

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { DayLog } from '../lib/types'
 import { AMOL_ITEMS, ZIKIRS } from '../lib/types'
 import { clampZikir, clampZikirCount, toBanglaDigits } from '../lib/storage'
+import { tapHaptic } from '../lib/haptics'
 import Icon from './Icon'
 
 interface Props {
@@ -64,6 +65,8 @@ export default function AmolTab({ log, onChange }: Props) {
     const next = { ...localRef.current, [id]: cur + 1 }
     setLocalZikir(next)
     localRef.current = next
+    // Light haptic per tap; a firmer buzz the moment the target completes.
+    tapHaptic(cur + 1 >= target ? 30 : 10)
     window.clearTimeout(saveTimer.current)
     saveTimer.current = window.setTimeout(() => {
       saveTimer.current = undefined
