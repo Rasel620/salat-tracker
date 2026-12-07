@@ -187,8 +187,7 @@ export default function PrayerCard({ times, jamaat, jamaatRaw, status, onChange,
             <h2>{sheetPrayer.bn} — কীভাবে পড়লেন?</h2>
             <p className="muted">
               ওয়াক্ত {times ? formatTime12(times[sheetPrayer.key]) : ''} — শেষ{' '}
-              {times ? formatTime12(waqtEnd(sheetPrayer.key, times, times.fajr)) : ''} · জামাত{' '}
-              {formatTime12(jamaat[sheetPrayer.key])}
+              {times ? formatTime12(waqtEnd(sheetPrayer.key, times, times.fajr)) : ''}
             </p>
             <div className="log-options">
               {LOG_OPTIONS.map((opt) => (
