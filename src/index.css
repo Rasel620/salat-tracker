@@ -540,6 +540,48 @@ section.stat-grid { padding: 0; border: 0; background: none; box-shadow: none; }
 .drawer-close:active { transform: scale(0.96); }
 .drawer-head-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .drawer-list { display: flex; flex-direction: column; gap: 8px; }
+/* Grouped drawer — a quiet section title, then same-size rows; a hairline
+   separates one group from the next so the list scans instead of running
+   on. The top group (সব ফিচার + হোম) has no title. */
+.drawer-group { display: flex; flex-direction: column; gap: 8px; }
+.drawer-group + .drawer-group { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 4px; }
+.drawer-group-title { font-size: 13px; font-weight: 600; color: var(--muted); padding: 0 10px 2px; }
+/* "সব ফিচার" — the one findable place. Same row size as every other
+   drawer item, but tinted so the eye lands on it first. */
+.drawer-item.featured { background: var(--accent-soft); border-color: var(--accent-line); }
+.drawer-item.featured .drawer-icon { color: var(--accent-ink); }
+
+/* "সব ফিচার" page — grouped tiles, same groups as the drawer. Two
+   columns, same 22px icon and label size on every tile, 44px+ targets. */
+.feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.feature-tile {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+  background: var(--card); color: var(--text); text-align: left; min-height: 92px;
+}
+.feature-tile:active { transform: scale(0.98); background: var(--accent-soft); }
+.feature-tile-icon { color: var(--accent-ink); display: grid; place-items: center; height: 28px; }
+.feature-tile-label { font-size: 15px; font-weight: 600; line-height: 1.4; }
+.feature-tile-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+/* Quiet one-line Qibla row under the five prayer rows — a compass icon,
+   the bearing and the distance; one tap opens the full Qibla page. */
+.qibla-quick {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 8px 14px; min-height: 56px; text-align: left; color: var(--text);
+  box-shadow: var(--shadow);
+}
+.qibla-quick:active { transform: scale(0.99); }
+.qibla-quick-icon {
+  width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%;
+  background: var(--accent-soft); color: var(--accent-ink);
+  display: grid; place-items: center;
+}
+.qibla-quick-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.qibla-quick-label { font-size: 16px; font-weight: 600; line-height: 1.4; }
+.qibla-quick-sub { font-size: 13px; color: var(--muted); line-height: 1.5; font-variant-numeric: tabular-nums; }
+.qibla-quick-chev { color: var(--muted); flex-shrink: 0; }
 .drawer-item {
   display: flex; align-items: center; gap: 12px; text-align: left; width: 100%;
   background: none; border: 1px solid transparent; border-radius: 10px; padding: 10px;

@@ -7,29 +7,36 @@ import Icon from './Icon'
 
 interface Props {
   location: LocationSetting
+  /** Open the dial at once (full Qibla page); the home card stays collapsed. */
+  openByDefault?: boolean
 }
 
 // Default: Dhaka (used for custom cities, whose coordinates are unknown).
 const DEFAULT_POS = { lat: 23.8103, lon: 90.4125 }
 
-export default function Qibla({ location }: Props) {
-  const [heading, setHeading] = useState<number | null>(null)
-  const [supported, setSupported] = useState(false)
-  const [open, setOpen] = useState(false)
-
-  // GPS → exact coords; preset city → that city's coords (Sylhet 277.0°,
-  // Chattogram 279.3° — Dhaka's 277.6° is not right for them); anything
-  // else → Dhaka fallback.
+/** Resolve the coordinates a location means — shared by the Qibla card
+ *  and the quiet Qibla row on home, so the two can never disagree.
+ *  GPS → exact coords; preset city → that city's coords (Sylhet 277.0°,
+ *  Chattogram 279.3° — Dhaka's 277.6° is not right for them); anything
+ *  else → Dhaka fallback. */
+export function qiblaPosition(location: LocationSetting): { lat: number; lon: number } {
   const cityPos =
     location.kind === 'city'
       ? CITIES.find((c) => c.city === location.city)
       : undefined
-  const pos =
-    location.kind === 'gps' && location.latitude != null && location.longitude != null
-      ? { lat: location.latitude, lon: location.longitude }
-      : cityPos
-        ? { lat: cityPos.lat, lon: cityPos.lon }
-        : DEFAULT_POS
+  return location.kind === 'gps' && location.latitude != null && location.longitude != null
+    ? { lat: location.latitude, lon: location.longitude }
+    : cityPos
+      ? { lat: cityPos.lat, lon: cityPos.lon }
+      : DEFAULT_POS
+}
+
+export default function Qibla({ location, openByDefault = false }: Props) {
+  const [heading, setHeading] = useState<number | null>(null)
+  const [supported, setSupported] = useState(false)
+  const [open, setOpen] = useState(openByDefault)
+
+  const pos = qiblaPosition(location)
   const bearing = Math.round(qiblaBearing(pos.lat, pos.lon))
   const distance = qiblaDistanceKm(pos.lat, pos.lon)
   const facing = heading != null && Math.abs(((heading - bearing + 540) % 360) - 180) <= 10

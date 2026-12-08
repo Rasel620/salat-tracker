@@ -106,7 +106,7 @@ export default function HijriCalendarPage() {
   return (
     <div className="page-stack">
       <section className="card">
-        <h2><Icon name="calendar" size={18} /> হিজরি ক্যালেন্ডার</h2>
+        <h2><Icon name="calendar" size={20} /> হিজরি ক্যালেন্ডার</h2>
         {supported && todayHijri ? (
           <p className="gentle">
             আজ: {bn(todayHijri.day)} {HIJRI_MONTHS_BN[todayHijri.month - 1]}{' '}
@@ -179,7 +179,7 @@ export default function HijriCalendarPage() {
       </section>
 
       <section className="card">
-        <h2><Icon name="moon" size={18} /> গুরুত্বপূর্ণ দিন</h2>
+        <h2><Icon name="moon" size={20} /> গুরুত্বপূর্ণ দিন</h2>
         {SORTED_DATES.map((d, i) => (
           <div
             key={`${d.hijriMonth}-${d.hijriDay}`}

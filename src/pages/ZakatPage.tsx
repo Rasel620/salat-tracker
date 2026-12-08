@@ -118,7 +118,7 @@ export default function ZakatPage() {
   return (
     <div className="page-stack">
       <section className="card">
-        <h2><Icon name="chart" size={18} /> যাকাত ক্যালকুলেটর</h2>
+        <h2><Icon name="chart" size={20} /> যাকাত ক্যালকুলেটর</h2>
         <p className="gentle">
           যাকাত সম্পদের ২.৫%। নিসাব পরিমাণ সম্পদ এক হিজরি বছর অতিক্রম করলে
           সেই সম্পদের ওপর যাকাত ফরজ হয়।

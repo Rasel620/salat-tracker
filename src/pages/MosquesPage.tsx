@@ -131,7 +131,7 @@ export default function MosquesPage({ location }: Props) {
   return (
     <div className="page-stack">
       <section className="card">
-        <h2>কাছের মসজিদ</h2>
+        <h2 className="h2-icon"><Icon name="location-pin" size={20} /> কাছের মসজিদ</h2>
         <p className="muted">
           আপনার অবস্থান থেকে প্রায় ৩ কিমির মধ্যে থাকা মসজিদ (OpenStreetMap-এর তথ্য অনুযায়ী)।
         </p>

@@ -108,7 +108,7 @@ export default function FridayPage({ times }: Props) {
       </section>
 
       <section className="card">
-        <h2>জুমার Checklist · {fridayLabel}</h2>
+        <h2 className="h2-icon"><Icon name="check" size={20} /> জুমার চেকলিস্ট · {fridayLabel}</h2>
         <p className="muted">
           {isToday ? 'আজ জুমার দিন।' : 'আসন্ন জুমার প্রস্তুতি — আগেই tick দিয়ে রাখতে পারেন।'}{' '}
           {bn(doneCount)}/{bn(FRIDAY_ITEMS.length)}টি সম্পন্ন।
@@ -131,7 +131,7 @@ export default function FridayPage({ times }: Props) {
       </section>
 
       <section className="card">
-        <h2>দরুদ কাউন্টার</h2>
+        <h2 className="h2-icon"><Icon name="tasbih" size={20} /> দরুদ কাউন্টার</h2>
         <p className="muted">
           জুমার দিনে বেশি বেশি দরুদ পড়া সুন্নত। বড় বৃত্তে ট্যাপ করুন — লক্ষ্য {bn(DUROOD_TARGET)} বার,
           পূরণ হলে count আর বাড়বে না।

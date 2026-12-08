@@ -41,7 +41,7 @@ export default function NamesPage() {
       </section>
 
       <section className="card">
-        <h2>সব নাম (৯৯টি)</h2>
+        <h2 className="h2-icon"><Icon name="sparkles" size={20} /> সব নাম (৯৯টি)</h2>
         <div className="dua-search">
           <span className="search-ic" aria-hidden><Icon name="search" size={18} /></span>
           <input

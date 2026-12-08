@@ -139,7 +139,7 @@ export default function QuranPage() {
           >
             <Icon name="arrow-left" size={16} /> সব সূরায় ফিরুন
           </button>
-          <h2 style={{ marginTop: 12 }}>
+          <h2>
             {bn(selected.n)}. {selected.bn}
           </h2>
           <p className="muted" style={{ margin: '4px 0 0' }}>
@@ -200,7 +200,7 @@ export default function QuranPage() {
   return (
     <div className="page-stack">
       <section className="card">
-        <h2>কুরআন (১১৪টি সূরা)</h2>
+        <h2 className="h2-icon"><Icon name="book-open" size={20} /> কুরআন (১১৪টি সূরা)</h2>
         <p className="muted" style={{ margin: '4px 0 0' }}>
           সূরা খুঁজে পড়ুন — বাংলা অনুবাদসহ। বুকমার্ক করা সূরা পরে দ্রুত খুঁজে
           পাবেন।

@@ -55,7 +55,7 @@ export default function HadithPage() {
       </section>
 
       <section className="card">
-        <h2>সব হাদিস ({bn(HADITHS.length)}টি)</h2>
+        <h2 className="h2-icon"><Icon name="bookmark" size={20} /> সব হাদিস ({bn(HADITHS.length)}টি)</h2>
         <div className="dua-search">
           <span className="search-ic" aria-hidden>
             <Icon name="search" size={18} />

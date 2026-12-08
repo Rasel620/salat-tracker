@@ -151,7 +151,7 @@ export default function CalendarPage({ location }: Props) {
   return (
     <div className="page-stack">
       <section className="card">
-        <h2>মাসিক সময়সূচি · {location.label}</h2>
+        <h2 className="h2-icon"><Icon name="calendar" size={20} /> মাসিক সময়সূচি · {location.label}</h2>
         <div className="month-nav">
           <button type="button" className="btn-mini month-btn" onClick={() => shift(-1)} aria-label="আগের মাস">
             ‹ আগের মাস

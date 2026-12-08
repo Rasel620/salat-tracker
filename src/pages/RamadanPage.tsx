@@ -93,7 +93,7 @@ export default function RamadanPage({ times }: Props) {
       )}
 
       <section className="card">
-        <h2>সেহরি ও ইফতার</h2>
+        <h2 className="h2-icon"><Icon name="sunrise" size={20} /> সেহরি ও ইফতার</h2>
         {times && sehriEnd && iftar ? (
           <>
             <div className="next-times ramadan-times">

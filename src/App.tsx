@@ -3,7 +3,7 @@ import Hero from './components/Hero'
 import PrayerCard from './components/PrayerCard'
 import JamaatSettings from './components/JamaatSettings'
 import LocationPicker from './components/LocationPicker'
-import Qibla from './components/Qibla'
+import QiblaQuickRow from './components/QiblaQuickRow'
 import BottomNav, { type Tab } from './components/BottomNav'
 import AmolTab from './components/AmolTab'
 import StatsTab from './components/StatsTab'
@@ -25,6 +25,12 @@ import ZakatPage from './pages/ZakatPage'
 import HijriCalendarPage from './pages/HijriCalendarPage'
 import QuizPage from './pages/QuizPage'
 import HajjPage from './pages/HajjPage'
+import QiblaPage from './pages/QiblaPage'
+import JamaatPage from './pages/JamaatPage'
+import RemindersPage from './pages/RemindersPage'
+import BackupPage from './pages/BackupPage'
+import FeaturesPage from './pages/FeaturesPage'
+import type { NavTarget } from './lib/nav'
 import { fetchPrayerTimes, lastThirdStart, resolveJamaatTimes, toMinutes } from './lib/prayerApi'
 import { resolveGpsName } from './lib/geocode'
 import { useReminders } from './lib/reminders'
@@ -250,12 +256,12 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  /** Home feature-grid routing — removed with the grid: features live
-   *  behind the bottom nav and the drawer now. Kept as a comment so a
-   *  future grid does not have to re-derive the page list.
-   *  (pages: qaza, ramadan, friday, calendar, mosques, names, profiles,
-   *  settings, quran, hadith, zakat, hijri, quiz, hajj; tabs: dua, amol,
-   *  namaz; qibla scrolled to .qibla-dial on the Namaz tab.) */
+  /** Drawer / Features-page navigation: a sub-page, or one of the 4
+   *  bottom tabs (e.g. দোয়া lives on a tab, not a page). */
+  const navigateTarget = (t: NavTarget) => {
+    if ('tab' in t) changeTab(t.tab)
+    else navigate(t.page)
+  }
 
   const lastThird = times ? lastThirdStart(times.maghrib, times.fajr) : null
 
@@ -289,6 +295,7 @@ export default function App() {
             {tab === 'namaz' && (
               <>
                 <PrayerCard times={times} jamaat={jamaatResolved} status={today.prayers} onChange={changePrayer} />
+                <QiblaQuickRow location={location} onOpen={() => navigate('qibla')} />
                 <JamaatSettings
                   jamaat={jamaatTimes}
                   maghribAuto={jamaatResolved.maghrib}
@@ -341,7 +348,6 @@ export default function App() {
                     </label>
                   )}
                 </section>
-                <Qibla location={location} />
               </>
             )}
             {tab === 'amol' && <AmolTab log={today} onChange={changeLog} />}
@@ -356,6 +362,21 @@ export default function App() {
         {page === 'hijri' && <HijriCalendarPage />}
         {page === 'quiz' && <QuizPage />}
         {page === 'hajj' && <HajjPage />}
+        {page === 'qibla' && <QiblaPage location={location} />}
+        {page === 'jamaat' && (
+          <JamaatPage
+            jamaat={jamaatTimes}
+            maghribAuto={jamaatResolved.maghrib}
+            onChange={changeJamaat}
+            onReset={resetJamaat}
+            profiles={profiles.list}
+            activeProfileId={profiles.activeId}
+            onSwitchProfile={switchProfile}
+          />
+        )}
+        {page === 'reminders' && <RemindersPage reminders={reminders} onChangeReminders={changeReminders} />}
+        {page === 'backup' && <BackupPage />}
+        {page === 'features' && <FeaturesPage onNavigate={navigateTarget} />}
         {page === 'qaza' && <QazaPage />}
         {page === 'ramadan' && <RamadanPage times={times} />}
         {page === 'friday' && <FridayPage times={times} />}
@@ -395,9 +416,10 @@ export default function App() {
       <HamburgerMenu
         open={menuOpen}
         page={page}
+        tab={tab}
         activeProfileName={profile.name}
         onClose={() => setMenuOpen(false)}
-        onNavigate={navigate}
+        onNavigate={navigateTarget}
       />
       {showPicker && <LocationPicker current={location} onSave={changeLocation} onClose={() => setShowPicker(false)} />}
     </div>

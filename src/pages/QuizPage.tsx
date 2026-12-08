@@ -108,8 +108,8 @@ export default function QuizPage() {
       {phase === 'start' && (
         <>
           <section className="card">
-            <h2>
-              <Icon name="sparkles" size={18} /> ইসলামি কুইজ
+            <h2 className="h2-icon">
+              <Icon name="sparkles" size={20} /> ইসলামি কুইজ
             </h2>
             <p className="muted" style={{ margin: '8px 0 0' }}>
               একটি রাউন্ডে ১০টি প্রশ্ন থাকবে। সঠিক উত্তরে ১ নম্বর করে পাবেন, আর প্রতিটি উত্তরের ব্যাখ্যাও শিখতে পারবেন।
@@ -174,7 +174,7 @@ export default function QuizPage() {
             />
           </div>
 
-          <h2 style={{ marginTop: 16 }}>{current.q}</h2>
+          <h2>{current.q}</h2>
           <div className="log-options" role="group" aria-label="উত্তরের বিকল্প">
             {current.options.map((opt, i) => {
               const isCorrect = i === current.answer
@@ -236,7 +236,7 @@ export default function QuizPage() {
       {phase === 'done' && (
         <section className="card" style={{ textAlign: 'center' }}>
           <Icon name="medal" size={40} />
-          <h2 style={{ marginTop: 12 }}>আপনার স্কোর</h2>
+          <h2>আপনার স্কোর</h2>
           <div className="stat-num" style={{ fontSize: 40 }}>
             {toBanglaDigits(String(score))}/{toBanglaDigits(String(round.length))}
           </div>

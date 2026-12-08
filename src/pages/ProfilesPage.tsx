@@ -49,7 +49,7 @@ export default function ProfilesPage({
   return (
     <div className="page-stack">
       <section className="card">
-        <h2>আমার মসজিদসমূহ</h2>
+        <h2 className="h2-icon"><Icon name="mosque" size={20} /> আমার মসজিদসমূহ</h2>
         <p className="muted">
           প্রতিটি মসজিদের জামাতের সময় আলাদা করে রাখুন — বাসা বদলালে বা অফিসের মসজিদে
           গেলে এক ট্যাপে প্রোফাইল বদলালেই সঠিক সময় চালু হবে।

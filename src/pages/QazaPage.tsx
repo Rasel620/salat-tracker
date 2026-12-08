@@ -75,7 +75,7 @@ export default function QazaPage() {
   return (
     <div className="page-stack">
       <section className="card">
-        <h2>মোট বাকি কাজা</h2>
+        <h2 className="h2-icon"><Icon name="clock" size={20} /> মোট বাকি কাজা</h2>
         <div className="qaza-total">
           <span className="qaza-total-num">{bn(totalRemaining)}</span>
           <span className="qaza-total-label">ওয়াক্ত বাকি</span>

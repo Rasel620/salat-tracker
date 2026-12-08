@@ -34,7 +34,7 @@ export default function JamaatSettings({
 
   return (
     <section className="card">
-      <h2>{title ?? 'জামাতের সময়'}</h2>
+      <h2 className="h2-icon"><Icon name="users" size={20} /> {title ?? 'জামাতের সময়'}</h2>
       {profiles && profiles.length > 1 && onSwitchProfile && (
         <div className="chip-row" role="group" aria-label="মসজিদ প্রোফাইল বদলান">
           <span className="chip-row-label">মসজিদ:</span>

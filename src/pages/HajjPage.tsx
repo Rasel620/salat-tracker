@@ -50,7 +50,7 @@ export default function HajjPage() {
     <div className="page-stack">
       <section className="card">
         <h2>
-          <Icon name="kaaba" size={18} /> হজ্জ ও উমরাহ গাইড
+          <Icon name="kaaba" size={20} /> হজ্জ ও উমরাহ গাইড
         </h2>
         <p className="muted" style={{ margin: '8px 0 0' }}>
           এটি একটি সাধারণ গাইড — বিস্তারিত মাসআলা জানতে আলেমের পরামর্শ নিন।
@@ -119,7 +119,7 @@ export default function HajjPage() {
 
       <section className="card">
         <h2>
-          <Icon name="hands-dua" size={18} /> দোয়া
+          <Icon name="hands-dua" size={20} /> দোয়া
         </h2>
         <div className="log-options">
           {HAJJ_DUAS.map((d) => (
