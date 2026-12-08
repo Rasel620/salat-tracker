@@ -4,11 +4,13 @@
 // card, so a different mosque's times are one tap away.
 import JamaatSettings from '../components/JamaatSettings'
 import type { ProfilesState } from '../lib/storage'
-import type { JamaatTimes, MosqueProfile, PrayerKey } from '../lib/types'
+import type { JamaatTimes, MosqueProfile, PrayerKey, PrayerTimes } from '../lib/types'
 
 interface Props {
   jamaat: JamaatTimes
   maghribAuto: string
+  /** Today's waqt times, shown as reference beside each jamaat row. */
+  waqt: PrayerTimes | null
   onChange: (key: PrayerKey, value: string) => void
   onReset: () => void
   profiles: MosqueProfile[]
@@ -16,12 +18,13 @@ interface Props {
   onSwitchProfile: (id: string) => void
 }
 
-export default function JamaatPage({ jamaat, maghribAuto, onChange, onReset, profiles, activeProfileId, onSwitchProfile }: Props) {
+export default function JamaatPage({ jamaat, maghribAuto, waqt, onChange, onReset, profiles, activeProfileId, onSwitchProfile }: Props) {
   return (
     <div className="page-stack">
       <JamaatSettings
         jamaat={jamaat}
         maghribAuto={maghribAuto}
+        waqt={waqt}
         onChange={onChange}
         onReset={onReset}
         profiles={profiles}

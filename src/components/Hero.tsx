@@ -14,6 +14,23 @@ interface Props {
   theme: Theme
   onToggleTheme: () => void
   onOpenMenu: () => void
+  /** Fresh fetch in flight over already-visible (cached) times. */
+  refreshing?: boolean
+  /** Fresh fetch failed while cached times are on screen — gentle retry. */
+  refreshFailed?: boolean
+  /** Fresh fetch failed with no times at all — loading card + retry. */
+  loadFailed?: boolean
+  onRetry?: () => void
+}
+
+/** Approximate Dhaka times (Karachi + Hanafi) — only for placing the
+ *  skeleton dots on the arc before the first fetch resolves. */
+const SKELETON_TIMES: Record<PrayerKey, string> = {
+  fajr: '05:06',
+  dhuhr: '11:49',
+  asr: '15:36',
+  maghrib: '17:11',
+  isha: '18:31',
 }
 
 interface NextInfo {
@@ -92,7 +109,7 @@ function starPoints(cx: number, cy: number, r: number): string {
   return pts.join(' ')
 }
 
-export default function Hero({ times, locationLabel, doneCount, onPickLocation, theme, onToggleTheme, onOpenMenu }: Props) {
+export default function Hero({ times, locationLabel, doneCount, onPickLocation, theme, onToggleTheme, onOpenMenu, refreshing, refreshFailed, loadFailed, onRetry }: Props) {
   // The pill speaks in whole minutes ("২ ঘণ্টা ২৬ মিনিট"), never ticking
   // seconds — a 15-second refresh is plenty and keeps waqt boundaries
   // (and the day/night flip) within a few seconds of on-time.
@@ -168,6 +185,14 @@ export default function Hero({ times, locationLabel, doneCount, onPickLocation, 
                 />
               )
             })}
+          {!times &&
+            PRAYERS.map((p) => {
+              // First load, no cache yet: five softly pulsing skeleton
+              // dots on the arc, so the hero is visibly alive while the
+              // times load — never a bare dark surface.
+              const pt = arcPoint(dayT(toMinutes(SKELETON_TIMES[p.key])))
+              return <circle key={p.key} cx={pt.x} cy={pt.y} r={5} className="sky-dot skeleton" />
+            })}
           {isNight ? (
             <g>
               <mask id="sky-moon-mask">
@@ -191,10 +216,29 @@ export default function Hero({ times, locationLabel, doneCount, onPickLocation, 
             <div className="sky-pill">
               {genitive(nextWaqt.label)} আর {countdownWords(nextWaqt.countdown)}
             </div>
+            {refreshing ? (
+              <div className="sky-updating">
+                <span className="spinner" aria-hidden="true" /> সময় আপডেট হচ্ছে…
+              </div>
+            ) : refreshFailed ? (
+              <button type="button" className="sky-updating sky-updating-btn" onClick={onRetry}>
+                সময় আপডেট হয়নি — আবার চেষ্টা করুন
+              </button>
+            ) : null}
+          </div>
+        ) : loadFailed ? (
+          <div className="sky-next">
+            <div className="sky-next-name">সময় আনা যায়নি</div>
+            <button type="button" className="sky-retry" onClick={onRetry}>
+              আবার চেষ্টা করুন
+            </button>
           </div>
         ) : (
           <div className="sky-next">
-            <div className="sky-next-name">নামাজের সময় আনছি…</div>
+            <div className="sky-loading">
+              <span className="spinner spinner-lg" aria-hidden="true" />
+              <span className="sky-next-name">নামাজের সময় আনছি…</span>
+            </div>
           </div>
         )}
       </section>

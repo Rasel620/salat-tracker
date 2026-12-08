@@ -227,7 +227,27 @@ strong, b,
   border: 2px solid currentColor; border-top-color: transparent;
   animation: spin 0.8s linear infinite;
 }
+.spinner-lg { width: 22px; height: 22px; border-width: 3px; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* First-load skeleton (no cache yet): five softly pulsing dots on the
+   arc + a spinner beside the loading text, so the hero is visibly alive
+   while times load — never a bare dark surface that reads as a black
+   screen on a slow connection. */
+.sky-dot.skeleton { fill: var(--gold); opacity: 0.35; animation: skeleton-pulse 1.2s ease-in-out infinite; }
+@keyframes skeleton-pulse { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.6; } }
+.sky-loading { display: flex; align-items: center; justify-content: center; gap: 10px; }
+/* Quiet "updating" note under the countdown pill while the fresh fetch
+   runs over already-visible (cached) times. */
+.sky-updating { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+button.sky-updating { border: 0; background: none; color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 8px 4px; font-family: inherit; cursor: pointer; }
+.sky-retry { margin-top: 12px; min-height: 48px; padding: 8px 20px; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer; }
+/* No-cache loading card: spinner + text on a visible card surface,
+   with a full-width retry when the fetch has failed. */
+.times-loading-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 28px 16px; }
+.times-loading-title { font-size: 18px; font-weight: 600; margin: 0; }
+.times-loading-card .muted { margin: 0; }
+.times-retry { width: 100%; justify-content: center; min-height: 48px; }
 .gentle { background: var(--card-2); border-radius: 10px; padding: 12px; font-size: 14px; margin: 12px 0 0; line-height: 1.7; }
 
 /* Signature divider — eight-point star between hairlines, sections only */
@@ -327,7 +347,9 @@ strong, b,
 /* Jamaat settings */
 .jamaat-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .jamaat-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; }
+.jamaat-row-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex-shrink: 0; }
 .jamaat-name { font-weight: 600; font-size: 16px; }
+.jamaat-waqt { font-size: 13px; color: var(--muted); font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .jamaat-auto { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
 
 /* Tahajjud + Qibla */
@@ -741,4 +763,24 @@ section.stat-grid { padding: 0; border: 0; background: none; box-shadow: none; }
   .prayer-row.now { padding: 11px 7px; }
   .prayer-name { font-size: 19px; }
   .prayer-waqt { font-size: 20px; }
+
+  /* Jamaat editor — one stacked card per prayer so the picker never
+     wraps mid-control on a 360px phone: name + waqt on top, picker
+     full-width below, hour/minute/AM-PM sharing the row equally. */
+  .jamaat-row { flex-direction: column; align-items: stretch; padding: 14px; gap: 12px; }
+  .jamaat-row-head { justify-content: space-between; }
+  .jamaat-name { font-size: 17px; }
+  .jamaat-waqt { font-size: 14px; }
+  .jamaat-edit { flex-wrap: wrap; width: 100%; }
+  .time-picker12 { flex: 1 1 100%; flex-wrap: nowrap; }
+  .tp-select { flex: 1; min-width: 0; min-height: 52px; font-size: 18px; padding: 8px 6px; text-align: center; }
+  .tp-colon { flex-shrink: 0; }
+  .tp-ampm { flex: 1; }
+  .tp-ampm-btn { flex: 1; min-width: 0; min-height: 52px; font-size: 16px; padding: 8px 4px; }
+  .tp-done { flex: 1 1 100%; }
+  .jamaat-auto { flex-direction: column; align-items: stretch; gap: 8px; }
+  .jamaat-auto-btn {
+    width: 100%; justify-content: center; min-height: 48px; font-size: 15px;
+    border: 1px solid var(--border-strong); border-radius: 8px; text-decoration: none;
+  }
 }

@@ -1,5 +1,6 @@
-import type { JamaatTimes, MosqueProfile, PrayerKey } from '../lib/types'
+import type { JamaatTimes, MosqueProfile, PrayerKey, PrayerTimes } from '../lib/types'
 import { DEFAULT_JAMAAT_TIMES, PRAYERS } from '../lib/types'
+import { formatTime12 } from '../lib/storage'
 import TimePicker12 from './TimePicker12'
 import Icon from './Icon'
 
@@ -9,6 +10,8 @@ interface Props {
   maghribAuto: string
   onChange: (key: PrayerKey, value: string) => void
   onReset: () => void
+  /** Today's waqt times, shown quietly as reference — jamaat is set after waqt. */
+  waqt?: PrayerTimes | null
   /** Card heading override (Profiles page names the mosque). */
   title?: string
   /** Optional one-tap mosque profile switcher (Namaz tab). */
@@ -22,6 +25,7 @@ export default function JamaatSettings({
   maghribAuto,
   onChange,
   onReset,
+  waqt,
   title,
   profiles,
   activeProfileId,
@@ -58,18 +62,23 @@ export default function JamaatSettings({
       <div className="jamaat-list">
         {PRAYERS.map((p) => (
           <div key={p.key} className="jamaat-row">
-            <span className="jamaat-name">{p.bn}</span>
+            <div className="jamaat-row-head">
+              <span className="jamaat-name">{p.bn}</span>
+              {waqt && (
+                <span className="jamaat-waqt">ওয়াক্ত {formatTime12(waqt[p.key])}</span>
+              )}
+            </div>
             {p.key === 'maghrib' && !jamaat.maghrib ? (
-              <span className="jamaat-auto">
-                অটো · ওয়াক্তের ৫ মিনিট পর
+              <div className="jamaat-auto">
+                <span>অটো · ওয়াক্তের ৫ মিনিট পর</span>
                 <button
                   type="button"
-                  className="link-btn"
+                  className="link-btn jamaat-auto-btn"
                   onClick={() => onChange('maghrib', maghribAuto)}
                 >
                   নিজে বসান
                 </button>
-              </span>
+              </div>
             ) : (
               <span className="jamaat-edit">
                 <TimePicker12
@@ -80,7 +89,7 @@ export default function JamaatSettings({
                 {p.key === 'maghrib' && (
                   <button
                     type="button"
-                    className="link-btn"
+                    className="link-btn jamaat-auto-btn"
                     onClick={() => onChange('maghrib', '')}
                   >
                     অটো করুন

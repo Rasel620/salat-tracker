@@ -12,6 +12,9 @@ interface Props {
   jamaat: Record<PrayerKey, string>
   status: Record<PrayerKey, PrayerStatus>
   onChange: (key: PrayerKey, status: PrayerStatus) => void
+  /** Fresh fetch failed with no times at all — show retry, not dashes. */
+  loadFailed?: boolean
+  onRetry?: () => void
 }
 
 const LOG_OPTIONS: { key: Exclude<PrayerStatus, ''>; title: string; icon: string; hint: string }[] = [
@@ -20,7 +23,7 @@ const LOG_OPTIONS: { key: Exclude<PrayerStatus, ''>; title: string; icon: string
   { key: 'qaza', title: 'কাজা', icon: 'repeat', hint: 'পরে কাজা হিসেবে পড়েছি' },
 ]
 
-export default function PrayerCard({ times, jamaat, status, onChange }: Props) {
+export default function PrayerCard({ times, jamaat, status, onChange, loadFailed, onRetry }: Props) {
   const [sheet, setSheet] = useState<PrayerKey | null>(null)
   const [lastChange, setLastChange] = useState<{ key: PrayerKey; prev: PrayerStatus } | null>(null)
   const undoTimer = useRef<number | null>(null)
@@ -54,6 +57,33 @@ export default function PrayerCard({ times, jamaat, status, onChange }: Props) {
   }
 
   const sheetPrayer = sheet ? PRAYERS.find((p) => p.key === sheet) : null
+
+  // No times yet (first launch, no cache): a real loading card on a
+  // visible surface — never five rows of bare dashes on a dark
+  // background, which on a slow connection reads as a black screen.
+  if (!times) {
+    return (
+      <section className="prayer-day" aria-label="আজকের নামাজ">
+        <div className="card times-loading-card">
+          {!loadFailed && <span className="spinner spinner-lg" aria-hidden="true" />}
+          {loadFailed ? (
+            <>
+              <p className="times-loading-title">সময় আনা যায়নি</p>
+              <p className="muted">ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।</p>
+              <button type="button" className="btn-ghost times-retry" onClick={onRetry}>
+                আবার চেষ্টা করুন
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="times-loading-title">নামাজের সময় আনছি…</p>
+              <p className="muted">একটু অপেক্ষা করুন — সময় চলে আসবে।</p>
+            </>
+          )}
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section className="prayer-day" aria-label="আজকের নামাজ">

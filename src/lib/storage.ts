@@ -1,4 +1,4 @@
-import type { DayLog, JamaatTimes, LocationSetting, MosqueProfile, PrayerKey, PrayerStatus } from './types'
+import type { DayLog, JamaatTimes, LocationSetting, MosqueProfile, PrayerKey, PrayerStatus, PrayerTimes } from './types'
 import { DEFAULT_JAMAAT_TIMES, PRAYERS, ZIKIRS } from './types'
 
 const PREFIX = 'salat-tracker-'
@@ -110,6 +110,63 @@ export function saveJamaatTimes(jamaat: JamaatTimes): void {
 
 export function saveLocation(loc: LocationSetting): void {
   write('location', loc)
+}
+
+/* ---------------- Prayer-times cache ----------------
+ * First launch used to show bare dashes on a dark background for several
+ * seconds while the Aladhan fetch ran — on a slow connection that looks
+ * like a black, empty screen. So the last fetched times are cached per
+ * location and rendered immediately on launch; the fresh fetch then
+ * replaces them within seconds. Times drift ~1 min/day, so a cache up
+ * to 7 days old is still a good first paint. */
+
+export function locationKey(loc: LocationSetting): string {
+  if (loc.kind === 'gps' && loc.latitude != null && loc.longitude != null) {
+    return `gps:${loc.latitude.toFixed(2)},${loc.longitude.toFixed(2)}`
+  }
+  return `city:${loc.city ?? 'Dhaka'},${loc.country ?? 'Bangladesh'}`
+}
+
+export interface CachedTimes {
+  locKey: string
+  date: string
+  savedAt: number
+  times: PrayerTimes
+}
+
+function validPrayerTimes(raw: unknown): PrayerTimes | null {
+  if (!raw || typeof raw !== 'object') return null
+  const t = raw as Record<string, unknown>
+  const keys = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha', 'imsak']
+  for (const k of keys) {
+    if (typeof t[k] !== 'string' || !/^\d{1,2}:\d{2}$/.test(t[k])) return null
+  }
+  return {
+    fajr: t.fajr as string,
+    sunrise: t.sunrise as string,
+    dhuhr: t.dhuhr as string,
+    asr: t.asr as string,
+    maghrib: t.maghrib as string,
+    isha: t.isha as string,
+    imsak: t.imsak as string,
+    hijriMonth: typeof t.hijriMonth === 'number' ? t.hijriMonth : 0,
+    hijriDay: typeof t.hijriDay === 'number' ? t.hijriDay : 0,
+    hijri: typeof t.hijri === 'string' ? t.hijri : '',
+    date: typeof t.date === 'string' ? t.date : '',
+  }
+}
+
+export function getCachedTimes(locKey: string): CachedTimes | null {
+  const stored = read<CachedTimes | null>('times-cache', null)
+  if (!stored || stored.locKey !== locKey) return null
+  if (typeof stored.savedAt !== 'number' || Date.now() - stored.savedAt > 7 * 24 * 3600 * 1000) return null
+  const times = validPrayerTimes(stored.times)
+  if (!times) return null
+  return { locKey: stored.locKey, date: typeof stored.date === 'string' ? stored.date : '', savedAt: stored.savedAt, times }
+}
+
+export function saveCachedTimes(locKey: string, times: PrayerTimes): void {
+  write('times-cache', { locKey, date: dateKey(), savedAt: Date.now(), times })
 }
 
 export type Theme = 'light' | 'dark' | 'system'

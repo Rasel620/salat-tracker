@@ -31,18 +31,21 @@ import RemindersPage from './pages/RemindersPage'
 import BackupPage from './pages/BackupPage'
 import FeaturesPage from './pages/FeaturesPage'
 import type { NavTarget } from './lib/nav'
-import { fetchPrayerTimes, lastThirdStart, resolveJamaatTimes, toMinutes } from './lib/prayerApi'
+import { fetchPrayerTimesLive, lastThirdStart, resolveJamaatTimes, toMinutes } from './lib/prayerApi'
 import { resolveGpsName } from './lib/geocode'
 import { useReminders } from './lib/reminders'
 import {
   activeProfile,
   dateKey,
   formatTime12,
+  getCachedTimes,
   getDay,
   getLocation,
   getProfilesState,
   getReminderSettings,
   getTheme,
+  locationKey,
+  saveCachedTimes,
   saveDay,
   saveLocation,
   saveProfilesState,
@@ -59,7 +62,20 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('namaz')
   const [page, setPage] = useState<Page>('home')
   const [menuOpen, setMenuOpen] = useState(false)
-  const [times, setTimes] = useState<PrayerTimes | null>(null)
+  // First paint comes from the last cached times for this location, so
+  // launch never shows bare dashes on a dark background while the fresh
+  // fetch runs. No cache at all → the loading card (Hero + PrayerCard).
+  const [times, setTimes] = useState<PrayerTimes | null>(
+    () => getCachedTimes(locationKey(getLocation()))?.times ?? null,
+  )
+  /** Fresh fetch in flight (cached times already on screen). */
+  const [refreshing, setRefreshing] = useState(false)
+  /** Fresh fetch failed while cached times are on screen — gentle retry. */
+  const [refreshFailed, setRefreshFailed] = useState(false)
+  /** Fresh fetch failed with no times at all — loading card + retry. */
+  const [loadFailed, setLoadFailed] = useState(false)
+  /** Bumped by the retry buttons to re-run the fetch effect. */
+  const [retryTick, setRetryTick] = useState(0)
   const [location, setLocation] = useState<LocationSetting>(() => getLocation())
   const [showPicker, setShowPicker] = useState(false)
   const [today, setToday] = useState<DayLog>(() => getDay(dateKey()))
@@ -104,15 +120,33 @@ export default function App() {
     return () => window.clearInterval(id)
   }, [])
 
+  // Prayer times: render the cached times for this location immediately,
+  // then refresh from Aladhan in the background. A slow or failed fetch
+  // never blanks the screen — cached times stay visible, and with no
+  // cache at all the loading card (with retry) stays up instead of dashes.
   useEffect(() => {
     let cancelled = false
-    fetchPrayerTimes(location).then((t) => {
-      if (!cancelled) setTimes(t)
+    const cached = getCachedTimes(locationKey(location))
+    setTimes(cached ? cached.times : null)
+    setLoadFailed(false)
+    setRefreshFailed(false)
+    setRefreshing(true)
+    fetchPrayerTimesLive(location).then((t) => {
+      if (cancelled) return
+      setRefreshing(false)
+      if (t) {
+        setTimes(t)
+        saveCachedTimes(locationKey(location), t)
+      } else if (cached) {
+        setRefreshFailed(true)
+      } else {
+        setLoadFailed(true)
+      }
     })
     return () => {
       cancelled = true
     }
-  }, [location])
+  }, [location, retryTick])
 
   // One-time backfill: a GPS location saved before reverse geocoding
   // existed has no resolved name (label "আমার লোকেশন" or a stale preset
@@ -147,6 +181,9 @@ export default function App() {
     setLocation(loc)
     setShowPicker(false)
   }, [])
+
+  /** Gentle retry for a failed times fetch (hero note / loading card). */
+  const retryTimes = useCallback(() => setRetryTick((t) => t + 1), [])
 
   const doneCount = (Object.values(today.prayers) as PrayerStatus[]).filter(
     (s) => s === 'jamaat' || s === 'eka',
@@ -276,6 +313,10 @@ export default function App() {
           theme={isDark ? 'dark' : 'light'}
           onToggleTheme={toggleTheme}
           onOpenMenu={() => setMenuOpen(true)}
+          refreshing={refreshing}
+          refreshFailed={refreshFailed}
+          loadFailed={loadFailed}
+          onRetry={retryTimes}
         />
       ) : (
         <header className="page-head">
@@ -294,11 +335,12 @@ export default function App() {
           <>
             {tab === 'namaz' && (
               <>
-                <PrayerCard times={times} jamaat={jamaatResolved} status={today.prayers} onChange={changePrayer} />
+                <PrayerCard times={times} jamaat={jamaatResolved} status={today.prayers} onChange={changePrayer} loadFailed={loadFailed} onRetry={retryTimes} />
                 <QiblaQuickRow location={location} onOpen={() => navigate('qibla')} />
                 <JamaatSettings
                   jamaat={jamaatTimes}
                   maghribAuto={jamaatResolved.maghrib}
+                  waqt={times}
                   onChange={changeJamaat}
                   onReset={resetJamaat}
                   profiles={profiles.list}
@@ -367,6 +409,7 @@ export default function App() {
           <JamaatPage
             jamaat={jamaatTimes}
             maghribAuto={jamaatResolved.maghrib}
+            waqt={times}
             onChange={changeJamaat}
             onReset={resetJamaat}
             profiles={profiles.list}

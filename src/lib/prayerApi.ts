@@ -21,7 +21,10 @@ function clean(t: string): string {
   return t.replace(/\s*\(.*\)\s*/, '').trim().slice(0, 5)
 }
 
-export async function fetchPrayerTimes(loc: LocationSetting, date: Date = new Date()): Promise<PrayerTimes> {
+/** Live fetch that returns null on any failure, so callers can tell a real
+ *  fetch from the offline fallback and keep showing cached times instead
+ *  of silently replacing them with approximate Dhaka times. */
+export async function fetchPrayerTimesLive(loc: LocationSetting, date: Date = new Date()): Promise<PrayerTimes | null> {
   const dd = String(date.getDate()).padStart(2, '0')
   const mm = String(date.getMonth() + 1).padStart(2, '0')
   const yyyy = date.getFullYear()
@@ -41,7 +44,7 @@ export async function fetchPrayerTimes(loc: LocationSetting, date: Date = new Da
       url = `https://api.aladhan.com/v1/timingsByCity/${stamp}?city=${city}&country=${country}&method=1&school=1`
     }
     const res = await fetch(url)
-    if (!res.ok) throw new Error('API error')
+    if (!res.ok) return null
     const json = await res.json()
     const t = json.data.timings
     const h = json.data.date.hijri
@@ -59,8 +62,12 @@ export async function fetchPrayerTimes(loc: LocationSetting, date: Date = new Da
       date: json.data.date.gregorian.date,
     }
   } catch {
-    return { ...FALLBACK }
+    return null
   }
+}
+
+export async function fetchPrayerTimes(loc: LocationSetting, date: Date = new Date()): Promise<PrayerTimes> {
+  return (await fetchPrayerTimesLive(loc, date)) ?? { ...FALLBACK }
 }
 
 /** Full month of prayer times for the Calendar page (Aladhan calendar
