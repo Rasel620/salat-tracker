@@ -541,15 +541,19 @@ section.stat-grid { padding: 0; border: 0; background: none; box-shadow: none; }
 .nav-btn.active .nav-label { font-weight: 600; }
 .footer { text-align: center; color: var(--muted); font-size: 13px; margin: 0; }
 
-/* ---------- Hamburger drawer + sub-page header ---------- */
-.drawer-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 60; animation: fade-in 0.18s var(--ease); }
+/* ---------- Hamburger drawer + sub-page header ----------
+   Drawer slides in from the RIGHT (Rasel: menu panel must come from
+   the right side). The backdrop is a flex row pinned to the right edge;
+   the panel animates translateX(100%) → 0. */
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 60; animation: fade-in 0.18s var(--ease); display: flex; justify-content: flex-end; }
 .drawer {
   background: var(--card); color: var(--text); width: min(320px, 86vw); height: 100%;
   overflow-y: auto; padding: calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
   display: flex; flex-direction: column; gap: 4px;
-  animation: drawer-in 0.2s var(--ease);
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.18);
+  animation: drawer-in 0.22s var(--ease);
 }
-@keyframes drawer-in { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+@keyframes drawer-in { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: none; } }
 .drawer-head { padding: 0 4px; }
 .drawer-title { font-size: 18px; font-weight: 600; }
 .drawer-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
