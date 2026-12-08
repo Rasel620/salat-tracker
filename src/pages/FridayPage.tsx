@@ -143,9 +143,8 @@ export default function FridayPage({ times }: Props) {
             onClick={bumpDurood}
             aria-label={duroodDone ? 'দরুদ সম্পূর্ণ, লক্ষ্য পূরণ হয়েছে' : 'দরুদ গুনুন'}
           >
-            <span className="zikir-ar-big" style={{ fontFamily: 'inherit', fontSize: 20 }}>
-              সাল্লাল্লাহু আলাইহি ওয়া সাল্লাম
-            </span>
+            <span className="zikir-ar-big">اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ</span>
+            <span className="zikir-bn-big">আল্লাহুম্মা সাল্লি আলা মুহাম্মাদ</span>
             <span className="zikir-count-big">{bn(durood)}</span>
             {duroodDone ? (
               <span className="zikir-target zikir-done-label">✓ সম্পূর্ণ · লক্ষ্য পূরণ হয়েছে</span>
@@ -153,6 +152,7 @@ export default function FridayPage({ times }: Props) {
               <span className="zikir-target">লক্ষ্য {bn(DUROOD_TARGET)} · {bn(Math.round((durood / DUROOD_TARGET) * 100))}%</span>
             )}
           </button>
+          <p className="zikir-meaning">হে আল্লাহ! মুহাম্মাদের উপর রহমত নাযিল করুন</p>
           <button type="button" className="btn-ghost" style={{ width: 'auto', marginTop: 0 }} onClick={resetDurood}>
             <Icon name="refresh" size={16} /> দরুদ রিসেট করুন
           </button>

@@ -187,6 +187,7 @@ export default function AmolTab({ log, onChange }: Props) {
             aria-label={zDone ? `${z.bn} সম্পূর্ণ, লক্ষ্য পূরণ হয়েছে` : `${z.bn} গুনুন`}
           >
             <span className="zikir-ar-big">{z.arabic}</span>
+            <span className="zikir-bn-big">{z.bn}</span>
             <span className="zikir-count-big">{toBanglaDigits(String(zCount))}</span>
             {zDone ? (
               <span className="zikir-target zikir-done-label">✓ সম্পূর্ণ · লক্ষ্য {toBanglaDigits(String(z.target))} পূরণ হয়েছে</span>
@@ -194,6 +195,7 @@ export default function AmolTab({ log, onChange }: Props) {
               <span className="zikir-target">লক্ষ্য {toBanglaDigits(String(z.target))} · {toBanglaDigits(String(zPct))}%</span>
             )}
           </button>
+          <p className="zikir-meaning">{z.meaning}</p>
           <button type="button" className="btn-ghost" style={{ width: 'auto', marginTop: 0 }} onClick={() => resetZikir(z.id)}>
             <Icon name="refresh" size={16} /> {z.bn} রিসেট করুন
           </button>
