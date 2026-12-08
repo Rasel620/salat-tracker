@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
-import { FALLBACK_TRANSLATIONS, SURAHS } from '../lib/quranData'
+import { SURAHS } from '../lib/quranData'
 import type { Surah } from '../lib/quranData'
+import { FALLBACK_AYAH } from '../lib/quranFallback'
+import type { FallbackAyah } from '../lib/quranFallback'
 import { toBanglaDigits } from '../lib/storage'
 import Icon from '../components/Icon'
 
 const bn = (n: number) => toBanglaDigits(String(n))
-const CACHE_KEY = (n: number) => `salat-tracker-quran-${n}`
+const CACHE_KEY = (n: number) => `salat-tracker-quran-v2-${n}`
 const BOOKMARKS_KEY = 'salat-tracker-quran-bookmarks'
+const LAYERS_KEY = 'salat-tracker-quran-layers'
 
 function loadBookmarks(): number[] {
   try {
@@ -21,24 +24,92 @@ function loadBookmarks(): number[] {
   }
 }
 
-interface AyahResponse {
-  data?: { ayahs?: { text?: string }[] }
+interface AyahText {
+  ar: string
+  tr: string
+  bn: string
+}
+
+interface LayerPrefs {
+  ar: boolean
+  tr: boolean
+  bn: boolean
+}
+
+function loadLayers(): LayerPrefs {
+  try {
+    const raw = localStorage.getItem(LAYERS_KEY)
+    if (!raw) return { ar: true, tr: true, bn: true }
+    const parsed: unknown = JSON.parse(raw)
+    if (typeof parsed === 'object' && parsed !== null) {
+      const p = parsed as Partial<LayerPrefs>
+      return {
+        ar: p.ar !== false,
+        tr: p.tr !== false,
+        bn: p.bn !== false,
+      }
+    }
+    return { ar: true, tr: true, bn: true }
+  } catch {
+    return { ar: true, tr: true, bn: true }
+  }
+}
+
+function isAyahTextArray(v: unknown): v is AyahText[] {
+  return (
+    Array.isArray(v) &&
+    v.every(
+      (x) =>
+        typeof x === 'object' &&
+        x !== null &&
+        typeof (x as AyahText).ar === 'string' &&
+        typeof (x as AyahText).tr === 'string' &&
+        typeof (x as AyahText).bn === 'string',
+    )
+  )
+}
+
+/** Tanzil Uthmani text-এর প্রথম আয়াতে থাকা BOM চিহ্ন সরানো (পাঠ বদলানো নয়)। */
+const cleanAr = (t: string) => t.replace(/^\uFEFF/, '')
+
+interface EditionsResponse {
+  data?: {
+    edition?: { identifier?: string }
+    ayahs?: { text?: string }[]
+  }[]
 }
 
 /**
- * কুরআন — ১১৪ সূরার তালিকা + বাংলা অনুবাদে পড়ার ভিউ।
- * অনুবাদ alquran.cloud `bn.bengali` edition থেকে আসে; ইন্টারনেট না থাকলে
- * ছোট সূরাগুলোর জন্য সংরক্ষিত অনুবাদ দেখানো হয়। আরবি লিপি কোথাও নেই।
+ * কুরআন — ১১৪ সূরার তালিকা + আরবি, উচ্চারণ ও বাংলা অনুবাদসহ পড়ার ভিউ।
+ * আরবি: Tanzil.net (Uthmani) — AlQuran Cloud থেকে হুবহু আসে, হাতে টাইপ করা
+ * হয় না। অনুবাদ: bn.bengali (মুহিউদ্দিন খান)। উচ্চারণ: en.transliteration
+ * (লাতিন অক্ষরে — বাংলা অক্ষরে প্রতি-আয়াত উচ্চারণের কোনো বিশ্বস্ত অনলাইন
+ * উৎস নেই, তাই উচ্চারণ লাতিন অক্ষরেই দেখানো হয়)।
+ * পড়া সূরা লোকালি ক্যাশে থাকে, তাই একবার পড়লে অফলাইনেও খুলবে।
  */
 export default function QuranPage() {
   const [query, setQuery] = useState('')
   const [onlyBookmarks, setOnlyBookmarks] = useState(false)
   const [bookmarks, setBookmarks] = useState<number[]>(loadBookmarks)
   const [selected, setSelected] = useState<Surah | null>(null)
-  const [ayahs, setAyahs] = useState<string[] | null>(null)
+  const [ayahs, setAyahs] = useState<AyahText[] | null>(null)
   const [loading, setLoading] = useState(false)
   const [loadError, setLoadError] = useState(false)
   const [reloadTick, setReloadTick] = useState(0)
+  const [layers, setLayers] = useState<LayerPrefs>(loadLayers)
+  const [isOfflineFallback, setIsOfflineFallback] = useState(false)
+
+  const toggleLayer = (key: keyof LayerPrefs) => {
+    setLayers((prev) => {
+      const next = { ...prev, [key]: !prev[key] }
+      try {
+        localStorage.setItem(LAYERS_KEY, JSON.stringify(next))
+      } catch {
+        /* পছন্দ না থাকলেও পড়া যাবে */
+      }
+      return next
+    })
+  }
 
   const toggleBookmark = (n: number) => {
     setBookmarks((prev) => {
@@ -74,15 +145,13 @@ export default function QuranPage() {
     let cancelled = false
     setAyahs(null)
     setLoadError(false)
+    setIsOfflineFallback(false)
     const cached = (() => {
       try {
         const raw = localStorage.getItem(CACHE_KEY(selected.n))
         if (!raw) return null
         const parsed: unknown = JSON.parse(raw)
-        return Array.isArray(parsed) &&
-          parsed.every((x) => typeof x === 'string')
-          ? (parsed as string[])
-          : null
+        return isAyahTextArray(parsed) ? parsed : null
       } catch {
         return null
       }
@@ -91,18 +160,33 @@ export default function QuranPage() {
       setAyahs(cached)
       return
     }
-    const fallback = FALLBACK_TRANSLATIONS[selected.n]
+    const fallback: FallbackAyah[] | undefined = FALLBACK_AYAH[selected.n]
     setLoading(true)
-    fetch(`https://api.alquran.cloud/v1/surah/${selected.n}/bn.bengali`)
+    fetch(
+      `https://api.alquran.cloud/v1/surah/${selected.n}/editions/quran-uthmani,bn.bengali,en.transliteration`,
+    )
       .then((res) => {
         if (!res.ok) throw new Error('fetch failed')
-        return res.json() as Promise<AyahResponse>
+        return res.json() as Promise<EditionsResponse>
       })
       .then((data) => {
         if (cancelled) return
-        const texts = (data.data?.ayahs ?? [])
-          .map((a) => a.text ?? '')
-          .filter((t) => t.length > 0)
+        const byId = new Map<string, { text?: string }[]>()
+        for (const ed of data.data ?? []) {
+          const id = ed.edition?.identifier
+          if (id) byId.set(id, ed.ayahs ?? [])
+        }
+        const ar = byId.get('quran-uthmani') ?? []
+        const bnText = byId.get('bn.bengali') ?? []
+        const tr = byId.get('en.transliteration') ?? []
+        const count = Math.min(ar.length, bnText.length, tr.length)
+        const texts: AyahText[] = []
+        for (let i = 0; i < count; i++) {
+          const a = cleanAr(ar[i]?.text ?? '')
+          const b = bnText[i]?.text ?? ''
+          const t = tr[i]?.text ?? ''
+          if (a.length > 0 && b.length > 0) texts.push({ ar: a, tr: t, bn: b })
+        }
         if (texts.length === 0) throw new Error('empty')
         try {
           localStorage.setItem(CACHE_KEY(selected.n), JSON.stringify(texts))
@@ -115,6 +199,7 @@ export default function QuranPage() {
         if (cancelled) return
         if (fallback) {
           setAyahs(fallback)
+          setIsOfflineFallback(true)
         } else {
           setLoadError(true)
         }
@@ -143,9 +228,33 @@ export default function QuranPage() {
             {bn(selected.n)}. {selected.bn}
           </h2>
           <p className="muted" style={{ margin: '4px 0 0' }}>
-            {bn(selected.ayahs)} আয়াত · {selected.type} · বাংলা অনুবাদ
+            {bn(selected.ayahs)} আয়াত · {selected.type} · আরবি, উচ্চারণ ও
+            বাংলা অনুবাদ
           </p>
-          {loading && <p className="muted">অনুবাদ লোড হচ্ছে…</p>}
+          <div
+            className="q-layer-toggles"
+            role="group"
+            aria-label="কী কী দেখাবেন"
+          >
+            {(
+              [
+                ['ar', 'আরবি'],
+                ['tr', 'উচ্চারণ'],
+                ['bn', 'অনুবাদ'],
+              ] as [keyof LayerPrefs, string][]
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                className={`q-layer-chip ${layers[key] ? 'active' : ''}`}
+                aria-pressed={layers[key]}
+                onClick={() => toggleLayer(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {loading && <p className="muted">সূরা লোড হচ্ছে…</p>}
           {loadError && (
             <div className="gentle">
               <p style={{ margin: 0 }}>
@@ -163,33 +272,34 @@ export default function QuranPage() {
           )}
           {ayahs && (
             <div style={{ marginTop: 12 }}>
-              {ayahs.map((text, i) => (
-                <p
-                  key={i}
-                  style={{
-                    display: 'flex',
-                    gap: 10,
-                    margin: '0 0 14px',
-                    lineHeight: 1.8,
-                    fontSize: 16,
-                  }}
-                >
-                  <span
-                    className="muted"
-                    style={{ flexShrink: 0, minWidth: 28 }}
-                  >
+              {ayahs.map((a, i) => (
+                <article key={i} className="q-ayah-card">
+                  <span className="q-ayah-num" aria-label={`আয়াত ${i + 1}`}>
                     {bn(i + 1)}
                   </span>
-                  <span>{text}</span>
-                </p>
+                  {layers.ar && (
+                    <p className="q-ar" dir="rtl" lang="ar">
+                      {a.ar}
+                    </p>
+                  )}
+                  {layers.tr && a.tr && (
+                    <p className="q-tr">
+                      <span className="q-tr-label">উচ্চারণ</span> {a.tr}
+                    </p>
+                  )}
+                  {layers.bn && <p className="q-bn">{a.bn}</p>}
+                </article>
               ))}
-              {FALLBACK_TRANSLATIONS[selected.n] &&
-                ayahs === FALLBACK_TRANSLATIONS[selected.n] && (
-                  <p className="muted" style={{ fontSize: 13 }}>
-                    অফলাইন অনুবাদ দেখানো হচ্ছে — ইন্টারনেট পেলে সর্বশেষ
-                    অনুবাদ লোড হবে।
-                  </p>
-                )}
+              {isOfflineFallback && (
+                <p className="muted" style={{ fontSize: 13 }}>
+                  অফলাইন পাঠ দেখানো হচ্ছে — ইন্টারনেট পেলে সর্বশেষ পাঠ লোড
+                  হবে।
+                </p>
+              )}
+              <p className="q-credit">
+                আরবি: Tanzil.net (Uthmani) via AlQuran Cloud · অনুবাদ:
+                মুহিউদ্দিন খান · উচ্চারণ লাতিন অক্ষরে (AlQuran Cloud)।
+              </p>
             </div>
           )}
         </section>
@@ -202,8 +312,8 @@ export default function QuranPage() {
       <section className="card">
         <h2 className="h2-icon"><Icon name="book-open" size={20} /> কুরআন (১১৪টি সূরা)</h2>
         <p className="muted" style={{ margin: '4px 0 0' }}>
-          সূরা খুঁজে পড়ুন — বাংলা অনুবাদসহ। বুকমার্ক করা সূরা পরে দ্রুত খুঁজে
-          পাবেন।
+          সূরা খুঁজে পড়ুন — আরবি, উচ্চারণ ও বাংলা অনুবাদসহ। বুকমার্ক করা সূরা
+          পরে দ্রুত খুঁজে পাবেন।
         </p>
         <div className="dua-search">
           <span className="search-ic" aria-hidden>
