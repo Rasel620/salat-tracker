@@ -187,7 +187,7 @@ export default function AmolTab({ log, onChange }: Props) {
             aria-label={zDone ? `${z.bn} সম্পূর্ণ, লক্ষ্য পূরণ হয়েছে` : `${z.bn} গুনুন`}
           >
             <span className="zikir-ar-big">{z.arabic}</span>
-            <span className="zikir-bn-big">{z.bn}</span>
+            <span className="zikir-bn-big">{z.translit ?? z.bn}</span>
             <span className="zikir-count-big">{toBanglaDigits(String(zCount))}</span>
             {zDone ? (
               <span className="zikir-target zikir-done-label">✓ সম্পূর্ণ · লক্ষ্য {toBanglaDigits(String(z.target))} পূরণ হয়েছে</span>
