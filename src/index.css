@@ -1,73 +1,83 @@
-/* Salat Tracker — unslop redesign (design pass only, features unchanged).
-   Direction: calm, exact, a little warm. World: dawn light and mosque
-   geometry. Chrome is a green-tinted graphite ramp with ONE accent (deep
-   emerald); the only rich moment is the hero countdown ring, the only
-   place gold survives. Signature: an eight-point-star geometric divider,
-   used only between sections. Hind Siliguri stays; weights 400/500/600;
-   spacing on the 4px scale; one easing curve.
-   (unslop by Damir Sokolovsky, CC BY 4.0) */
+/* Salat Tracker — "One quiet day, in Bangla" (redesign 2026-12-07).
+   Research: 9 apps (Pillars, Muslim Pro, Athan, Muslim Muna,
+   BetterMuslim, Just Pray, Salatuk Pro, Islamic Tracker, মুসলিম বাংলা)
+   — see research_notes/salat-apps-design-2026-20261207-1641/report.md.
+   Direction: Pillars' structure (sky-arc hero + five plain rows),
+   BetterMuslim's warmth (cream paper by day, deep night green after
+   Maghrib), মুসলিম বাংলা's Bangla-first numerals. One deep emerald
+   #1B7A3D for now/done, one soft gold #D9B380 for arc/sun/Hijri.
+   No ads, no icon grid on home, no ticking seconds, no paywall.
+   Hind Siliguri stays; Noto Sans Bengali first for all numerals
+   (Hind Siliguri 500 renders Bengali ১ broken); weights 400/500/600;
+   spacing on the 4px scale; one easing curve. */
 :root {
-  --bg: #fdf6e3;
+  --bg: #f7f1e3;
   --card: #ffffff;
-  --card-2: #f1ead3;
-  --text: #1e2621;
-  --text-2: #4d5850;
-  --muted: #66736a;
-  --border: rgba(30, 38, 33, 0.1);
-  --border-strong: rgba(30, 38, 33, 0.18);
-  --accent: #0b6b4a;
-  --accent-strong: #095c40;
-  --accent-ink: #07573c;
-  --accent-soft: rgba(11, 107, 74, 0.08);
-  --accent-line: rgba(11, 107, 74, 0.35);
-  --accent-mid: rgba(11, 107, 74, 0.45);
-  --hero-bg: #0b6b4a;
+  --card-2: #efe7d2;
+  --text: #22301f;
+  --text-2: #4c584a;
+  --muted: #6f7a6c;
+  --border: rgba(34, 48, 31, 0.12);
+  --border-strong: rgba(34, 48, 31, 0.22);
+  --accent: #1b7a3d;
+  --accent-strong: #14602f;
+  --accent-ink: #14602f;
+  --accent-soft: rgba(27, 122, 61, 0.08);
+  --accent-line: rgba(27, 122, 61, 0.4);
+  --accent-mid: rgba(27, 122, 61, 0.5);
+  --hero-bg: #1b7a3d;
   --leaf: #22c55e;
-  --gold: #c9a227;
+  --gold: #d9b380;
+  --gold-ink: #8a6a1f;
+  --sky: #e9f2e8;
+  --sky-ink: #22301f;
   --danger: #c0362c;
   --danger-soft: rgba(192, 54, 44, 0.08);
   --amber: #9c6a14;
   --amber-soft: rgba(156, 106, 20, 0.1);
-  --bar: #bfc9c0;
-  --heat-1: rgba(11, 107, 74, 0.22);
-  --heat-2: rgba(11, 107, 74, 0.45);
-  --heat-3: rgba(11, 107, 74, 0.68);
-  --heat-4: #0b6b4a;
+  --bar: #cfc8ae;
+  --heat-1: rgba(27, 122, 61, 0.22);
+  --heat-2: rgba(27, 122, 61, 0.45);
+  --heat-3: rgba(27, 122, 61, 0.68);
+  --heat-4: #1b7a3d;
   --on-accent: #ffffff;
   --on-accent-dim: rgba(255, 255, 255, 0.85);
   --radius: 16px;
-  --shadow: 0 1px 2px rgba(23, 32, 27, 0.05);
+  --shadow: 0 1px 2px rgba(34, 48, 31, 0.06);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 [data-theme="dark"] {
-  --bg: #0b1220;
-  --card: #141d31;
-  --card-2: #1b2740;
-  --text: #eef1f6;
-  --text-2: #a8b2c4;
-  --muted: #8591a6;
-  --border: rgba(238, 241, 246, 0.09);
-  --border-strong: rgba(238, 241, 246, 0.17);
-  --accent: #35b183;
-  --accent-strong: #4cc096;
-  --accent-ink: #4cc096;
-  --accent-soft: rgba(53, 177, 131, 0.12);
-  --accent-line: rgba(53, 177, 131, 0.4);
-  --accent-mid: rgba(53, 177, 131, 0.5);
-  --hero-bg: #0b6b4a;
+  --bg: #0e2a1e;
+  --card: #143626;
+  --card-2: #1b4530;
+  --text: #f2efe3;
+  --text-2: #c2d0bf;
+  --muted: #8fa795;
+  --border: rgba(242, 239, 227, 0.12);
+  --border-strong: rgba(242, 239, 227, 0.22);
+  --accent: #46b57e;
+  --accent-strong: #5cc795;
+  --accent-ink: #7ed0a4;
+  --accent-soft: rgba(70, 181, 126, 0.14);
+  --accent-line: rgba(70, 181, 126, 0.45);
+  --accent-mid: rgba(70, 181, 126, 0.55);
+  --hero-bg: #1b7a3d;
   --leaf: #22c55e;
-  --gold: #c9a227;
+  --gold: #d9b380;
+  --gold-ink: #d9b380;
+  --sky: #122e20;
+  --sky-ink: #f2efe3;
   --danger: #e5484d;
   --danger-soft: rgba(229, 72, 77, 0.12);
   --amber: #d9a441;
   --amber-soft: rgba(217, 164, 65, 0.12);
-  --bar: #2a3550;
-  --heat-1: rgba(53, 177, 131, 0.25);
-  --heat-2: rgba(53, 177, 131, 0.45);
-  --heat-3: rgba(53, 177, 131, 0.68);
-  --heat-4: #35b183;
-  --on-accent: #0a140f;
-  --on-accent-dim: rgba(10, 20, 15, 0.75);
+  --bar: #2a4a38;
+  --heat-1: rgba(70, 181, 126, 0.25);
+  --heat-2: rgba(70, 181, 126, 0.45);
+  --heat-3: rgba(70, 181, 126, 0.68);
+  --heat-4: #46b57e;
+  --on-accent: #0a1f14;
+  --on-accent-dim: rgba(10, 31, 20, 0.75);
   --shadow: none;
 }
 * { box-sizing: border-box; }
@@ -110,8 +120,8 @@ button, a, input, select, textarea, .amol-item, .dua-head {
 .bn-num,
 strong, b,
 .daily-badge, .daily-source, .lantern-title,
-.date-card-hijri, .hero-next-time, .hero-tahajjud-time, .hero-countdown, .current-waqt,
-.time-value, .time-end, .week-dot, .tp-select, .qibla-deg,
+.date-line-hijri, .sky-next-time, .sky-pill,
+.prayer-waqt, .prayer-jamaat, .day-progress-text, .tp-select, .qibla-deg,
 .zikir-count-big, .zikir-count,
 .score-num, .stat-num, .bar-label, .per-num, .streak-line,
 .qaza-total-num, .qaza-remain, .ramadan-time, .ramadan-count,
@@ -122,25 +132,14 @@ strong, b,
 
 .app { max-width: 480px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; background: var(--bg); padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
 
-/* ---------- Hero — cream page, white cards, deep emerald + gold ----------
-   Muslim Bangla direction: the hero is no longer a solid emerald block
-   with a countdown ring. The page is warm cream; the date and the next
-   prayer live on white cards with deep-green text, a gold time and a
-   bright-green progress bar. */
+/* ---------- Hero — top bar (location pill + theme/menu buttons) ---------- */
 .hero {
   background: var(--bg);
   color: var(--text);
   padding: calc(16px + env(safe-area-inset-top)) 16px 8px;
 }
 .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.hero-pills { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
-.date-pill {
-  display: inline-flex; align-items: center; gap: 6px;
-  background: var(--card); border: 1px solid var(--border);
-  border-radius: 999px; padding: 8px 12px; font-size: 14px; font-weight: 600;
-  color: var(--accent-ink); min-height: 44px; box-shadow: var(--shadow);
-}
-.date-pill svg { color: var(--gold); flex-shrink: 0; }
+
 .loc-pill {
   display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
   background: var(--card); border: 1px solid var(--border);
@@ -158,112 +157,55 @@ strong, b,
 }
 .theme-btn:active { transform: scale(0.96); }
 
-/* White date card: Hijri bold on top, Bangla date below, crescent icon. */
-.date-card {
-  margin-top: 12px; background: var(--card); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow);
-  display: flex; align-items: center; gap: 12px;
+/* Sky-arc hero — "One quiet day, in Bangla" (Pillars structure,
+   BetterMuslim warmth). A thin gold arc across a pale dawn sky; the sun
+   travels it by day, the moon by night (Maghrib → sunrise). Dots fill
+   gold as each prayer passes; when all five are done the arc becomes
+   five small stars. Below it the next prayer, named large, and ONE soft
+   pill in words — never ticking seconds. */
+.sky-hero {
+  margin-top: 12px; background: var(--sky); border-radius: 20px;
+  padding: 16px 16px 20px; overflow: hidden;
 }
-.date-card-icon { color: var(--gold); display: grid; place-items: center; flex-shrink: 0; }
-.date-card-text { display: flex; flex-direction: column; min-width: 0; }
-.date-card-hijri { font-size: 18px; font-weight: 600; color: var(--text); line-height: 1.5; }
-.date-card-bangla { font-size: 14px; color: var(--muted); line-height: 1.6; }
-
-/* Big next-prayer hero card — the main visual of the home screen. */
-.hero-card {
-  position: relative; overflow: hidden;
-  margin-top: 12px; background: var(--card); border: 1px solid var(--border);
-  border-radius: 20px; padding: 20px 16px 16px; box-shadow: var(--shadow);
-}
-.hero-mosque {
-  position: absolute; right: -12px; bottom: -6px; width: 190px; height: auto;
-  color: var(--accent); opacity: 0.07; pointer-events: none;
-}
-.hero-main { position: relative; display: flex; align-items: stretch; gap: 16px; }
-.hero-next { flex: 1; min-width: 0; }
-.hero-next-label { font-size: 13px; font-weight: 600; color: var(--muted); }
-.hero-next-name { font-size: 30px; font-weight: 600; color: var(--accent-ink); line-height: 1.3; margin-top: 2px; }
-.hero-next-time {
-  font-size: 26px; font-weight: 600; color: var(--gold); line-height: 1.3;
+.sky-arc { display: block; width: 100%; height: auto; }
+.sky-arc-path { stroke: var(--gold); stroke-width: 1.5; opacity: 0.8; }
+.sky-dot { fill: var(--sky); stroke: var(--gold); stroke-width: 1.5; }
+.sky-dot.passed { fill: var(--gold); stroke: var(--gold); }
+.sky-dot.next { stroke: var(--accent); stroke-width: 2; }
+.sky-star { fill: var(--gold); }
+.sky-sun { fill: var(--gold); }
+.sky-sun-halo { fill: var(--gold); opacity: 0.25; }
+.sky-moon { fill: #f2e9c9; }
+.sky-next { text-align: center; margin-top: 4px; }
+.sky-next-label { font-size: 13px; font-weight: 600; color: var(--muted); }
+.sky-next-name { font-size: 30px; font-weight: 600; color: var(--sky-ink); line-height: 1.3; margin-top: 2px; }
+.sky-next-time {
+  font-size: 22px; font-weight: 600; color: var(--gold-ink); line-height: 1.3;
   font-variant-numeric: tabular-nums; margin-top: 2px;
 }
-.hero-jamaat { font-size: 14px; color: var(--text-2); margin-top: 4px; }
-.hero-divider { width: 1px; background: var(--border-strong); flex-shrink: 0; }
-.hero-tahajjud { flex-shrink: 0; text-align: right; display: flex; flex-direction: column; justify-content: center; }
-.hero-tahajjud-label { font-size: 13px; font-weight: 600; color: var(--muted); }
-.hero-tahajjud-time {
-  font-size: 22px; font-weight: 600; color: var(--text); line-height: 1.3;
-  font-variant-numeric: tabular-nums; margin-top: 2px;
-}
-.hero-tahajjud-note { font-size: 13px; color: var(--muted); margin-top: 2px; }
-.hero-sun-row {
-  position: relative; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-  margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border);
-}
-.hero-sun-item { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text-2); font-weight: 500; }
-.hero-sun-item svg { color: var(--gold); flex-shrink: 0; }
-.hero-progress-bar {
-  position: relative; height: 8px; background: var(--card-2);
-  border-radius: 4px; overflow: hidden; margin-top: 12px;
-}
-.hero-progress-fill { height: 100%; background: var(--leaf); border-radius: 4px; transition: width 1s linear; }
-.hero-foot { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; }
-.hero-live { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--accent-ink); }
-.hero-live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--leaf); flex-shrink: 0; }
-.hero-countdown { font-size: 15px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
-/* Kept for RamadanPage, which pairs it with .ramadan-times. */
-.next-times { display: flex; gap: 12px; margin-top: 16px; width: 100%; }
-.current-waqt {
-  margin-top: 12px; width: 100%; box-sizing: border-box; text-align: center;
-  font-size: 13px; line-height: 1.6; background: var(--card); color: var(--text-2);
-  border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px;
+.sky-pill {
+  display: inline-block; margin-top: 10px; padding: 8px 16px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 999px;
+  font-size: 15px; font-weight: 600; color: var(--text);
   font-variant-numeric: tabular-nums; box-shadow: var(--shadow);
 }
-.current-waqt strong { color: var(--accent-ink); font-weight: 600; }
-.hero-progress { text-align: center; font-size: 14px; color: var(--text-2); margin-top: 12px; }
 
-/* Friday-only banner: pale mint, taps through to the Friday page. */
-.friday-banner {
-  margin-top: 12px; width: 100%; box-sizing: border-box;
-  display: flex; align-items: center; gap: 12px; text-align: left;
-  background: #e8f5ec; border: 1px solid rgba(11, 107, 74, 0.25); border-radius: 12px;
-  padding: 12px 16px; color: var(--accent-ink); font-size: 15px; min-height: 56px;
+/* One quiet date line: Bangla + Hijri (gold) + English, with a small
+   chip showing location and the calculation method, so the time is
+   visibly trustworthy. */
+.date-line { margin-top: 12px; display: flex; flex-direction: column; gap: 2px; padding: 0 4px; }
+.date-line-bn { font-size: 16px; font-weight: 600; color: var(--text); line-height: 1.6; }
+.date-line-hijri { font-size: 15px; font-weight: 600; color: var(--gold-ink); line-height: 1.6; }
+.date-line-en { font-size: 13px; color: var(--muted); line-height: 1.6; }
+.method-chip {
+  align-self: flex-start; margin-top: 6px; padding: 4px 10px;
+  border: 1px solid var(--border); border-radius: 999px;
+  font-size: 13px; font-weight: 500; color: var(--text-2); background: var(--card);
 }
-[data-theme="dark"] .friday-banner { background: rgba(53, 177, 131, 0.14); }
-.friday-banner svg { flex-shrink: 0; }
-.friday-banner-text { flex: 1; line-height: 1.6; }
-.friday-banner:active { transform: scale(0.99); }
 
-/* ---------- Home feature grid ---------- */
-.home-grid { display: flex; flex-direction: column; gap: 20px; }
-.feature-section { display: flex; flex-direction: column; gap: 10px; }
-.feature-title {
-  margin: 0; font-size: 17px; font-weight: 600; color: var(--text);
-  padding-left: 12px; border-left: 3px solid var(--accent); line-height: 1.5;
-}
-.feature-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.feature-tile {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-  padding: 12px 4px; min-height: 76px; color: var(--text); box-shadow: var(--shadow);
-}
-.feature-tile:active { transform: scale(0.97); background: var(--accent-soft); }
-.feature-tile-icon { color: var(--accent-ink); display: grid; place-items: center; }
-.feature-tile-label { font-size: 13px; font-weight: 600; line-height: 1.4; text-align: center; }
+/* Kept for RamadanPage, which pairs it with .ramadan-times. */
+.next-times { display: flex; gap: 12px; margin-top: 16px; width: 100%; }
 
-/* Scroll cue at the hero's bottom edge — a quiet "there is more below"
- * hint. Fades out (opacity only, no bounce or loop) once the user has
- * scrolled past the hero; tapping it scrolls to the content. It keeps
- * its layout space when hidden so nothing jumps. */
-.scroll-cue {
-  margin: 8px auto 0; display: flex; align-items: center; gap: 2px;
-  background: none; border: 0; color: var(--muted);
-  font-size: 13px; font-family: inherit; padding: 4px 12px; min-height: 28px;
-  cursor: pointer; opacity: 1;
-  transition: opacity 0.2s var(--ease);
-}
-.scroll-cue:active { transform: scale(0.97); }
-.scroll-cue.hidden { opacity: 0; pointer-events: none; }
 
 /* ---------- Content + cards ---------- */
 .content { padding: 16px 16px 0; display: flex; flex-direction: column; gap: 16px; }
@@ -292,40 +234,43 @@ strong, b,
 .geo-divider { display: flex; align-items: center; gap: 12px; color: var(--muted); padding: 0 8px; }
 .geo-line { flex: 1; height: 1px; background: var(--border-strong); opacity: 0.55; }
 
-/* Week strip */
-.week-strip { display: flex; gap: 8px; margin-top: 12px; }
-.week-day { flex: 1; text-align: center; font-size: 13px; color: var(--muted); }
-.week-dot {
-  width: 32px; height: 32px; margin: 4px auto 0; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  border: 1px solid var(--border-strong); background: var(--card-2); font-size: 13px; font-weight: 600; color: var(--text-2);
-}
-.week-dot.full { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.week-dot.part { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-ink); }
-.week-dot.today { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* Prayer rows — quiet surfaces; status reads from a 3px inset bar + line */
-.prayer-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+
+/* Five generous rows — one per prayer, hairline-separated, no card.
+   Bangla name large, waqt time larger, jamaat time quiet beneath it.
+   The row's state lives in ONE place, the left slot: a dot while the
+   waqt is running, a calm ✓ once prayed, ✗ if marked not prayed,
+   empty while upcoming. The running waqt's row is outlined in deep
+   green; nothing else decorates the rows. */
+.prayer-day { display: flex; flex-direction: column; }
+.prayer-list { display: flex; flex-direction: column; margin-top: 4px; }
 .prayer-row {
-  display: flex; flex-direction: column; gap: 8px;
-  border: 1px solid var(--border); border-radius: 12px; padding: 12px;
-  background: var(--card); text-align: left; width: 100%; min-height: 68px; color: var(--text);
+  display: flex; align-items: center; gap: 12px;
+  border: 1px solid transparent; border-bottom: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 8px;
+  background: transparent; text-align: left; width: 100%; min-height: 76px; color: var(--text);
 }
+.prayer-row:last-child { border-bottom-color: transparent; }
 .prayer-row:active { transform: scale(0.99); }
-.prayer-row.current { border-color: var(--accent-line); background: var(--accent-soft); }
-.prayer-row.done-jamaat { box-shadow: inset 3px 0 0 var(--accent); }
-.prayer-row.done-eka { box-shadow: inset 3px 0 0 var(--accent-mid); }
-.prayer-row.done-qaza { box-shadow: inset 3px 0 0 var(--amber); }
-.prayer-row.done-hoyni { box-shadow: inset 3px 0 0 var(--danger); }
-.prayer-row.missed { box-shadow: inset 3px 0 0 var(--danger); }
-.prayer-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
-.prayer-name { font-weight: 600; font-size: 18px; padding-top: 2px; }
-.prayer-name .ar { display: block; font-size: 13px; color: var(--muted); font-weight: 500; }
-.prayer-times { display: flex; gap: 16px; flex-wrap: wrap; }
-.time-block { display: flex; flex-direction: column; align-items: flex-end; }
-.time-label { font-size: 13px; color: var(--muted); }
-.time-value { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.time-end { font-size: 13px; color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.prayer-row.now { border: 2px solid var(--accent); background: var(--accent-soft); padding: 13px 7px; }
+.prayer-row.done .prayer-name { color: var(--text-2); }
+.prayer-state { width: 24px; flex-shrink: 0; display: grid; place-items: center; font-size: 18px; font-weight: 600; color: var(--accent-ink); }
+.prayer-state .state-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.prayer-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.prayer-name { font-weight: 600; font-size: 20px; line-height: 1.4; }
+.prayer-sub { font-size: 14px; color: var(--muted); line-height: 1.5; }
+.prayer-sub.sub-qaza { color: var(--amber); }
+.prayer-sub.sub-hoyni { color: var(--danger); }
+.prayer-times { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
+.prayer-waqt { font-size: 22px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.prayer-jamaat { font-size: 13px; color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* One gentle progress line below the five — thin, quiet, no flame. */
+.day-progress { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 4px 8px 0; }
+.day-progress-text { font-size: 15px; font-weight: 600; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.day-progress-track { flex: 1; height: 4px; background: var(--card-2); border-radius: 2px; overflow: hidden; }
+.day-progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.4s var(--ease); }
+
 .jamaat-edit { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 100%; }
 /* Custom 12-hour picker (TimePicker12) — replaces the native time input,
    whose AM/PM segment clipped at narrow widths ("05:17 P"). Every segment
@@ -353,10 +298,7 @@ strong, b,
 }
 .tp-done:active { transform: scale(0.98); }
 .link-btn { background: none; border: 0; color: var(--accent-ink); font-size: 13px; font-weight: 600; padding: 10px 8px; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
-.prayer-hint { font-size: 14px; color: var(--danger); font-weight: 500; }
-.prayer-status-line { font-size: 15px; color: var(--accent-ink); font-weight: 600; }
-.prayer-status-line.status-qaza { color: var(--amber); }
-.prayer-status-line.status-hoyni { color: var(--danger); }
+
 
 /* Log sheet */
 .sheet-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); display: flex; align-items: flex-end; justify-content: center; z-index: 50; animation: fade-in 0.18s var(--ease); }
@@ -744,37 +686,17 @@ section.stat-grid { padding: 0; border: 0; background: none; box-shadow: none; }
 .setting-sub { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
 .setting-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 16px; }
 
-/* ---------- Phone-first: compact hero so the prayer list peeks ----------
-   The hero was ~600px tall on a 360px phone, so the prayer list sat
-   entirely below the first screen and tab taps looked like nothing
-   happened. On phone only: paddings and gaps tighten, and the prayer
-   list moves above the daily card so the first row(s) peek into the
-   first screen. Desktop is untouched. */
+/* ---------- Phone-first ----------
+   The home is already one quiet column; on phone only the sky hero
+   and rows tighten slightly so the first rows sit in the first screen. */
 @media (max-width: 480px) {
   .hero { padding: calc(8px + env(safe-area-inset-top)) 12px 8px; }
-  .date-card { padding: 12px; margin-top: 10px; }
-  .date-card-hijri { font-size: 16px; }
-  .hero-card { padding: 16px 12px 12px; margin-top: 10px; }
-  .hero-next-name { font-size: 26px; }
-  .hero-next-time { font-size: 23px; }
-  .hero-tahajjud-time { font-size: 19px; }
-  .hero-mosque { width: 150px; }
-  .current-waqt { margin-top: 10px; padding: 6px 10px; }
-  .hero-progress { margin-top: 10px; }
-  .feature-grid { gap: 6px; }
-  .feature-tile { min-height: 72px; padding: 10px 2px; }
-  .feature-tile-label { font-size: 12px; }
-
-  /* Prayer list first on phone — the daily card moves below it. */
-  .content .prayer-card { order: -1; }
-  /* The prayer-card intro is onboarding copy; the rows themselves carry
-     the same labels (ওয়াক্ত শুরু / শেষ), so it is hidden on phone to
-     let the first rows peek. It still shows on wider screens. */
-  .prayer-card > .muted { display: none; }
-  .prayer-card .week-strip { margin-top: 8px; }
-  .prayer-card .week-dot { width: 28px; height: 28px; }
-  .prayer-list { margin-top: 8px; }
-  /* Daily card compacts on phone (it now sits below the prayer list). */
-  .daily-card { padding: 12px; }
-  .daily-text { font-size: 16px; }
+  .sky-hero { padding: 12px 12px 16px; margin-top: 10px; }
+  .sky-next-name { font-size: 27px; }
+  .sky-next-time { font-size: 20px; }
+  .date-line { margin-top: 10px; }
+  .prayer-row { min-height: 72px; padding: 12px 8px; }
+  .prayer-row.now { padding: 11px 7px; }
+  .prayer-name { font-size: 19px; }
+  .prayer-waqt { font-size: 20px; }
 }

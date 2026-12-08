@@ -8,7 +8,6 @@ import BottomNav, { type Tab } from './components/BottomNav'
 import AmolTab from './components/AmolTab'
 import StatsTab from './components/StatsTab'
 import DuaLibrary from './components/DuaLibrary'
-import DailyCard from './components/DailyCard'
 import Icon from './components/Icon'
 import GeoDivider from './components/GeoDivider'
 import HamburgerMenu, { PAGE_TITLES, type Page } from './components/HamburgerMenu'
@@ -26,8 +25,7 @@ import ZakatPage from './pages/ZakatPage'
 import HijriCalendarPage from './pages/HijriCalendarPage'
 import QuizPage from './pages/QuizPage'
 import HajjPage from './pages/HajjPage'
-import HomeGrid from './components/HomeGrid'
-import { fetchPrayerTimes, lastThirdStart, resolveJamaatTimes } from './lib/prayerApi'
+import { fetchPrayerTimes, lastThirdStart, resolveJamaatTimes, toMinutes } from './lib/prayerApi'
 import { resolveGpsName } from './lib/geocode'
 import { useReminders } from './lib/reminders'
 import {
@@ -67,14 +65,18 @@ export default function App() {
   const jamaatTimes: JamaatTimes = profile.times
   const jamaatResolved = resolveJamaatTimes(times, jamaatTimes)
 
-  // Effective dark mode: 'system' follows the OS. (The stored theme alone
-  // is not enough — with theme='system' on a dark phone the old toggle
-  // compared against 'dark' and the first tap was a no-op.)
+  // Day/night is the app's own rhythm, not a separate theme: night is
+  // Maghrib → sunrise, so Fajr at 4:40am is night and never flashes
+  // white. The stored theme is only an explicit override — 'system'
+  // (default) means automatic by the sun, 'light'/'dark' force day/night.
+  // Before times load, fall back to the hour (18:00–06:00 = night).
+  const nowForTheme = new Date()
+  const nowMinsTheme = nowForTheme.getHours() * 60 + nowForTheme.getMinutes()
+  const isNightAuto = times
+    ? nowMinsTheme >= toMinutes(times.maghrib) || nowMinsTheme < toMinutes(times.sunrise)
+    : nowForTheme.getHours() >= 18 || nowForTheme.getHours() < 6
   const isDark =
-    theme === 'dark' ||
-    (theme === 'system' &&
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-color-scheme: dark)').matches)
+    theme === 'dark' || (theme === 'system' && isNightAuto)
 
   useEffect(() => {
     const root = document.documentElement
@@ -248,25 +250,12 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  /** Home feature-grid routing: drawer pages, bottom tabs, or scroll
-   *  to the Qibla card on the Namaz tab. */
-  const openGridKey = (key: string) => {
-    const pages: Page[] = ['qaza', 'ramadan', 'friday', 'calendar', 'mosques', 'names', 'profiles', 'settings', 'quran', 'hadith', 'zakat', 'hijri', 'quiz', 'hajj']
-    if ((pages as string[]).includes(key)) {
-      navigate(key as Page)
-      return
-    }
-    if (key === 'dua') return changeTab('dua')
-    if (key === 'amol') return changeTab('amol')
-    if (key === 'namaz') return changeTab('namaz')
-    if (key === 'qibla') {
-      changeTab('namaz')
-      // The tab switch re-renders first; scroll once the Qibla card is in the DOM.
-      window.setTimeout(() => {
-        document.querySelector('.qibla-dial')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }, 120)
-    }
-  }
+  /** Home feature-grid routing — removed with the grid: features live
+   *  behind the bottom nav and the drawer now. Kept as a comment so a
+   *  future grid does not have to re-derive the page list.
+   *  (pages: qaza, ramadan, friday, calendar, mosques, names, profiles,
+   *  settings, quran, hadith, zakat, hijri, quiz, hajj; tabs: dua, amol,
+   *  namaz; qibla scrolled to .qibla-dial on the Namaz tab.) */
 
   const lastThird = times ? lastThirdStart(times.maghrib, times.fajr) : null
 
@@ -275,14 +264,12 @@ export default function App() {
       {page === 'home' ? (
         <Hero
           times={times}
-          jamaat={jamaatResolved}
           locationLabel={location.label}
           doneCount={doneCount}
           onPickLocation={() => setShowPicker(true)}
           theme={isDark ? 'dark' : 'light'}
           onToggleTheme={toggleTheme}
           onOpenMenu={() => setMenuOpen(true)}
-          onOpenFriday={() => navigate('friday')}
         />
       ) : (
         <header className="page-head">
@@ -301,9 +288,7 @@ export default function App() {
           <>
             {tab === 'namaz' && (
               <>
-                <DailyCard />
-                <PrayerCard times={times} status={today.prayers} onChange={changePrayer} />
-                <HomeGrid onOpen={openGridKey} />
+                <PrayerCard times={times} jamaat={jamaatResolved} status={today.prayers} onChange={changePrayer} />
                 <JamaatSettings
                   jamaat={jamaatTimes}
                   maghribAuto={jamaatResolved.maghrib}
@@ -393,7 +378,7 @@ export default function App() {
           <SettingsPage
             reminders={reminders}
             onChangeReminders={changeReminders}
-            themeLabel={theme === 'system' ? 'ফোন অনুযায়ী' : isDark ? 'ডার্ক' : 'লাইট'}
+            themeLabel={theme === 'system' ? 'স্বয়ংক্রিয় (দিন-রাত)' : isDark ? 'ডার্ক' : 'লাইট'}
             onToggleTheme={toggleTheme}
             theme={theme}
             onSetTheme={setThemeChoice}

@@ -210,7 +210,7 @@ export default function SettingsPage({
               onClick={() => onSetTheme(t)}
             >
               <Icon name={t === 'system' ? 'smartphone' : t === 'light' ? 'sun' : 'moon'} size={15} />
-              {t === 'system' ? 'ফোন অনুযায়ী' : t === 'light' ? 'লাইট' : 'ডার্ক'}
+              {t === 'system' ? 'স্বয়ংক্রিয়' : t === 'light' ? 'লাইট' : 'ডার্ক'}
             </button>
           ))}
         </div>
