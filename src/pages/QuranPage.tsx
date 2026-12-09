@@ -182,14 +182,24 @@ export default function QuranPage() {
   /** এখন স্ক্রিনের ওপরে থাকা আয়াতটি বের করে শেষ-পড়া হিসেবে সংরক্ষণ। */
   const saveCurrentPosition = () => {
     if (!selected || !ayahs) return
+    // শেষ পর্যন্ত স্ক্রল করলে শেষ আয়াতটি আর ওপরে উঠে আসতে পারে না
+    // (নিচে আর জায়গা নেই) — তাই পাতার একদম নিচে পৌঁছালে শেষ আয়াতকেই
+    // এখনকার আয়াত ধরি, নইলে তার নম্বর কখনো বোল্ড হতো না।
+    const atBottom =
+      window.innerHeight + window.scrollY >=
+      document.documentElement.scrollHeight - 24
     let topIdx = -1
-    for (let i = 0; i < ayahRefs.current.length; i++) {
-      const el = ayahRefs.current[i]
-      if (!el) continue
-      const r = el.getBoundingClientRect()
-      if (r.bottom > 100 && r.top < window.innerHeight) {
-        topIdx = i
-        break
+    if (atBottom && ayahRefs.current.length > 0) {
+      topIdx = ayahRefs.current.length - 1
+    } else {
+      for (let i = 0; i < ayahRefs.current.length; i++) {
+        const el = ayahRefs.current[i]
+        if (!el) continue
+        const r = el.getBoundingClientRect()
+        if (r.bottom > 100 && r.top < window.innerHeight) {
+          topIdx = i
+          break
+        }
       }
     }
     if (topIdx < 0) return
@@ -410,6 +420,17 @@ export default function QuranPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, ayahs])
 
+  // স্ক্রল থ্রটলের (৪০০ মি.সে.) কারণে থেমে যাওয়ার মুহূর্তের শেষ
+  // অবস্থানটা কখনো বাদ পড়ে যেত — পড়ার সময় ধীরে ধীরে আবার পরীক্ষা
+  // করি, যাতে শেষ আয়াতের বোল্ড চিহ্নটা মিস না হয়।
+  useEffect(() => {
+    if (!selected || !ayahs) return
+    const id = window.setInterval(saveCurrentPosition, 800)
+    return () => window.clearInterval(id)
+    // saveCurrentPosition ইচ্ছাকৃতভাবে deps-এ নেই — selected/ayahs বদলালে নতুন করে বসে।
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, ayahs])
+
   // সূরা খুললে: "আবার পড়ুন" কার্ড থেকে এলে সংরক্ষিত আয়াতে ঝাঁপ দিন;
   // প্রশ্ন দেখালে বা প্রথমবার হলে শুরুতে থাকুন (অটো-ঝাঁপ নয়)।
   useEffect(() => {
@@ -579,6 +600,14 @@ export default function QuranPage() {
               <p className="q-credit">
                 আরবি: Tanzil.net · অনুবাদ: মুহিউদ্দিন খান
               </p>
+              <button
+                type="button"
+                className="btn-mini"
+                style={{ minHeight: 48, width: '100%', marginTop: 16 }}
+                onClick={goBackToList}
+              >
+                <Icon name="arrow-left" size={16} /> সব সূরায় ফিরুন
+              </button>
             </div>
           )}
         </section>
