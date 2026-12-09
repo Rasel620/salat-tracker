@@ -823,5 +823,46 @@ section.stat-grid { padding: 0; border: 0; background: none; box-shadow: none; }
   border: 1px solid var(--border-strong); border-radius: 999px;
   padding: 2px 8px; margin-right: 6px; white-space: nowrap;
 }
+/* উচ্চারণের অক্ষর — বাংলা / Latin ছোট সুইচ (শুধু যে ১১ সূরায় বাংলা
+   উচ্চারণ আছে সেখানে দেখায়); বাকি সূরায় শান্ত নোট। */
+.q-tr-script {
+  display: inline-flex; gap: 4px; margin-top: 12px; padding: 3px;
+  border: 1px solid var(--border-strong); border-radius: 999px;
+  background: var(--card);
+}
+.q-tr-script-btn {
+  min-height: 40px; padding: 6px 16px; border-radius: 999px; border: none;
+  background: transparent; color: var(--text-2);
+  font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer;
+}
+.q-tr-script-btn.active { background: var(--accent); color: var(--on-accent); }
+.q-tr-note { font-size: 13px; color: var(--muted); line-height: 1.7; margin: 12px 0 0; }
 .q-bn { font-size: 16px; line-height: 1.9; margin: 0; color: var(--text); }
 .q-credit { font-size: 13px; color: var(--muted); line-height: 1.7; margin: 16px 0 0; }
+/* Continue reading — "আবার পড়ুন" card on the surah list, quiet resume
+   banner in the reader, and a brief highlight on the resumed ayah. */
+.q-resume-card {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  margin-top: 14px; padding: 12px 14px; min-height: 56px;
+  border: 1px solid var(--accent-line); border-radius: 14px;
+  background: var(--accent-soft); color: var(--text);
+  font-family: inherit; cursor: pointer; text-align: left;
+}
+.q-resume-card:active { transform: scale(0.99); }
+.q-resume-ic { display: grid; place-items: center; color: var(--accent-ink); flex-shrink: 0; }
+.q-resume-title { display: block; font-size: 16px; font-weight: 600; }
+.q-resume-sub { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.q-resume-banner {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; flex-wrap: wrap; margin-top: 14px;
+  background: var(--accent-soft); border: 1px solid var(--accent-line);
+  border-radius: 10px; padding: 10px 12px; font-size: 14px; line-height: 1.6;
+}
+.q-resume-start {
+  min-height: 44px; padding: 8px 14px; border-radius: 999px;
+  border: 1px solid var(--border-strong); background: var(--card);
+  color: var(--text); font-size: 14px; font-weight: 600; font-family: inherit;
+  cursor: pointer; white-space: nowrap;
+}
+.q-ayah-card { transition: background-color 0.6s ease, border-color 0.6s ease; }
+.q-ayah-card.q-resumed { background: var(--accent-soft); border-color: var(--accent-line); }
