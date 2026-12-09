@@ -151,7 +151,7 @@ export default function FridayPage({ times }: Props) {
               <span className="zikir-target">লক্ষ্য {bn(DUROOD_TARGET)} · {bn(Math.round((durood / DUROOD_TARGET) * 100))}%</span>
             )}
           </button>
-          <p className="zikir-meaning">হে আল্লাহ! মুহাম্মাদের উপর রহমত নাযিল করুন</p>
+          <p className="zikir-meaning">হে আল্লাহ! মুহাম্মাদ (সাল্লাল্লাহু আলাইহি ওয়া সাল্লাম)-এর উপর রহমত নাযিল করুন</p>
           <button type="button" className="btn-ghost" style={{ width: 'auto', marginTop: 0 }} onClick={resetDurood}>
             <Icon name="refresh" size={16} /> দরুদ রিসেট করুন
           </button>
