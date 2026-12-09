@@ -142,7 +142,7 @@ export default function DuaLibrary() {
         <div className="sura-list">
           {ZIKIRS.map((z) => (
             <div key={z.id} className="sura-item">
-              <div className="sura-name">{z.arabic} — {z.bn}</div>
+              <div className="sura-name">{z.arabic} — {z.translit ?? z.bn}</div>
               <div className="muted">লক্ষ্য: {toBanglaDigits(String(z.target))} বার</div>
             </div>
           ))}
