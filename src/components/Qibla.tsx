@@ -72,8 +72,12 @@ export default function Qibla({ location, openByDefault = false }: Props) {
     <div className="qibla-dial">
       <svg width="180" height="180" viewBox="0 0 180 180" role="img" aria-label={`কিবলার দিক ${bearing} ডিগ্রি`}>
         <circle cx="90" cy="90" r="82" fill="var(--card-2)" stroke="var(--border)" strokeWidth="2" />
-        <text x="90" y="22" textAnchor="middle" fontSize="13" fontWeight="600" fill="var(--muted)">উত্তর</text>
-        <g transform={`rotate(${bearing} 90 90)`}>
+        {/* ডায়াল উল্টানো (১৮০°) — উত্তর নিচে, দক্ষিণ উপরে: ফোন/ল্যাপটপের
+            স্ক্রিনের উপরের দিকটা দক্ষিণ হলে ব্যবহার করা সহজ হয়। তীর ও
+            লাইভ সূচকও একই ১৮০° ঘোরে, তাই দিকের হিসাব বদলায় না। */}
+        <text x="90" y="22" textAnchor="middle" fontSize="13" fontWeight="600" fill="var(--muted)">দক্ষিণ</text>
+        <text x="90" y="158" textAnchor="middle" fontSize="13" fontWeight="600" fill="var(--muted)">উত্তর</text>
+        <g transform={`rotate(${(bearing + 180) % 360} 90 90)`}>
           <path d="M90 18 L98 62 L90 54 L82 62 Z" fill="var(--accent)" />
           <g aria-hidden>
             <rect x="84" y="30" width="12" height="12" rx="1.5" fill="var(--text)" />
@@ -81,7 +85,7 @@ export default function Qibla({ location, openByDefault = false }: Props) {
           </g>
         </g>
         {heading != null && (
-          <g transform={`rotate(${heading} 90 90)`}>
+          <g transform={`rotate(${(heading + 180) % 360} 90 90)`}>
             <line x1="90" y1="90" x2="90" y2="30" stroke="var(--amber)" strokeWidth="3" strokeLinecap="round" />
             <circle cx="90" cy="90" r="6" fill="var(--amber)" />
           </g>
