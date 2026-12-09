@@ -170,7 +170,11 @@ export default function QuranPage() {
     useState<Record<number, QuranProgress>>(loadProgress)
   /** খোলা সূরায় যে আয়াতে ফিরতে হবে (null = শুরু থেকে)। */
   const [resumeTarget, setResumeTarget] = useState<number | null>(null)
-  const [showResumeBanner, setShowResumeBanner] = useState(false)
+  /** 'prompt' = ফেরার প্রশ্ন দেখাচ্ছি, 'jump' = কার্ড থেকে সরাসরি ঝাঁপ দেবো। */
+  const [resumeMode, setResumeMode] = useState<'prompt' | 'jump' | null>(null)
+  /** এখন যে আয়াতটি পড়া হচ্ছে (সংখ্যার ব্যাজ মোটা করে দেখানোর জন্য)। */
+  const [currentAyah, setCurrentAyah] = useState<number | null>(null)
+  const openHandledRef = useRef(false)
   const [highlightAyah, setHighlightAyah] = useState<number | null>(null)
   const ayahRefs = useRef<(HTMLElement | null)[]>([])
   const lastScrollSaveRef = useRef(0)
@@ -189,6 +193,7 @@ export default function QuranPage() {
       }
     }
     if (topIdx < 0) return
+    setCurrentAyah(topIdx + 1)
     if (topIdx === ayahs.length - 1) {
       // শেষ আয়াত পর্যন্ত পড়া হয়েছে — এই সূরার সংরক্ষিত অবস্থান মুছে ফেলি।
       setProgress((prev) => {
@@ -210,26 +215,54 @@ export default function QuranPage() {
     })
   }
 
-  const openSurah = (s: Surah) => {
+  const openSurah = (s: Surah, fromResumeCard = false) => {
     ayahRefs.current = []
-    setShowResumeBanner(false)
+    openHandledRef.current = false
     setHighlightAyah(null)
-    setResumeTarget(progress[s.n]?.ayah ?? null)
+    setCurrentAyah(null)
+    const saved = progress[s.n]?.ayah ?? null
+    if (fromResumeCard && saved != null) {
+      // "আবার পড়ুন" কার্ড থেকে — ব্যবহারকারী নিজেই ফিরতে চেয়েছেন, তাই
+      // প্রশ্ন না করে সরাসরি সেই আয়াতে যাই।
+      setResumeTarget(saved)
+      setResumeMode('jump')
+    } else if (saved != null && saved > 1) {
+      // আগেও ১ আয়াতের বেশি পড়া হয়েছে — শুরুতে যাবো না, আগে জিজ্ঞেস করি।
+      setResumeTarget(saved)
+      setResumeMode('prompt')
+    } else {
+      setResumeTarget(null)
+      setResumeMode(null)
+    }
     setSelected(s)
   }
 
-  const startFromTop = () => {
-    if (!selected) return
-    setProgress((prev) => {
-      if (!(selected.n in prev)) return prev
-      const next = { ...prev }
-      delete next[selected.n]
-      persistProgress(next)
-      return next
+  /** নির্দিষ্ট আয়াতে ঝাঁপ দিয়ে সংক্ষেপে হাইলাইট করুন। */
+  const jumpToAyah = (n: number) => {
+    const el = ayahRefs.current[n - 1]
+    if (!el) return
+    requestAnimationFrame(() => {
+      el.scrollIntoView({ behavior: 'auto', block: 'start' })
+      window.scrollBy(0, -72)
+      setHighlightAyah(n)
+      setCurrentAyah(n)
+      window.setTimeout(() => setHighlightAyah(null), 2600)
     })
+  }
+
+  /** প্রশ্নের উত্তর "হ্যাঁ" — সংরক্ষিত আয়াতে ঝাঁপ দিন। */
+  const resumeFromPrompt = () => {
+    if (resumeTarget == null) return
+    setResumeMode(null)
+    jumpToAyah(resumeTarget)
+  }
+
+  /** প্রশ্নের উত্তর "না" — প্রশ্ন সরিয়ে শুরু থেকেই থাকুন। সংরক্ষিত
+      অবস্থান মুছি না — পরের বার খুললে আবার জিজ্ঞেস করবে। */
+  const dismissResumePrompt = () => {
+    setResumeMode(null)
     setResumeTarget(null)
-    setShowResumeBanner(false)
-    setHighlightAyah(null)
+    setCurrentAyah(1)
     window.scrollTo({ top: 0 })
   }
 
@@ -237,7 +270,7 @@ export default function QuranPage() {
     saveCurrentPosition()
     setSelected(null)
     setResumeTarget(null)
-    setShowResumeBanner(false)
+    setResumeMode(null)
     setHighlightAyah(null)
   }
 
@@ -377,23 +410,20 @@ export default function QuranPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, ayahs])
 
-  // সূরা খুললে: সংরক্ষিত আয়াতে ঝাঁপ দিন (বা শুরুতে যান)।
+  // সূরা খুললে: "আবার পড়ুন" কার্ড থেকে এলে সংরক্ষিত আয়াতে ঝাঁপ দিন;
+  // প্রশ্ন দেখালে বা প্রথমবার হলে শুরুতে থাকুন (অটো-ঝাঁপ নয়)।
   useEffect(() => {
-    if (!selected || !ayahs) return
-    if (resumeTarget == null) {
-      window.scrollTo({ top: 0 })
+    if (!selected || !ayahs || openHandledRef.current) return
+    openHandledRef.current = true
+    if (resumeMode === 'jump' && resumeTarget != null) {
+      jumpToAyah(resumeTarget)
       return
     }
-    const el = ayahRefs.current[resumeTarget - 1]
-    if (!el) return
-    requestAnimationFrame(() => {
-      el.scrollIntoView({ behavior: 'auto', block: 'start' })
-      window.scrollBy(0, -72)
-      setHighlightAyah(resumeTarget)
-      setShowResumeBanner(true)
-      window.setTimeout(() => setHighlightAyah(null), 2600)
-    })
-  }, [selected, ayahs, resumeTarget])
+    window.scrollTo({ top: 0 })
+    setCurrentAyah(1)
+    // jumpToAyah ইচ্ছাকৃতভাবে deps-এ নেই — openHandledRef একবারই চালাতে দেয়।
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, ayahs, resumeTarget, resumeMode])
 
   if (selected) {
     return (
@@ -466,16 +496,32 @@ export default function QuranPage() {
               এই সূরায় বাংলা উচ্চারণ এখনো নেই — শুধু ছোট সূরাগুলোতে আছে।
             </p>
           )}
-          {showResumeBanner && resumeTarget != null && (
-            <div className="q-resume-banner" role="status">
-              <span>আপনি আয়াত {bn(resumeTarget)} পর্যন্ত পড়েছিলেন</span>
-              <button
-                type="button"
-                className="q-resume-start"
-                onClick={startFromTop}
-              >
-                শুরু থেকে পড়ুন
-              </button>
+          {resumeMode === 'prompt' && resumeTarget != null && (
+            <div
+              className="q-resume-prompt"
+              role="dialog"
+              aria-label="আগের পড়া থেকে শুরু করবেন?"
+            >
+              <p>
+                আগে {bn(resumeTarget)} তম আয়াত পর্যন্ত পড়েছিলেন — ওখান
+                থেকে শুরু করতে চান?
+              </p>
+              <div className="q-resume-prompt-btns">
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={resumeFromPrompt}
+                >
+                  হ্যাঁ, ওখান থেকে
+                </button>
+                <button
+                  type="button"
+                  className="q-resume-start"
+                  onClick={dismissResumePrompt}
+                >
+                  না, শুরু থেকে
+                </button>
+              </div>
             </div>
           )}
           {loading && <p className="muted">সূরা লোড হচ্ছে…</p>}
@@ -510,7 +556,10 @@ export default function QuranPage() {
                     }}
                     className={`q-ayah-card${highlightAyah === i + 1 ? ' q-resumed' : ''}`}
                   >
-                    <span className="q-ayah-num" aria-label={`আয়াত ${i + 1}`}>
+                    <span
+                      className={`q-ayah-num${currentAyah === i + 1 ? ' q-ayah-num-current' : ''}`}
+                      aria-label={`আয়াত ${i + 1}`}
+                    >
                       {bn(i + 1)}
                     </span>
                     {layers.ar && (
@@ -548,7 +597,7 @@ export default function QuranPage() {
           <button
             type="button"
             className="q-resume-card"
-            onClick={() => openSurah(lastRead.surah)}
+            onClick={() => openSurah(lastRead.surah, true)}
             aria-label={`${lastRead.surah.bn} আবার পড়ুন — আয়াত ${lastRead.ayah} থেকে`}
           >
             <span className="q-resume-ic" aria-hidden>
