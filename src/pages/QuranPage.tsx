@@ -174,6 +174,12 @@ export default function QuranPage() {
   const [resumeMode, setResumeMode] = useState<'prompt' | 'jump' | null>(null)
   /** এখন যে আয়াতটি পড়া হচ্ছে (সংখ্যার ব্যাজ মোটা করে দেখানোর জন্য)। */
   const [currentAyah, setCurrentAyah] = useState<number | null>(null)
+  /** তিলাওয়াত — মিশারী আলাফাসী, EveryAyah (Tanzil-এর তিলাওয়াতও এখান থেকে আসে)। */
+  const [playingAyah, setPlayingAyah] = useState<number | null>(null)
+  const [isPlaying, setIsPlaying] = useState(false)
+  const [playMode, setPlayMode] = useState<'all' | 'single' | null>(null)
+  const [audioError, setAudioError] = useState(false)
+  const audioRef = useRef<HTMLAudioElement | null>(null)
   const openHandledRef = useRef(false)
   const [highlightAyah, setHighlightAyah] = useState<number | null>(null)
   const ayahRefs = useRef<(HTMLElement | null)[]>([])
@@ -226,6 +232,7 @@ export default function QuranPage() {
   }
 
   const openSurah = (s: Surah, fromResumeCard = false) => {
+    stopAudio()
     ayahRefs.current = []
     openHandledRef.current = false
     setHighlightAyah(null)
@@ -276,7 +283,95 @@ export default function QuranPage() {
     window.scrollTo({ top: 0 })
   }
 
+  /** তিলাওয়াত — প্রতি আয়াতের অডিও ফাইল (EveryAyah, আলাফাসী ১২৮kbps)। */
+  const audioUrl = (surahNo: number, ayahNo: number) =>
+    `https://everyayah.com/data/Alafasy_128kbps/${String(surahNo).padStart(3, '0')}${String(ayahNo).padStart(3, '0')}.mp3`
+
+  const stopAudio = () => {
+    const a = audioRef.current
+    if (a) {
+      a.pause()
+      a.removeAttribute('src')
+      a.load()
+    }
+    setPlayingAyah(null)
+    setIsPlaying(false)
+    setPlayMode(null)
+  }
+
+  /** একটা আয়াত বাজান; 'all' হলে শেষে পরের আয়াতে চলে যাবে। */
+  const playAyahAudio = (n: number, mode: 'all' | 'single') => {
+    if (!selected || !ayahs) return
+    const a = audioRef.current ?? (audioRef.current = new Audio())
+    a.src = audioUrl(selected.n, n)
+    a.onended = () => {
+      if (mode === 'all' && n < ayahs.length) playAyahAudio(n + 1, 'all')
+      else stopAudio()
+    }
+    a.onerror = () => {
+      setAudioError(true)
+      stopAudio()
+    }
+    setAudioError(false)
+    setPlayingAyah(n)
+    setPlayMode(mode)
+    setIsPlaying(true)
+    setCurrentAyah(n)
+    requestAnimationFrame(() => {
+      ayahRefs.current[n - 1]?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      })
+    })
+    a.play().catch(() => {
+      setAudioError(true)
+      stopAudio()
+    })
+  }
+
+  /** "শুনুন" বোতাম — বাজছে থাকলে বিরতি, বিরতিতে থাকলে একই আয়াত থেকে
+      আবার, আর না বাজলে প্রথম আয়াত থেকে একটানা। */
+  const togglePlayAll = () => {
+    if (isPlaying) {
+      audioRef.current?.pause()
+      setIsPlaying(false)
+      return
+    }
+    if (playingAyah != null && playMode != null && audioRef.current) {
+      audioRef.current
+        .play()
+        .catch(() => {
+          setAudioError(true)
+          stopAudio()
+        })
+      setIsPlaying(true)
+      return
+    }
+    playAyahAudio(1, 'all')
+  }
+
+  /** আয়াতের পাশের "শুনুন" — শুধু ওই আয়াতটাই বাজবে। */
+  const toggleAyahAudio = (n: number) => {
+    if (playingAyah === n) {
+      if (isPlaying) {
+        audioRef.current?.pause()
+        setIsPlaying(false)
+      } else {
+        audioRef.current
+          ?.play()
+          .catch(() => {
+            setAudioError(true)
+            stopAudio()
+          })
+        setIsPlaying(true)
+      }
+      return
+    }
+    playAyahAudio(n, 'single')
+  }
+
   const goBackToList = () => {
+    stopAudio()
     saveCurrentPosition()
     setSelected(null)
     setResumeTarget(null)
@@ -431,6 +526,13 @@ export default function QuranPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, ayahs])
 
+  // সূরা বদলালে বা পাতা ছাড়লে তিলাওয়াত থামে।
+  useEffect(() => {
+    return () => {
+      audioRef.current?.pause()
+    }
+  }, [selected])
+
   // সূরা খুললে: "আবার পড়ুন" কার্ড থেকে এলে সংরক্ষিত আয়াতে ঝাঁপ দিন;
   // প্রশ্ন দেখালে বা প্রথমবার হলে শুরুতে থাকুন (অটো-ঝাঁপ নয়)।
   useEffect(() => {
@@ -517,6 +619,35 @@ export default function QuranPage() {
               এই সূরায় বাংলা উচ্চারণ এখনো নেই — শুধু ছোট সূরাগুলোতে আছে।
             </p>
           )}
+          {ayahs && (
+            <div className="q-audio-bar">
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={togglePlayAll}
+              >
+                {isPlaying
+                  ? 'বিরতি'
+                  : playingAyah != null
+                    ? 'আবার শুনুন'
+                    : 'শুনুন — আলাফাসী'}
+              </button>
+              {playingAyah != null && (
+                <button
+                  type="button"
+                  className="q-resume-start"
+                  onClick={stopAudio}
+                >
+                  থামুন
+                </button>
+              )}
+            </div>
+          )}
+          {audioError && (
+            <p className="q-tr-note">
+              অডিও পাওয়া যায়নি — ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।
+            </p>
+          )}
           {resumeMode === 'prompt' && resumeTarget != null && (
             <div
               className="q-resume-prompt"
@@ -575,14 +706,26 @@ export default function QuranPage() {
                     ref={(el) => {
                       ayahRefs.current[i] = el
                     }}
-                    className={`q-ayah-card${highlightAyah === i + 1 ? ' q-resumed' : ''}`}
+                    className={`q-ayah-card${highlightAyah === i + 1 ? ' q-resumed' : ''}${playingAyah === i + 1 ? ' q-playing' : ''}`}
                   >
-                    <span
-                      className={`q-ayah-num${currentAyah === i + 1 ? ' q-ayah-num-current' : ''}`}
-                      aria-label={`আয়াত ${i + 1}`}
-                    >
-                      {bn(i + 1)}
-                    </span>
+                    <div className="q-ayah-head">
+                      <span
+                        className={`q-ayah-num${currentAyah === i + 1 ? ' q-ayah-num-current' : ''}`}
+                        aria-label={`আয়াত ${i + 1}`}
+                      >
+                        {bn(i + 1)}
+                      </span>
+                      <button
+                        type="button"
+                        className="q-ayah-play"
+                        aria-label={`আয়াত ${i + 1} শুনুন`}
+                        onClick={() => toggleAyahAudio(i + 1)}
+                      >
+                        {playingAyah === i + 1 && isPlaying
+                          ? 'বিরতি'
+                          : 'শুনুন'}
+                      </button>
+                    </div>
                     {layers.ar && (
                       <p className="q-ar" dir="rtl" lang="ar">
                         {a.ar}

@@ -870,3 +870,17 @@ section.stat-grid { padding: 0; border: 0; background: none; box-shadow: none; }
 .q-ayah-card.q-resumed { background: var(--accent-soft); border-color: var(--accent-line); }
 /* এখন যে আয়াতটি পড়া হচ্ছে — তার নম্বর মোটা ও ভরা রঙে। */
 .q-ayah-num-current { font-weight: 800; background: var(--accent); color: var(--on-accent); }
+/* তিলাওয়াত — "শুনুন" বার ও প্রতি আয়াতের শোনার বোতাম; বাজতে থাকা
+   আয়াতের কার্ড হালকা সবুজ থাকে। */
+.q-audio-bar { display: flex; gap: 10px; margin-top: 14px; align-items: center; }
+.q-audio-bar .btn-primary { flex: 1; min-height: 48px; }
+.q-ayah-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.q-ayah-head .q-ayah-num { margin-bottom: 0; }
+.q-ayah-play {
+  min-height: 40px; min-width: 64px; padding: 6px 14px; border-radius: 999px;
+  border: 1px solid var(--border-strong); background: var(--card);
+  color: var(--accent-ink); font-size: 14px; font-weight: 600;
+  font-family: inherit; cursor: pointer;
+}
+.q-ayah-play:active { transform: scale(0.98); }
+.q-ayah-card.q-playing { background: var(--accent-soft); border-color: var(--accent-line); }
