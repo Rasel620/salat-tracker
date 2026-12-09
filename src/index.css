@@ -89,7 +89,12 @@ button, a, input, select, textarea, label, [role="button"] { touch-action: manip
 .sheet, .drawer, .cal-wrap { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 body {
   margin: 0;
-  font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Noto সবার আগে — Hind Siliguri-র ৫০০/৬০০ ওজনে বাংলা '১' ভাঙা
+     (আগে শুধু .bn-num তালিকার জায়গাগুলো বাঁচত, জামাতের "ওয়াক্ত
+     ০৫:১১ AM"-এর মতো বাদ-পড়া জায়গায় ১ নষ্ট হয়ে দেখাত)। Noto-কে
+     মূল ফন্ট করায় এখন সব জায়গার সংখ্যাই ঠিক দেখাবে, নতুন জায়গায়
+     আর আলাদা করে মনে রাখতে হবে না। */
+  font-family: "Noto Sans Bengali", "Hind Siliguri", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 16px;
   line-height: 1.7;
   background: var(--bg);
@@ -120,8 +125,9 @@ button, a, input, select, textarea, .amol-item, .dua-head {
 .bn-num,
 strong, b,
 .daily-badge, .daily-source, .lantern-title,
-.date-line-hijri, .sky-next-time, .sky-pill,
+.date-line-bn, .date-line-hijri, .sky-next-time, .sky-pill,
 .prayer-waqt, .prayer-jamaat, .day-progress-text, .tp-select, .qibla-deg,
+.jamaat-waqt, .q-ayah-num,
 .zikir-count-big, .zikir-count,
 .score-num, .stat-num, .bar-label, .per-num, .streak-line,
 .qaza-total-num, .qaza-remain, .ramadan-time, .ramadan-count,
