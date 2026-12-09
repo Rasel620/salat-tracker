@@ -83,7 +83,6 @@ export default function HamburgerMenu({ open, page, tab, activeProfileName, onCl
             </div>
           ))}
         </nav>
-        <p className="drawer-foot">সব তথ্য শুধু আপনার ডিভাইসেই থাকে — কোনো account লাগে না</p>
       </aside>
     </div>
   )

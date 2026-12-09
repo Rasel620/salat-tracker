@@ -31,15 +31,6 @@ export default function JamaatPage({ jamaat, maghribAuto, waqt, onChange, onRese
         activeProfileId={activeProfileId}
         onSwitchProfile={onSwitchProfile}
       />
-      <section className="card">
-        <h2>জামাতের সময় কীভাবে কাজ করে</h2>
-        <p className="muted">
-          প্রতিটি নামাজের জামাতের সময় আপনার মসজিদের সময় অনুযায়ী বসান — মাগরিব
-          নিজে থেকে ওয়াক্ত শুরুর ৫ মিনিট পর ধরা হয়, চাইলে সেটাও বদলাতে পারবেন।
-          একাধিক মসজিদ থাকলে উপরে প্রোফাইল বদলে নিন; প্রতিটি প্রোফাইলের আলাদা
-          জামাতের সময় সংরক্ষিত থাকে।
-        </p>
-      </section>
     </div>
   )
 }

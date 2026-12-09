@@ -34,13 +34,6 @@ export default function FeaturesPage({ onNavigate }: Props) {
           </div>
         </section>
       ))}
-      <section className="card">
-        <h2>নিচের ট্যাব</h2>
-        <p className="muted">
-          নামাজ, আমল, পরিসংখ্যান ও দোয়া — প্রতিদিনের চারটি কাজ নিচের ট্যাব
-          থেকেই খুলবে। দোয়া লাইব্রেরি উপরের জ্ঞান অংশেও আছে।
-        </p>
-      </section>
     </div>
   )
 }

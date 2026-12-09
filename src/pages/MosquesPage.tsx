@@ -133,7 +133,7 @@ export default function MosquesPage({ location }: Props) {
       <section className="card">
         <h2 className="h2-icon"><Icon name="location-pin" size={20} /> কাছের মসজিদ</h2>
         <p className="muted">
-          আপনার অবস্থান থেকে প্রায় ৩ কিমির মধ্যে থাকা মসজিদ (OpenStreetMap-এর তথ্য অনুযায়ী)।
+          আপনার অবস্থান থেকে প্রায় ৩ কিমির মধ্যে থাকা মসজিদ।
         </p>
         {!coords ? (
           <>
@@ -153,8 +153,7 @@ export default function MosquesPage({ location }: Props) {
         {loading && <p className="muted">মসজিদ খুঁজছি…</p>}
         {!loading && searched && !error && results.length === 0 && (
           <p className="gentle">
-            ৩ কিমির মধ্যে কোনো মসজিদ পাওয়া যায়নি। OpenStreetMap-এ সব মসজিদের তথ্য নাও থাকতে
-            পারে — এলাকার পরিচিত মসজিদটি map-এ যোগ করলে সবাই উপকৃত হবে।
+            ৩ কিমির মধ্যে কোনো মসজিদ পাওয়া যায়নি।
           </p>
         )}
         <div className="mosque-list">
@@ -175,12 +174,6 @@ export default function MosquesPage({ location }: Props) {
             </div>
           ))}
         </div>
-        {coords && results.length > 0 && (
-          <p className="muted">তালিকাটি সবচেয়ে কাছের মসজিদ থেকে সাজানো।</p>
-        )}
-        {!coords && !error && (
-          <p className="muted">টিপস: লোকেশন হিসেবে GPS বা বড় শহর বেছে নিলে এই তালিকা নিজে থেকেই আসে ({toBanglaDigits('3')} কিমি ব্যাসার্ধে)।</p>
-        )}
       </section>
     </div>
   )

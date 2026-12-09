@@ -207,9 +207,6 @@ export default function HijriCalendarPage() {
             <p className="muted" style={{ margin: '4px 0 0' }}>{d.desc}</p>
           </div>
         ))}
-        <p className="muted">
-          "আসছে" চিহ্নটি আনুমানিক — চাঁদ দেখা অনুযায়ী তারিখ এক দিন বদলাতে পারে।
-        </p>
       </section>
     </div>
   )

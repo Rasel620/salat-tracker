@@ -170,7 +170,7 @@ export default function AmolTab({ log, onChange }: Props) {
 
       <section className="card">
         <h2>জিকির কাউন্টার</h2>
-        <p className="muted">বড় বৃত্তে ট্যাপ করুন — লক্ষ্য পূরণ হলে count আর বাড়বে না, আবার শুরু করতে রিসেট করুন।</p>
+        <p className="muted">বড় বৃত্তে ট্যাপ করুন।</p>
         <div className="zikir-picker">
           {ZIKIRS.map((x) => (
             <button key={x.id} type="button" className={`zikir-pick ${x.id === activeZikir ? 'active' : ''}`} onClick={() => setActiveZikir(x.id)}>

@@ -112,7 +112,7 @@ export default function QuizPage() {
               <Icon name="sparkles" size={20} /> ইসলামি কুইজ
             </h2>
             <p className="muted" style={{ margin: '8px 0 0' }}>
-              একটি রাউন্ডে ১০টি প্রশ্ন থাকবে। সঠিক উত্তরে ১ নম্বর করে পাবেন, আর প্রতিটি উত্তরের ব্যাখ্যাও শিখতে পারবেন।
+              এক রাউন্ডে ১০টি প্রশ্ন — প্রতিটি উত্তরের ব্যাখ্যাও শিখতে পারবেন।
             </p>
             <div className="cat-chips" role="group" aria-label="বিষয় বাছুন">
               {[ALL, ...QUIZ_CATEGORIES].map((c) => (

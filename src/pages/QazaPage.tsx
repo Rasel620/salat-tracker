@@ -143,15 +143,12 @@ export default function QazaPage() {
           ।
         </p>
         <p className="muted">
-          মনে রাখবেন: যেসব দিনে অ্যাপ খোলাই হয়নি, সেগুলো এই হিসাবে নেই — আগের জীবনের কাজা
-          ওপরে নিজে লিখে যোগ করুন।
+          যেসব দিন অ্যাপ খোলা হয়নি, সেগুলো এই হিসাবে নেই — আগের জীবনের কাজা
+          ওপরে নিজে যোগ করুন।
         </p>
         <button type="button" className="btn-primary" disabled={suggestion.total === 0} onClick={acceptSuggestion}>
           এই হিসাব মোট কাজায় বসান
         </button>
-        <p className="muted" style={{ marginTop: 8 }}>
-          বসালে প্রতিটি নামাজে বড় সংখ্যাটাই থাকবে — কমবে না, তাই দুবার চাপলেও হিসাব দ্বিগুণ হবে না।
-        </p>
       </section>
 
       <section className="card">

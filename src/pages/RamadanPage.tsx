@@ -114,7 +114,7 @@ export default function RamadanPage({ times }: Props) {
             <p className="muted">সেহরি শেষ = ইমসাকের সময় (এর পর আর খাওয়া যায় না)। ইফতার = মাগরিবের ওয়াক্ত।</p>
           </>
         ) : (
-          <p className="muted">সময় আনছি… ইন্টারনেট সংযোগ লাগতে পারে।</p>
+          <p className="muted">সময় আনছি…</p>
         )}
       </section>
 

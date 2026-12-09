@@ -50,9 +50,8 @@ export default function BackupRestore() {
     <section className="card">
       <h2 className="h2-icon"><Icon name="save" size={20} /> ব্যাকআপ ও রিস্টোর</h2>
       <p className="muted">
-        সব তথ্য (নামাজের হিসাব, জামাতের সময়, প্রোফাইল, কাজা, সেটিংস) একটি JSON
-        ফাইলে নামিয়ে রাখুন। ফোন বদলালে বা ব্রাউজারের তথ্য মুছে গেলে ওই ফাইল
-        দিয়েই সব ফিরিয়ে আনতে পারবেন।
+        সব তথ্য একটি ফাইলে নামিয়ে রাখুন — ফোন বদলালে ওই ফাইল দিয়েই সব ফিরিয়ে
+        আনতে পারবেন।
       </p>
       {lastBackup && (
         <p className="muted">সর্বশেষ ব্যাকআপ: {banglaDate(new Date(lastBackup))}</p>

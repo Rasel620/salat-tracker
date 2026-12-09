@@ -211,7 +211,6 @@ export default function CalendarPage({ location }: Props) {
                 CSV ডাউনলোড
               </button>
             </div>
-            <p className="muted">ছবিটি পরিবার বা মসজিদের গ্রুপে share করতে পারবেন। সময় Karachi পদ্ধতি ও হানাফি আসর অনুযায়ী।</p>
           </>
         )}
       </section>

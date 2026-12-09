@@ -55,16 +55,6 @@ export default function SettingsPage({
       </section>
 
       <BackupRestore />
-
-      <section className="card">
-        <h2>সম্পর্কিত</h2>
-        <p className="muted">
-          সালাত ট্র্যাকার — দৈনন্দিন নামাজের হিসাব রাখার সহজ অ্যাপ। নামাজের সময়
-          Aladhan API থেকে আসে (Karachi পদ্ধতি, হানাফি আসর — বাংলাদেশের মসজিদের
-          সময়সূচির সঙ্গে মিলিয়ে)। সব ব্যক্তিগত তথ্য শুধু আপনার ডিভাইসেই থাকে,
-          কোথাও পাঠানো হয় না। কোনো বিজ্ঞাপন নেই।
-        </p>
-      </section>
     </div>
   )
 }

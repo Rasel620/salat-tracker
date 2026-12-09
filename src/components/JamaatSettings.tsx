@@ -56,8 +56,7 @@ export default function JamaatSettings({
         </div>
       )}
       <p className="muted">
-        জামাতের সময় আপনার মসজিদ অনুযায়ী বদলান — একবার সেট করলে প্রতিদিন একই
-        থাকবে। মাগরিব ডিফল্টভাবে ওয়াক্ত শুরুর ৫ মিনিট পর।
+        আপনার মসজিদ অনুযায়ী জামাতের সময় বদলান।
       </p>
       <div className="jamaat-list">
         {PRAYERS.map((p) => (

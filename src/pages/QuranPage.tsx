@@ -97,7 +97,6 @@ export default function QuranPage() {
   const [loadError, setLoadError] = useState(false)
   const [reloadTick, setReloadTick] = useState(0)
   const [layers, setLayers] = useState<LayerPrefs>(loadLayers)
-  const [isOfflineFallback, setIsOfflineFallback] = useState(false)
 
   const toggleLayer = (key: keyof LayerPrefs) => {
     setLayers((prev) => {
@@ -145,7 +144,6 @@ export default function QuranPage() {
     let cancelled = false
     setAyahs(null)
     setLoadError(false)
-    setIsOfflineFallback(false)
     const cached = (() => {
       try {
         const raw = localStorage.getItem(CACHE_KEY(selected.n))
@@ -199,7 +197,6 @@ export default function QuranPage() {
         if (cancelled) return
         if (fallback) {
           setAyahs(fallback)
-          setIsOfflineFallback(true)
         } else {
           setLoadError(true)
         }
@@ -290,15 +287,8 @@ export default function QuranPage() {
                   {layers.bn && <p className="q-bn">{a.bn}</p>}
                 </article>
               ))}
-              {isOfflineFallback && (
-                <p className="muted" style={{ fontSize: 13 }}>
-                  অফলাইন পাঠ দেখানো হচ্ছে — ইন্টারনেট পেলে সর্বশেষ পাঠ লোড
-                  হবে।
-                </p>
-              )}
               <p className="q-credit">
-                আরবি: Tanzil.net (Uthmani) via AlQuran Cloud · অনুবাদ:
-                মুহিউদ্দিন খান · উচ্চারণ লাতিন অক্ষরে (AlQuran Cloud)।
+                আরবি: Tanzil.net · অনুবাদ: মুহিউদ্দিন খান
               </p>
             </div>
           )}
@@ -312,8 +302,7 @@ export default function QuranPage() {
       <section className="card">
         <h2 className="h2-icon"><Icon name="book-open" size={20} /> কুরআন (১১৪টি সূরা)</h2>
         <p className="muted" style={{ margin: '4px 0 0' }}>
-          সূরা খুঁজে পড়ুন — আরবি, উচ্চারণ ও বাংলা অনুবাদসহ। বুকমার্ক করা সূরা
-          পরে দ্রুত খুঁজে পাবেন।
+          সূরা খুঁজে পড়ুন — আরবি, উচ্চারণ ও বাংলা অনুবাদসহ।
         </p>
         <div className="dua-search">
           <span className="search-ic" aria-hidden>

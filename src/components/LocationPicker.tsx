@@ -68,7 +68,6 @@ export default function LocationPicker({ current, onSave, onClose }: Props) {
     <div className="sheet-backdrop" onClick={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
         <h2>লোকেশন বদলান</h2>
-        <p className="muted">আপনার লোকেশন অনুযায়ী নামাজের সময় দেখানো হবে।</p>
         <button className="btn-primary" type="button" onClick={useGps} disabled={busy}>
           {busy
             ? <span className="spinner" aria-hidden="true" />

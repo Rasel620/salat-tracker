@@ -133,8 +133,7 @@ export default function FridayPage({ times }: Props) {
       <section className="card">
         <h2 className="h2-icon"><Icon name="tasbih" size={20} /> দরুদ কাউন্টার</h2>
         <p className="muted">
-          জুমার দিনে বেশি বেশি দরুদ পড়া সুন্নত। বড় বৃত্তে ট্যাপ করুন — লক্ষ্য {bn(DUROOD_TARGET)} বার,
-          পূরণ হলে count আর বাড়বে না।
+          জুমার দিনে বেশি বেশি দরুদ পড়া সুন্নত। বড় বৃত্তে ট্যাপ করুন।
         </p>
         <div className="zikir-circle-wrap">
           <button

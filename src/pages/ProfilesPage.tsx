@@ -51,8 +51,7 @@ export default function ProfilesPage({
       <section className="card">
         <h2 className="h2-icon"><Icon name="mosque" size={20} /> আমার মসজিদসমূহ</h2>
         <p className="muted">
-          প্রতিটি মসজিদের জামাতের সময় আলাদা করে রাখুন — বাসা বদলালে বা অফিসের মসজিদে
-          গেলে এক ট্যাপে প্রোফাইল বদলালেই সঠিক সময় চালু হবে।
+          প্রতিটি মসজিদের জামাতের সময় আলাদা করে রাখুন।
         </p>
         <div className="profile-list">
           {state.list.map((p) => {
@@ -93,9 +92,6 @@ export default function ProfilesPage({
             যোগ করুন
           </button>
         </div>
-        <p className="muted" style={{ marginTop: 8 }}>
-          নতুন প্রোফাইলে বর্তমান সক্রিয় প্রোফাইলের সময়গুলো কপি হয়ে আসবে — তারপর নিচে বদলে নিন।
-        </p>
       </section>
 
       <section className="card">
@@ -139,6 +135,7 @@ export default function ProfilesPage({
         title={`জামাতের সময় · ${selected.name}`}
         jamaat={selected.times}
         maghribAuto={maghribAuto}
+        waqt={times}
         onChange={(key, value) => onChangeTimes(selected.id, key, value)}
         onReset={() => onResetTimes(selected.id)}
       />

@@ -354,7 +354,6 @@ export default function App() {
                     রাতের শেষ তৃতীয়াংশ শুরু {lastThird ? formatTime12(lastThird) : '…'} — এই সময়ে
                     তাহাজ্জুদ পড়া সবচেয়ে ফজিলতপূর্ণ।
                   </p>
-                  <p className="muted toggle-hint">পড়ে থাকলে বোতামে ট্যাপ করুন</p>
                   <div className="toggle-row">
                     <button type="button" className={`toggle-btn ${today.tahajjud ? 'on' : ''}`} aria-pressed={today.tahajjud} onClick={() => changeLog({ ...today, tahajjud: !today.tahajjud })}>
                       {today.tahajjud ? (
@@ -451,8 +450,6 @@ export default function App() {
           />
         )}
 
-        <GeoDivider />
-        <p className="footer">নামাজের সময়: Aladhan API · কোনো বিজ্ঞাপন নেই, তথ্য শুধু আপনার ডিভাইসেই থাকে</p>
       </main>
 
       <BottomNav tab={tab} onChange={changeTab} />
