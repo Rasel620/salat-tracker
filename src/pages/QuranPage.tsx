@@ -155,6 +155,9 @@ export default function QuranPage() {
   const [onlyBookmarks, setOnlyBookmarks] = useState(false)
   const [bookmarks, setBookmarks] = useState<number[]>(loadBookmarks)
   const [selected, setSelected] = useState<Surah | null>(null)
+  /** খোলা সূরার আগের/পরের সূরা (১ নম্বরে আগেরটা নেই, ১১৪ নম্বরে পরেরটা নেই)। */
+  const prevSurah = selected ? SURAHS.find((x) => x.n === selected.n - 1) ?? null : null
+  const nextSurah = selected ? SURAHS.find((x) => x.n === selected.n + 1) ?? null : null
   const [ayahs, setAyahs] = useState<AyahText[] | null>(null)
   const [loading, setLoading] = useState(false)
   const [loadError, setLoadError] = useState(false)
@@ -761,10 +764,38 @@ export default function QuranPage() {
               <p className="q-credit">
                 আরবি: Tanzil.net · অনুবাদ: মুহিউদ্দিন খান
               </p>
+              <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
+                <button
+                  type="button"
+                  className="btn-mini"
+                  style={{ flex: 1, minHeight: 52, opacity: prevSurah ? 1 : 0.45 }}
+                  disabled={!prevSurah}
+                  onClick={() => prevSurah && openSurah(prevSurah)}
+                  aria-label={prevSurah ? `আগের সূরা: ${prevSurah.bn}` : 'আগের সূরা নেই'}
+                >
+                  <Icon name="arrow-left" size={16} /> আগের সূরা
+                  {prevSurah && (
+                    <span style={{ display: 'block', fontSize: 12, opacity: 0.75 }}>{prevSurah.bn}</span>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  className="btn-mini"
+                  style={{ flex: 1, minHeight: 52, opacity: nextSurah ? 1 : 0.45 }}
+                  disabled={!nextSurah}
+                  onClick={() => nextSurah && openSurah(nextSurah)}
+                  aria-label={nextSurah ? `পরের সূরা: ${nextSurah.bn}` : 'পরের সূরা নেই'}
+                >
+                  পরের সূরা <Icon name="arrow-right" size={16} />
+                  {nextSurah && (
+                    <span style={{ display: 'block', fontSize: 12, opacity: 0.75 }}>{nextSurah.bn}</span>
+                  )}
+                </button>
+              </div>
               <button
                 type="button"
                 className="btn-mini"
-                style={{ minHeight: 48, width: '100%', marginTop: 16 }}
+                style={{ minHeight: 48, width: '100%', marginTop: 8 }}
                 onClick={goBackToList}
               >
                 <Icon name="arrow-left" size={16} /> সব সূরায় ফিরুন
