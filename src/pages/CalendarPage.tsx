@@ -63,7 +63,7 @@ function downloadPng(rows: CalendarDay[], title: string, subtitle: string) {
   ctx.font = '600 40px "Noto Sans Bengali", "Hind Siliguri", sans-serif'
   ctx.textAlign = 'center'
   ctx.fillText(title, W / 2, 52)
-  ctx.font = '26px "Hind Siliguri", "Noto Sans Bengali", sans-serif'
+  ctx.font = '26px "Noto Sans Bengali", "Hind Siliguri", sans-serif'
   ctx.fillStyle = '#e0aa3e'
   ctx.fillText(subtitle, W / 2, 92)
 
@@ -72,7 +72,7 @@ function downloadPng(rows: CalendarDay[], title: string, subtitle: string) {
   ctx.fillStyle = '#edf0ea'
   ctx.fillRect(0, titleH, W, headH)
   ctx.fillStyle = '#07573c'
-  ctx.font = '600 26px "Hind Siliguri", "Noto Sans Bengali", sans-serif'
+  ctx.font = '600 26px "Noto Sans Bengali", "Hind Siliguri", sans-serif'
   headers.forEach((h, i) => {
     ctx.textAlign = i === 0 ? 'left' : 'center'
     ctx.fillText(h, i === 0 ? colX[0] : colX[i], titleH + 38)
@@ -203,7 +203,7 @@ export default function CalendarPage({ location }: Props) {
               <button
                 type="button"
                 className="btn-primary"
-                onClick={() => downloadPng(rows, `নামাজের সময়সূচি — ${monthLabel}`, `${location.label} · Karachi পদ্ধতি, হানাফি আসর`)}
+                onClick={() => downloadPng(rows, `নামাজের সময়সূচি — ${monthLabel}`, `${location.label} · করাচি পদ্ধতি, হানাফি আসর`)}
               >
                 <Icon name="image" size={18} /> ছবি (PNG) ডাউনলোড
               </button>

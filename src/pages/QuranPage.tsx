@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { SURAHS } from '../lib/quranData'
 import type { Surah } from '../lib/quranData'
-import { FALLBACK_AYAH } from '../lib/quranFallback'
+import { FALLBACK_AYAH, stripBismillahPrefix } from '../lib/quranFallback'
 import type { FallbackAyah } from '../lib/quranFallback'
 import { BN_TRANSLIT, hasBnTranslit } from '../lib/quranTranslitBn'
 import { toBanglaDigits } from '../lib/storage'
@@ -128,6 +128,11 @@ function isAyahTextArray(v: unknown): v is AyahText[] {
 
 /** Tanzil Uthmani text-এর প্রথম আয়াতে থাকা BOM চিহ্ন সরানো (পাঠ বদলানো নয়)। */
 const cleanAr = (t: string) => t.replace(/^\uFEFF/, '')
+
+/** play() থামানো/বদলানো হলে AbortError দিয়ে reject হয় — সেটা ফাইল
+ *  না-পাওয়া নয়, তাই ভুল অডিও-এরর দেখানো যাবে না। */
+const isAbortError = (e: unknown) =>
+  e instanceof DOMException && e.name === 'AbortError'
 
 interface EditionsResponse {
   data?: {
@@ -274,9 +279,18 @@ export default function QuranPage() {
     jumpToAyah(resumeTarget)
   }
 
-  /** প্রশ্নের উত্তর "না" — প্রশ্ন সরিয়ে শুরু থেকেই থাকুন। সংরক্ষিত
-      অবস্থান মুছি না — পরের বার খুললে আবার জিজ্ঞেস করবে। */
+  /** প্রশ্নের উত্তর "না" — সংরক্ষিত অবস্থানটাই মুছে ফেলি, যাতে পরের
+      বার খুললে আবার এই প্রশ্ন না আসে; শুরু থেকেই থাকুন। */
   const dismissResumePrompt = () => {
+    if (!selected) return
+    const n = selected.n
+    setProgress((prev) => {
+      if (!(n in prev)) return prev
+      const next = { ...prev }
+      delete next[n]
+      persistProgress(next)
+      return next
+    })
     setResumeMode(null)
     setResumeTarget(null)
     setCurrentAyah(1)
@@ -323,7 +337,8 @@ export default function QuranPage() {
         block: 'center',
       })
     })
-    a.play().catch(() => {
+    a.play().catch((e) => {
+      if (isAbortError(e)) return
       setAudioError(true)
       stopAudio()
     })
@@ -340,7 +355,8 @@ export default function QuranPage() {
     if (playingAyah != null && playMode != null && audioRef.current) {
       audioRef.current
         .play()
-        .catch(() => {
+        .catch((e) => {
+          if (isAbortError(e)) return
           setAudioError(true)
           stopAudio()
         })
@@ -359,7 +375,8 @@ export default function QuranPage() {
       } else {
         audioRef.current
           ?.play()
-          .catch(() => {
+          .catch((e) => {
+            if (isAbortError(e)) return
             setAudioError(true)
             stopAudio()
           })
@@ -447,6 +464,7 @@ export default function QuranPage() {
     })()
     if (cached) {
       setAyahs(cached)
+      setLoading(false)
       return
     }
     const fallback: FallbackAyah[] | undefined = FALLBACK_AYAH[selected.n]
@@ -728,7 +746,7 @@ export default function QuranPage() {
                     </div>
                     {layers.ar && (
                       <p className="q-ar" dir="rtl" lang="ar">
-                        {a.ar}
+                        {i === 0 ? stripBismillahPrefix(a.ar, selected.n) : a.ar}
                       </p>
                     )}
                     {layers.tr && trText && (

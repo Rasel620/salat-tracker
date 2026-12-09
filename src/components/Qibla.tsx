@@ -68,6 +68,12 @@ export default function Qibla({ location, openByDefault = false }: Props) {
     }
   }
 
+  /** iOS Safari-তেই শুধু কম্পাসের অনুমতি চাইতে হয় — Android-এ সেন্সর
+   *  নিজে থেকেই চলে, ডেস্কটপে সেন্সরই নেই। অনুমতি চাওয়ার ব্যবস্থা না
+   *  থাকলে বোতাম দেখিয়ে লাভ নেই — সেখানে শান্ত নির্দেশনা দেখাই। */
+  const canRequestPermission =
+    typeof (DeviceOrientationEvent as unknown as { requestPermission?: unknown }).requestPermission === 'function'
+
   const dial = (
     <div className="qibla-dial">
       <svg width="180" height="180" viewBox="0 0 180 180" role="img" aria-label={`কিবলার দিক ${bearing} ডিগ্রি`}>
@@ -103,8 +109,13 @@ export default function Qibla({ location, openByDefault = false }: Props) {
       ) : (
         <div className="muted" style={{ textAlign: 'center' }}>
           ফোনটি সমতলে রেখে ৮ আকৃতিতে একবার ঘোরান — কম্পাস ক্যালিব্রেট হবে।
-          {supported === false && (
+          {supported === false && canRequestPermission && (
             <button type="button" className="link-btn" onClick={requestPermission}>কম্পাস চালু করুন</button>
+          )}
+          {supported === false && !canRequestPermission && (
+            <div style={{ marginTop: 6 }}>
+              ফোনটি একটু নাড়িয়ে দেখুন — কম্পাস চালু হলে সোনালি সূচক ঘুরবে।
+            </div>
           )}
         </div>
       )}

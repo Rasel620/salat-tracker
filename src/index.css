@@ -698,7 +698,7 @@ section.stat-grid { padding: 0; border: 0; background: none; box-shadow: none; }
 .fast-cell.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .fast-cell.sel { outline: 2px solid var(--text-2); outline-offset: 1px; }
 .fast-cell:disabled { opacity: 0.35; }
-.fast-check { position: absolute; top: 2px; right: 5px; font-size: 11px; }
+.fast-check { position: absolute; top: 2px; right: 5px; font-size: 12px; }
 .fast-editor { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 16px; display: flex; flex-direction: column; gap: 12px; }
 .fast-editor-date { font-weight: 600; font-size: 16px; color: var(--accent-ink); }
 .tarabi-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
@@ -720,9 +720,9 @@ section.stat-grid { padding: 0; border: 0; background: none; box-shadow: none; }
 .cal-table th { background: var(--card-2); color: var(--text-2); padding: 8px 2px; font-size: 13px; font-weight: 600; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }
 .cal-table td { padding: 8px 2px; text-align: center; border-bottom: 1px solid var(--border); white-space: nowrap; }
 .cal-table .cal-date { font-weight: 600; color: var(--text); }
-.cal-table .cal-date small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+.cal-table .cal-date small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
 .cal-table tr.today-row td { background: var(--accent-soft); }
-.t12 small { font-size: 11px; color: var(--muted); font-weight: 500; }
+.t12 small { font-size: 12px; color: var(--muted); font-weight: 500; }
 .cal-actions { display: flex; flex-direction: column; margin-top: 12px; }
 
 /* Nearby mosques */

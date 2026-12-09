@@ -19,10 +19,18 @@ function audioUrls(a: NamazDuaAudio): string[] {
   return urls
 }
 
-/** দোয়ার সব লাইনের অডিও একটানা তালিকায় — প্রতিটা এন্ট্রি কোন লাইনের। */
+/** play() থামানো/বদলানো হলে AbortError দিয়ে reject হয় — সেটা ফাইল
+ *  না-পাওয়া নয়, তাই ভুল অডিও-এরর দেখানো যাবে না। */
+const isAbortError = (e: unknown) =>
+  e instanceof DOMException && e.name === 'AbortError'
+
+/** দোয়ার সব লাইনের অডিও একটানা তালিকায় — প্রতিটা এন্ট্রি কোন লাইনের।
+ *  বিকল্প রূপ (alt) সারিতে যায় না — সেটা লম্বা রূপের বদলে পড়া হয়,
+ *  তার পরে নয়; তার নিজের ছোট শুনুন বোতাম আছে। */
 function itemQueue(d: NamazDua): { url: string; line: number }[] {
   const q: { url: string; line: number }[] = []
   d.lines.forEach((l, i) => {
+    if (l.alt) return
     for (const url of audioUrls(l.audio)) q.push({ url, line: i })
   })
   return q
@@ -80,7 +88,8 @@ export default function NamazDuasPage() {
     setPlaying({ itemId: entry.itemId, line: entry.line })
     setPaused(false)
     setAudioError(false)
-    a.play().catch(() => {
+    a.play().catch((e) => {
+      if (isAbortError(e)) return
       setAudioError(true)
       stopAudio()
     })
@@ -90,6 +99,18 @@ export default function NamazDuasPage() {
   const playItem = (d: NamazDua) => {
     stopAudio()
     queueRef.current = itemQueue(d).map((e) => ({ ...e, itemId: d.id }))
+    if (queueRef.current.length === 0) return
+    playAt(0)
+  }
+
+  /** একটাই লাইন শোনা — বিকল্প রূপের (যেমন জলসার সংক্ষিপ্ত রূপ) নিজের বোতামের জন্য। */
+  const playLine = (d: NamazDua, lineIdx: number) => {
+    stopAudio()
+    queueRef.current = audioUrls(d.lines[lineIdx].audio).map((url) => ({
+      url,
+      line: lineIdx,
+      itemId: d.id,
+    }))
     if (queueRef.current.length === 0) return
     playAt(0)
   }
@@ -114,7 +135,8 @@ export default function NamazDuasPage() {
     const a = audioRef.current
     if (!a || !playing) return
     if (paused) {
-      a.play().catch(() => {
+      a.play().catch((e) => {
+        if (isAbortError(e)) return
         setAudioError(true)
         stopAudio()
       })
@@ -207,7 +229,28 @@ export default function NamazDuasPage() {
                   key={i}
                   className={`nd-line ${playing?.itemId === d.id && playing?.line === i ? 'nd-line-playing' : ''}`}
                 >
-                  {line.label && <p className="nd-line-label">{line.label}</p>}
+                  {line.label && (
+                    <p className="nd-line-label">
+                      {line.label}
+                      {line.alt && line.audio && (
+                        <button
+                          type="button"
+                          className="btn-ghost"
+                          style={{ width: 'auto', minHeight: 36, marginLeft: 8, padding: '4px 12px' }}
+                          onClick={() => {
+                            if (playing?.itemId === d.id && playing?.line === i) togglePause()
+                            else playLine(d, i)
+                          }}
+                        >
+                          {playing?.itemId === d.id && playing?.line === i
+                            ? paused
+                              ? 'আবার শুনুন'
+                              : 'বিরতি'
+                            : 'শুনুন'}
+                        </button>
+                      )}
+                    </p>
+                  )}
                   {showAr && (
                     <p className="q-ar" dir="rtl" lang="ar">
                       {line.arabic}
@@ -233,7 +276,7 @@ export default function NamazDuasPage() {
                       else playItem(d)
                     }}
                   >
-                    {isItemPlaying(d) ? (paused ? 'আবার শুনুন' : 'বিরতি') : 'শুনুন'}
+                    {isItemPlaying(d) ? (paused ? 'আবার শুনুন' : 'বিরতি') : (d.playLabel ?? 'শুনুন')}
                   </button>
                 )}
               </div>

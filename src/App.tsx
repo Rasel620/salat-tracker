@@ -391,7 +391,7 @@ export default function App() {
                   {today.tahajjud && (
                     <label className="field">
                       তাহাজ্জুদের রাকাত
-                      <input type="number" min={0} max={12} value={today.tahajjudRakat} onChange={(e) => changeLog({ ...today, tahajjudRakat: Math.min(12, Math.max(0, Number(e.target.value) || 0)) })} />
+                      <input type="number" min={0} max={12} value={today.tahajjudRakat ?? 0} onChange={(e) => changeLog({ ...today, tahajjudRakat: Math.min(12, Math.max(0, Number(e.target.value) || 0)) })} />
                     </label>
                   )}
                 </section>

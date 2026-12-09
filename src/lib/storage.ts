@@ -1,5 +1,6 @@
 import type { DayLog, JamaatTimes, LocationSetting, MosqueProfile, PrayerKey, PrayerStatus, PrayerTimes } from './types'
 import { DEFAULT_JAMAAT_TIMES, PRAYERS, ZIKIRS } from './types'
+import { HIJRI_MONTHS_BN, hijriParts } from './islamicDates'
 
 const PREFIX = 'salat-tracker-'
 
@@ -61,15 +62,29 @@ export function clampZikir(zikir: Record<string, number>): Record<string, number
   return out
 }
 
+/** পুরনো বিল্ডের লগে কোনো ঘর না থাকলে (যেমন `amol`) ডিফল্ট দিয়ে
+ *  পূরণ করে নিই — নইলে পুরনো ডেটা খুললেই ট্যাব সাদা হয়ে যেত। */
+function healDay(date: string, log: DayLog): DayLog {
+  const base = emptyDay(date)
+  return {
+    ...base,
+    ...log,
+    date,
+    prayers: { ...base.prayers, ...(log.prayers ?? {}) },
+    amol: { ...(log.amol ?? {}) },
+    zikir: clampZikir(log.zikir ?? {}),
+  }
+}
+
 export function getDay(date: string): DayLog {
   const all = read<Record<string, DayLog>>('days', {})
-  const log = all[date] ?? emptyDay(date)
-  return { ...log, zikir: clampZikir(log.zikir ?? {}) }
+  const log = all[date]
+  return log ? healDay(date, log) : emptyDay(date)
 }
 
 export function saveDay(log: DayLog): void {
   const all = read<Record<string, DayLog>>('days', {})
-  all[log.date] = { ...log, zikir: clampZikir(log.zikir ?? {}) }
+  all[log.date] = healDay(log.date, log)
   write('days', all)
 }
 
@@ -77,7 +92,7 @@ export function getAllDays(): Record<string, DayLog> {
   const all = read<Record<string, DayLog>>('days', {})
   const out: Record<string, DayLog> = {}
   for (const [date, log] of Object.entries(all)) {
-    out[date] = { ...log, zikir: clampZikir(log.zikir ?? {}) }
+    out[date] = healDay(date, log)
   }
   return out
 }
@@ -162,6 +177,18 @@ export function getCachedTimes(locKey: string): CachedTimes | null {
   if (typeof stored.savedAt !== 'number' || Date.now() - stored.savedAt > 7 * 24 * 3600 * 1000) return null
   const times = validPrayerTimes(stored.times)
   if (!times) return null
+  // ক্যাশ আজকের না হলে (কয়েক দিনের পুরনো) নামাজের সময়টুকু তবু প্রথম
+  // দেখায় কাজে লাগে, কিন্তু হিজরি তারিখটা পুরনো হতো — তাই আজকের
+  // হিজরি তারিখটা ডিভাইসের ক্যালেন্ডার থেকেই হিসাব করে বসিয়ে নিই,
+  // নতুন fetch আসা পর্যন্ত। সময়ের ক্যাশ-ফার্স্ট আচরণ বদলায় না।
+  if (typeof stored.date !== 'string' || stored.date !== dateKey()) {
+    const hp = hijriParts(new Date())
+    if (hp) {
+      times.hijriMonth = hp.month
+      times.hijriDay = hp.day
+      times.hijri = `${hp.day} ${HIJRI_MONTHS_BN[hp.month - 1]} ${hp.year} হিজরি`
+    }
+  }
   return { locKey: stored.locKey, date: typeof stored.date === 'string' ? stored.date : '', savedAt: stored.savedAt, times }
 }
 
@@ -403,6 +430,9 @@ export function exportAllData(): Record<string, unknown> {
  * Validate + apply a backup produced by exportAllData. Requires the core
  * 'days' log so a random JSON file can never wipe the user's history;
  * replaces all app keys with the file's keys. Returns false when invalid.
+ * New data is written FIRST and the old keys that the backup does not
+ * contain are deleted only after every write succeeds — a storage
+ * failure mid-write must never leave the user with nothing.
  */
 export function importAllData(data: unknown): boolean {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return false
@@ -413,20 +443,28 @@ export function importAllData(data: unknown): boolean {
   if (!(data as Record<string, unknown>).days || typeof (data as Record<string, unknown>).days !== 'object') {
     return false
   }
+  const existing: string[] = []
   try {
-    const existing: string[] = []
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i)
       if (key && key.startsWith(PREFIX)) existing.push(key)
     }
-    for (const key of existing) localStorage.removeItem(key)
     for (const [k, v] of entries) {
       localStorage.setItem(PREFIX + k, typeof v === 'string' ? v : JSON.stringify(v))
     }
-    return true
   } catch {
+    // A write failed — old data is still in place, nothing was deleted.
     return false
   }
+  const keep = new Set(entries.map(([k]) => PREFIX + k))
+  try {
+    for (const key of existing) {
+      if (!keep.has(key)) localStorage.removeItem(key)
+    }
+  } catch {
+    // Cleanup failure is non-fatal — the new data is already in place.
+  }
+  return true
 }
 
 export function getLastBackup(): string {

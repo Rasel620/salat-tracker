@@ -7,6 +7,29 @@
  */
 export interface FallbackAyah { ar: string; tr: string; bn: string }
 
+/**
+ * Tanzil Uthmani পাঠে ১ম আয়াতের সঙ্গে বিসমিল্লাহ জোড়া থাকে (সূরা ১ ও ৯
+ * ছাড়া) — অথচ উচ্চারণ ও অনুবাদে বিসমিল্লাহ থাকে না। তাই আয়াত ১-এর
+ * আরবি থেকে বিসমিল্লাহ অংশটুকু সরিয়ে দিলে তিনটি স্তর মিলে যায়।
+ * উপসর্গটি হাতে টাইপ করা হয় না — বান্ডেল করা পাঠেরই ১০৫ নম্বর সূরার
+ * ১ম আয়াতের প্রথম ৪টি শব্দ থেকে নেওয়া হয় (হরকতের ক্রমসহ হুবহু)।
+ */
+function bismillahPrefix(): string {
+  const first = FALLBACK_AYAH[105]?.[0]?.ar ?? ''
+  const words = first.split(' ')
+  if (words.length < 5) return ''
+  return words.slice(0, 4).join(' ') + ' '
+}
+
+export function stripBismillahPrefix(ar: string, surahNo: number): string {
+  // সূরা ১-এর ১ম আয়াতই বিসমিল্লাহ, আর সূরা ৯-এ বিসমিল্লাহ নেই — দুটোতেই
+  // কিছু সরানোর নেই। বাকিদের আয়াত ১-এ উপসর্গটি থাকলে শুধু সেটুকুই যায়।
+  if (surahNo === 1 || surahNo === 9) return ar
+  const prefix = bismillahPrefix()
+  if (!prefix) return ar
+  return ar.startsWith(prefix) ? ar.slice(prefix.length) : ar
+}
+
 export const FALLBACK_AYAH: Record<number, FallbackAyah[]> = {
   1: [
     {

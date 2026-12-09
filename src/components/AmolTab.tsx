@@ -51,7 +51,8 @@ export default function AmolTab({ log, onChange }: Props) {
   }, [])
 
   const toggleAmol = (id: string) => {
-    onChange({ ...log, amol: { ...log.amol, [id]: !log.amol[id] } })
+    const amol = log.amol ?? {}
+    onChange({ ...log, amol: { ...amol, [id]: !amol[id] } })
   }
   const bumpZikir = (id: string) => {
     const target = ZIKIRS.find((x) => x.id === id)?.target ?? 0
@@ -81,7 +82,7 @@ export default function AmolTab({ log, onChange }: Props) {
     localRef.current = next
     onChange({ ...logRef.current, zikir: next })
   }
-  const doneAmol = AMOL_ITEMS.filter((a) => log.amol[a.id]).length
+  const doneAmol = AMOL_ITEMS.filter((a) => (log.amol ?? {})[a.id]).length
   const totalAmol = AMOL_ITEMS.length
   const lanternLit = doneAmol / totalAmol
   const z = ZIKIRS.find((x) => x.id === activeZikir) ?? ZIKIRS[0]
@@ -139,8 +140,8 @@ export default function AmolTab({ log, onChange }: Props) {
                 const a = AMOL_ITEMS.find((x) => x.id === id)
                 if (!a) return null
                 return (
-                  <label key={a.id} className={`amol-item ${log.amol[a.id] ? 'checked' : ''}`}>
-                    <input type="checkbox" checked={!!log.amol[a.id]} onChange={() => toggleAmol(a.id)} />
+                  <label key={a.id} className={`amol-item ${(log.amol ?? {})[a.id] ? 'checked' : ''}`}>
+                    <input type="checkbox" checked={!!(log.amol ?? {})[a.id]} onChange={() => toggleAmol(a.id)} />
                     <span>{a.label}</span>
                   </label>
                 )
@@ -155,16 +156,16 @@ export default function AmolTab({ log, onChange }: Props) {
         <div className="field-row">
           <label className="field">
             পৃষ্ঠা
-            <input type="number" min={0} value={log.tilawatPages} onChange={(e) => onChange({ ...log, tilawatPages: Math.max(0, Number(e.target.value) || 0) })} />
+            <input type="number" min={0} value={log.tilawatPages ?? 0} onChange={(e) => onChange({ ...log, tilawatPages: Math.max(0, Number(e.target.value) || 0) })} />
           </label>
           <label className="field">
             মিনিট
-            <input type="number" min={0} value={log.tilawatMinutes} onChange={(e) => onChange({ ...log, tilawatMinutes: Math.max(0, Number(e.target.value) || 0) })} />
+            <input type="number" min={0} value={log.tilawatMinutes ?? 0} onChange={(e) => onChange({ ...log, tilawatMinutes: Math.max(0, Number(e.target.value) || 0) })} />
           </label>
         </div>
         <label className="field">
           নোট
-          <textarea rows={2} value={log.note} placeholder="আজ কী পড়লেন / মনে রাখার কথা…" onChange={(e) => onChange({ ...log, note: e.target.value })} />
+          <textarea rows={2} value={log.note ?? ''} placeholder="আজ কী পড়লেন / মনে রাখার কথা…" onChange={(e) => onChange({ ...log, note: e.target.value })} />
         </label>
       </section>
 

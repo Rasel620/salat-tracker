@@ -1,4 +1,13 @@
 import type { CalendarDay, LocationSetting, PrayerKey, PrayerTimes } from './types'
+import { HIJRI_MONTHS_BN } from './islamicDates'
+
+/** Aladhan-এর হিজরি মাসের নম্বর থেকে বাংলায় মাসের নাম — ইংরেজি মাসের
+ *  নাম ব্যবহারকারীকে দেখানো হয় না। */
+function hijriMonthBn(monthNumber: unknown, monthEn: unknown): string {
+  const n = Number(monthNumber)
+  if (Number.isFinite(n) && n >= 1 && n <= 12) return HIJRI_MONTHS_BN[n - 1]
+  return typeof monthEn === 'string' ? monthEn : ''
+}
 
 // Fallback times for Dhaka (approx.) when the API is unreachable.
 // Matches Aladhan method 1 (Karachi) + Hanafi Asr, so offline times agree
@@ -58,7 +67,7 @@ export async function fetchPrayerTimesLive(loc: LocationSetting, date: Date = ne
       imsak: clean(t.Imsak ?? t.Fajr),
       hijriMonth: Number(h?.month?.number) || 0,
       hijriDay: Number(h?.day) || 0,
-      hijri: `${h.day} ${h.month.en} ${h.year} হিজরি`,
+      hijri: `${h.day} ${hijriMonthBn(h?.month?.number, h?.month?.en)} ${h.year} হিজরি`,
       date: json.data.date.gregorian.date,
     }
   } catch {
@@ -95,14 +104,14 @@ export async function fetchMonthCalendar(
         timings: Record<string, string>
         date: {
           gregorian: { date: string; day: string }
-          hijri: { day: string; month: { en: string }; year: string }
+          hijri: { day: string; month: { en: string; number: number }; year: string }
         }
       }
       const t = d.timings
       return {
         date: d.date.gregorian.date,
         day: Number(d.date.gregorian.day) || 0,
-        hijriLabel: `${d.date.hijri.day} ${d.date.hijri.month.en}`,
+        hijriLabel: `${d.date.hijri.day} ${hijriMonthBn(d.date.hijri.month.number, d.date.hijri.month.en)}`,
         fajr: clean(t.Fajr),
         sunrise: clean(t.Sunrise),
         dhuhr: clean(t.Dhuhr),

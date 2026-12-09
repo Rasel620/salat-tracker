@@ -72,14 +72,19 @@ export default function MosquesPage({ location }: Props) {
       if (!res.ok) throw new Error('overpass')
       const json = await res.json()
       if (id !== runId.current) return
+      // 200 উত্তরেও ভুলের পেলোড আসতে পারে (elements নেই) — সেটা "কাছে
+      // মসজিদ নেই" নয়, fetch-এর ভুল; খালি অ্যারে হলেই শুধু "পাওয়া যায়নি"।
+      if (!json || !Array.isArray((json as { elements?: unknown }).elements)) {
+        throw new Error('overpass')
+      }
       const seen = new Set<string>()
       const list: Mosque[] = []
-      for (const el of (json.elements ?? []) as Array<{
+      for (const el of (json.elements as Array<{
         lat?: number
         lon?: number
         center?: { lat: number; lon: number }
         tags?: { name?: string }
-      }>) {
+      }>)) {
         const lat = el.lat ?? el.center?.lat
         const lon = el.lon ?? el.center?.lon
         if (lat == null || lon == null) continue

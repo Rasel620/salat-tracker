@@ -20,7 +20,7 @@
  *  মুহিউদ্দিন খানের অনুবাদ থেকে হুবহু।
  */
 
-import { FALLBACK_AYAH } from './quranFallback'
+import { FALLBACK_AYAH, stripBismillahPrefix } from './quranFallback'
 import { BN_TRANSLIT } from './quranTranslitBn'
 
 export type NamazDuaAudio =
@@ -39,6 +39,11 @@ export interface NamazDuaLine {
   audio: NamazDuaAudio
   /** লাইনের ছোট পরিচয়, যেমন "সংক্ষিপ্ত রূপ"। */
   label?: string
+  /**
+   * বিকল্প রূপ — লম্বা রূপের বদলে পড়া হয়, তার পরে নয়। "সব শুনুন"-এর
+   * সারিতে যায় না; নিজের ছোট শুনুন বোতামে বাজে।
+   */
+  alt?: boolean
 }
 
 export interface NamazDua {
@@ -51,6 +56,11 @@ export interface NamazDua {
   when: string
   /** কতবার, যেমন "৩ বার"। */
   repeat?: string
+  /**
+   * শুনুন বোতামের নিজস্ব নাম — শুধু যখন কার্ডের সব লাইনের অডিও নেই
+   * (যেমন তাআউয: শুধু বিসমিল্লাহ বাজে), তখন সৎ নাম দেখানো হয়।
+   */
+  playLabel?: string
   lines: NamazDuaLine[]
   source: string
 }
@@ -65,7 +75,7 @@ function surahLines(surahNo: number): NamazDuaLine[] {
   const ayahs = FALLBACK_AYAH[surahNo] ?? []
   const bnTr = BN_TRANSLIT[surahNo] ?? []
   return ayahs.map((a, i) => ({
-    arabic: a.ar,
+    arabic: i === 0 ? stripBismillahPrefix(a.ar, surahNo) : a.ar,
     translitBn: bnTr[i] ?? a.tr,
     meaningBn: a.bn,
     audio: { kind: 'ayahs', surah: surahNo, from: i + 1, to: i + 1 } as NamazDuaAudio,
@@ -114,6 +124,7 @@ export const NAMAZ_DUAS: NamazDua[] = [
     groupBn: 'দাঁড়িয়ে — কিয়াম',
     name: 'তাআউয ও বিসমিল্লাহ',
     when: 'প্রথম রাকাতে, ফাতিহার আগে',
+    playLabel: 'বিসমিল্লাহ শুনুন',
     lines: [
       {
         arabic: 'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ',
@@ -229,6 +240,7 @@ export const NAMAZ_DUAS: NamazDua[] = [
         meaningBn: 'হে আমার প্রতিপালক! আমাকে ক্ষমা করুন, আমাকে ক্ষমা করুন।',
         audio: hisn(48),
         label: 'সংক্ষিপ্ত রূপ',
+        alt: true,
       },
     ],
     source: 'হিসনুল মুসলিম, অধ্যায় ২০',
@@ -326,16 +338,16 @@ export const NAMAZ_DUAS: NamazDua[] = [
     groupBn: 'সালাম ও সালামের পর',
     name: 'সালামের পর — তাসবিহ',
     when: 'সালামের পর',
-    repeat: 'প্রতিটি ৩৩ বার',
+    repeat: 'সুবহানাল্লাহ ৩৩ বার, আলহামদুলিল্লাহ ৩৩ বার, আল্লাহু আকবার ৩৪ বার',
     lines: [
       {
         arabic: 'سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَاللَّهُ أَكْبَرُ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
         translitBn: 'সুবহানাল্লাহ, আলহামদুলিল্লাহ, আল্লাহু আকবার, লা ইলাহা ইল্লাল্লাহু ওয়াহদাহু লা শারীকা লাহু, লাহুল মুলকু ওয়া লাহুল হামদু ওয়া হুয়া আলা কুল্লি শাইয়িন কাদীর',
-        meaningBn: 'আল্লাহ পবিত্র (৩৩ বার), সকল প্রশংসা আল্লাহর (৩৩ বার), আল্লাহ সবচেয়ে বড় (৩৩ বার)। আল্লাহ ছাড়া কোনো ইলাহ নেই, তিনি একক, তাঁর কোনো শরীক নেই; রাজত্ব তাঁরই, প্রশংসা তাঁরই, আর তিনি সবকিছুর উপর ক্ষমতাবান।',
+        meaningBn: 'আল্লাহ পবিত্র (৩৩ বার), সকল প্রশংসা আল্লাহর (৩৩ বার), আল্লাহ সবচেয়ে বড় (৩৪ বার)। আল্লাহ ছাড়া কোনো ইলাহ নেই, তিনি একক, তাঁর কোনো শরীক নেই; রাজত্ব তাঁরই, প্রশংসা তাঁরই, আর তিনি সবকিছুর উপর ক্ষমতাবান।',
         audio: hisn(69),
       },
     ],
-    source: 'হিসনুল মুসলিম, অধ্যায় ২৫ · সহীহ মুসলিম ৫৯৭',
+    source: 'হিসনুল মুসলিম, অধ্যায় ২৫ · সহীহ মুসলিম ৫৯৭ · আল্লাহু আকবার ৩৪ বার ধরলে মোট ১০০ হয়',
   },
   {
     id: 'ayatul-kursi',

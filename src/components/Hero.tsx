@@ -68,7 +68,7 @@ function countdownWords(countdown: string): string {
   const h = parts[0] ?? 0
   const m = parts[1] ?? 0
   const s = parts[2] ?? 0
-  if (h > 0) return `${toBanglaDigits(String(h))} ঘণ্টা ${toBanglaDigits(String(m))} মিনিট`
+  if (h > 0) return m > 0 ? `${toBanglaDigits(String(h))} ঘণ্টা ${toBanglaDigits(String(m))} মিনিট` : `${toBanglaDigits(String(h))} ঘণ্টা`
   if (m > 0) return `${toBanglaDigits(String(m))} মিনিট`
   return `${toBanglaDigits(String(s))} সেকেন্ড`
 }
