@@ -50,7 +50,7 @@ export const PAGE_TITLES: Record<Exclude<Page, 'home'>, string> = {
   features: 'সব ফিচার',
 }
 
-/** Where a navigation item goes: a sub-page, or one of the 4 bottom tabs. */
+/** Where a navigation item goes: a sub-page, or one of the 5 bottom tabs. */
 export type NavTarget = { page: Page } | { tab: Tab }
 
 export interface NavItem {

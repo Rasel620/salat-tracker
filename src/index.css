@@ -541,7 +541,7 @@ section.stat-grid { padding: 0; border: 0; background: none; box-shadow: none; }
 .nav-btn:active .nav-icon { transform: scale(0.9); }
 .nav-btn.active { color: var(--accent-ink); }
 .nav-btn.active .nav-icon { background: var(--accent-soft); }
-.nav-label { font-size: 13px; font-weight: 500; }
+.nav-label { font-size: 12px; font-weight: 500; white-space: nowrap; }
 .nav-btn.active .nav-label { font-weight: 600; }
 .footer { text-align: center; color: var(--muted); font-size: 13px; margin: 0; }
 

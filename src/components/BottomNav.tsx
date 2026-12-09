@@ -1,6 +1,6 @@
 import Icon from './Icon'
 
-export type Tab = 'namaz' | 'amol' | 'stats' | 'dua'
+export type Tab = 'namaz' | 'quran' | 'amol' | 'stats' | 'dua'
 
 interface Props {
   tab: Tab
@@ -9,7 +9,8 @@ interface Props {
 
 const ITEMS: { key: Tab; label: string; icon: string }[] = [
   { key: 'namaz', label: 'নামাজ', icon: 'mosque' },
-  { key: 'amol', label: 'আমল', icon: 'book-open' },
+  { key: 'quran', label: 'কুরআন', icon: 'book-open' },
+  { key: 'amol', label: 'আমল', icon: 'tasbih' },
   { key: 'stats', label: 'পরিসংখ্যান', icon: 'chart' },
   { key: 'dua', label: 'দোয়া', icon: 'hands-dua' },
 ]

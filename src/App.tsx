@@ -278,6 +278,10 @@ export default function App() {
 
   const navigate = (p: Page) => {
     setPage(p)
+    // কুরআন এখন নিচের ট্যাবেও আছে — পাতা বদলালে ট্যাবের চিহ্নটাও
+    // সঙ্গে সঙ্গে বদলাতে হবে, নইলে ভুল ট্যাব জ্বলে থাকবে।
+    if (p === 'quran') setTab('quran')
+    if (p === 'home' && tab === 'quran') setTab('namaz')
     setMenuOpen(false)
     // Drawer/page change must be visible at once: scroll to the top of
     // the new page, otherwise the user sees the same hero and thinks
@@ -287,13 +291,14 @@ export default function App() {
 
   const changeTab = (t: Tab) => {
     setTab(t)
-    setPage('home')
+    // কুরআন ট্যাব চাপলে কুরআন পাতা খুলবে, হোমের ভেতরের ট্যাব নয়।
+    setPage(t === 'quran' ? 'quran' : 'home')
     // Same for bottom tabs — including tapping the already-active tab,
     // which now acts as "back to top" for that tab.
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  /** Drawer / Features-page navigation: a sub-page, or one of the 4
+  /** Drawer / Features-page navigation: a sub-page, or one of the 5
    *  bottom tabs (e.g. দোয়া lives on a tab, not a page). */
   const navigateTarget = (t: NavTarget) => {
     if ('tab' in t) changeTab(t.tab)
