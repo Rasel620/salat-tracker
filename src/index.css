@@ -890,3 +890,30 @@ section.stat-grid { padding: 0; border: 0; background: none; box-shadow: none; }
 }
 .q-ayah-play:active { transform: scale(0.98); }
 .q-ayah-card.q-playing { background: var(--accent-soft); border-color: var(--accent-line); }
+
+/* ---------- নামাজের দোয়া ও তাসবিহ ---------- */
+.nd-playall { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 4px 0 0; }
+.nd-group-title { font-size: 17px; font-weight: 600; margin: 20px 0 10px; color: var(--text); }
+.nd-card { margin-bottom: 12px; }
+.nd-card.nd-playing { border-color: var(--accent); background: var(--accent-soft); }
+.nd-head { display: flex; align-items: flex-start; gap: 10px; }
+.nd-step {
+  flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--accent); color: var(--on-accent);
+  display: grid; place-items: center; font-size: 16px; font-weight: 600;
+}
+.nd-head-text { flex: 1; min-width: 0; }
+.nd-name { font-size: 17px; font-weight: 600; margin: 0; line-height: 1.5; }
+.nd-when { font-size: 13px; color: var(--muted); margin: 2px 0 0; line-height: 1.6; }
+.nd-repeat {
+  flex-shrink: 0; font-size: 12px; font-weight: 600; color: var(--accent-ink);
+  background: var(--accent-soft); border: 1px solid var(--accent-line);
+  border-radius: 999px; padding: 4px 10px; white-space: nowrap;
+}
+.nd-line { padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--border); }
+.nd-line:first-of-type { border-top: 0; margin-top: 4px; }
+.nd-line-playing { background: var(--accent-soft); border-radius: 8px; padding-left: 8px; padding-right: 8px; }
+.nd-line-label { font-size: 12px; font-weight: 600; color: var(--accent-ink); margin: 0 0 6px; }
+.nd-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+.nd-source { font-size: 12px; color: var(--muted); line-height: 1.6; }
+.nd-play-btn { flex-shrink: 0; }

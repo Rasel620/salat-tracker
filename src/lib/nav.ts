@@ -17,6 +17,7 @@ export type Page =
   | 'names'
   | 'settings'
   | 'quran'
+  | 'namaz-duas'
   | 'hadith'
   | 'zakat'
   | 'hijri'
@@ -38,6 +39,7 @@ export const PAGE_TITLES: Record<Exclude<Page, 'home'>, string> = {
   names: 'আল্লাহর ৯৯ নাম',
   settings: 'সেটিংস',
   quran: 'কুরআন',
+  'namaz-duas': 'নামাজের দোয়া ও তাসবিহ',
   hadith: 'হাদিস সংগ্রহ',
   zakat: 'যাকাত ক্যালকুলেটর',
   hijri: 'হিজরি ক্যালেন্ডার',
@@ -90,6 +92,7 @@ export const NAV_GROUPS: NavGroup[] = [
     title: 'জ্ঞান',
     items: [
       { key: 'quran', icon: 'book-open', label: 'কুরআন', desc: 'বাংলা অনুবাদসহ সূরা পড়ুন', target: { page: 'quran' } },
+      { key: 'namaz-duas', icon: 'hands-dua', label: 'নামাজের দোয়া ও তাসবিহ', desc: 'নামাজের ধাপে ধাপে দোয়া — আরবি, উচ্চারণ, অর্থ ও অডিও', target: { page: 'namaz-duas' } },
       { key: 'hadith', icon: 'bookmark', label: 'হাদিস সংগ্রহ', desc: 'সহিহ হাদিসের বাংলা অনুবাদ', target: { page: 'hadith' } },
       { key: 'dua', icon: 'hands-dua', label: 'দোয়া', desc: 'দৈনন্দিন দোয়া ও জিকিরের তালিকা', target: { tab: 'dua' } },
       { key: 'names', icon: 'sparkles', label: 'আল্লাহর ৯৯ নাম', desc: 'অর্থসহ আসমাউল হুসনা', target: { page: 'names' } },
