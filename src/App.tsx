@@ -21,6 +21,7 @@ import ProfilesPage from './pages/ProfilesPage'
 import SettingsPage from './pages/SettingsPage'
 import QuranPage from './pages/QuranPage'
 import NamazDuasPage from './pages/NamazDuasPage'
+import RakatsPage from './pages/RakatsPage'
 import HadithPage from './pages/HadithPage'
 import ZakatPage from './pages/ZakatPage'
 import HijriCalendarPage from './pages/HijriCalendarPage'
@@ -405,6 +406,7 @@ export default function App() {
 
         {page === 'quran' && <QuranPage />}
         {page === 'namaz-duas' && <NamazDuasPage />}
+        {page === 'rakats' && <RakatsPage />}
         {page === 'hadith' && <HadithPage />}
         {page === 'zakat' && <ZakatPage />}
         {page === 'hijri' && <HijriCalendarPage />}

@@ -18,6 +18,7 @@ export type Page =
   | 'settings'
   | 'quran'
   | 'namaz-duas'
+  | 'rakats'
   | 'hadith'
   | 'zakat'
   | 'hijri'
@@ -40,6 +41,7 @@ export const PAGE_TITLES: Record<Exclude<Page, 'home'>, string> = {
   settings: 'সেটিংস',
   quran: 'কুরআন',
   'namaz-duas': 'নামাজের দোয়া ও তাসবিহ',
+  rakats: 'নামাজের রাকাত',
   hadith: 'হাদিস সংগ্রহ',
   zakat: 'যাকাত ক্যালকুলেটর',
   hijri: 'হিজরি ক্যালেন্ডার',
@@ -84,6 +86,7 @@ export const NAV_GROUPS: NavGroup[] = [
     title: 'নামাজ',
     items: [
       { key: 'qaza', icon: 'clock', label: 'কাজা ট্র্যাকার', desc: 'ছুটে যাওয়া নামাজের হিসাব ও প্ল্যান', target: { page: 'qaza' } },
+      { key: 'rakats', icon: 'sunrise', label: 'নামাজের রাকাত', desc: 'প্রতিটি নামাজে ফরজ, সুন্নত, ওয়াজিব ও নফল কয় রাকাত', target: { page: 'rakats' } },
       { key: 'profiles', icon: 'mosque', label: 'মসজিদ প্রোফাইল', desc: 'প্রতিটি মসজিদের আলাদা জামাতের সময়', target: { page: 'profiles' } },
     ],
   },
