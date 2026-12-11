@@ -4,6 +4,7 @@ import type { Surah } from '../lib/quranData'
 import { FALLBACK_AYAH, stripBismillahPrefix } from '../lib/quranFallback'
 import type { FallbackAyah } from '../lib/quranFallback'
 import { BN_TRANSLIT, hasBnTranslit } from '../lib/quranTranslitBn'
+import { QURAN_RECITERS, globalAyahNo } from '../lib/quranReciters'
 import { toBanglaDigits } from '../lib/storage'
 import Icon from '../components/Icon'
 
@@ -12,6 +13,10 @@ const CACHE_KEY = (n: number) => `salat-tracker-quran-v2-${n}`
 const BOOKMARKS_KEY = 'salat-tracker-quran-bookmarks'
 const LAYERS_KEY = 'salat-tracker-quran-layers'
 const TR_SCRIPT_KEY = 'salat-tracker-quran-tr-script'
+const RECITER_KEY = 'salat-tracker-quran-reciter'
+const SPEED_KEY = 'salat-tracker-quran-speed'
+/** তিলাওয়াতের গতি — ০.৫x থেকে ২x। */
+const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2]
 
 /** উচ্চারণের অক্ষর: 'bn' বাংলা, 'la' লাতিন। ডিফল্ট বাংলা। */
 type TrScript = 'bn' | 'la'
@@ -41,18 +46,21 @@ interface AyahText {
   ar: string
   tr: string
   bn: string
+  /** ইংরেজি অনুবাদ (Sahih International)। */
+  en: string
 }
 
 interface LayerPrefs {
   ar: boolean
   tr: boolean
   bn: boolean
+  en: boolean
 }
 
 function loadLayers(): LayerPrefs {
   try {
     const raw = localStorage.getItem(LAYERS_KEY)
-    if (!raw) return { ar: true, tr: true, bn: true }
+    if (!raw) return { ar: true, tr: true, bn: true, en: true }
     const parsed: unknown = JSON.parse(raw)
     if (typeof parsed === 'object' && parsed !== null) {
       const p = parsed as Partial<LayerPrefs>
@@ -60,11 +68,12 @@ function loadLayers(): LayerPrefs {
         ar: p.ar !== false,
         tr: p.tr !== false,
         bn: p.bn !== false,
+        en: p.en !== false,
       }
     }
-    return { ar: true, tr: true, bn: true }
+    return { ar: true, tr: true, bn: true, en: true }
   } catch {
-    return { ar: true, tr: true, bn: true }
+    return { ar: true, tr: true, bn: true, en: true }
   }
 }
 
@@ -121,7 +130,8 @@ function isAyahTextArray(v: unknown): v is AyahText[] {
         x !== null &&
         typeof (x as AyahText).ar === 'string' &&
         typeof (x as AyahText).tr === 'string' &&
-        typeof (x as AyahText).bn === 'string',
+        typeof (x as AyahText).bn === 'string' &&
+        typeof (x as AyahText).en === 'string',
     )
   )
 }
@@ -144,10 +154,12 @@ interface EditionsResponse {
 /**
  * কুরআন — ১১৪ সূরার তালিকা + আরবি, উচ্চারণ ও বাংলা অনুবাদসহ পড়ার ভিউ।
  * আরবি: Tanzil.net (Uthmani) — AlQuran Cloud থেকে হুবহু আসে, হাতে টাইপ করা
- * হয় না। অনুবাদ: bn.bengali (মুহিউদ্দিন খান)। উচ্চারণ: ছোট ১১টি সূরায়
+ * হয় না। অনুবাদ: bn.bengali (মুহিউদ্দিন খান)। ইংরেজি অনুবাদ: en.sahih
+ * (Sahih International)। উচ্চারণ: ছোট ১১টি সূরায়
  * (১ ও ১০৫–১১৪) বাংলা অক্ষরেও আছে — ছাপা কুরআনের প্রচলিত উচ্চারণ থেকে
  * হুবহু নেওয়া (বাংলা উচ্চারণের কোনো বিশ্বস্ত অনলাইন API নেই); বাকি
  * সূরাগুলোতে উচ্চারণ লাতিন অক্ষরে (en.transliteration)।
+ * তিলাওয়াত: ৮ জন যাচাই করা ক্বারী (quranReciters.ts) + গতির নিয়ন্ত্রণ।
  * পড়া সূরা লোকালি ক্যাশে থাকে, তাই একবার পড়লে অফলাইনেও খুলবে।
  */
 export default function QuranPage() {
@@ -164,6 +176,25 @@ export default function QuranPage() {
   const [reloadTick, setReloadTick] = useState(0)
   const [layers, setLayers] = useState<LayerPrefs>(loadLayers)
   const [trScript, setTrScript] = useState<TrScript>(loadTrScript)
+  /** তিলাওয়াতের ক্বারী — পছন্দ ডিভাইসে সংরক্ষিত থাকে। */
+  const [reciterId, setReciterId] = useState<string>(() => {
+    try {
+      const raw = localStorage.getItem(RECITER_KEY)
+      return raw && QURAN_RECITERS.some((r) => r.id === raw) ? raw : 'alafasy'
+    } catch {
+      return 'alafasy'
+    }
+  })
+  const reciter = QURAN_RECITERS.find((r) => r.id === reciterId) ?? QURAN_RECITERS[0]
+  /** তিলাওয়াতের গতি — পছন্দ ডিভাইসে সংরক্ষিত থাকে। */
+  const [speed, setSpeed] = useState<number>(() => {
+    try {
+      const n = Number(localStorage.getItem(SPEED_KEY))
+      return SPEEDS.includes(n) ? n : 1
+    } catch {
+      return 1
+    }
+  })
 
   /** উচ্চারণের অক্ষর বদলান (পছন্দ ডিভাইসে সংরক্ষিত থাকে)। */
   const chooseTrScript = (s: TrScript) => {
@@ -300,9 +331,34 @@ export default function QuranPage() {
     window.scrollTo({ top: 0 })
   }
 
-  /** তিলাওয়াত — প্রতি আয়াতের অডিও ফাইল (EveryAyah, আলাফাসী ১২৮kbps)। */
+  /** তিলাওয়াত — প্রতি আয়াতের অডিও ফাইল; ক্বারী অনুযায়ী EveryAyah
+   *  (সূরা+আয়াত নম্বর) বা islamic.network CDN (বৈশ্বিক আয়াত নম্বর)। */
   const audioUrl = (surahNo: number, ayahNo: number) =>
-    `https://everyayah.com/data/Alafasy_128kbps/${String(surahNo).padStart(3, '0')}${String(ayahNo).padStart(3, '0')}.mp3`
+    reciter.url(surahNo, ayahNo, globalAyahNo(surahNo, ayahNo))
+
+  /** ক্বারী বদলান — বাজছে থাকলে থামিয়ে নতুন ক্বারীতে যাবে। */
+  const chooseReciter = (id: string) => {
+    stopAudio()
+    setReciterId(id)
+    try {
+      localStorage.setItem(RECITER_KEY, id)
+    } catch {
+      /* পছন্দ না থাকলেও শোনা যাবে */
+    }
+  }
+
+  /** গতি এক ধাপ বাড়ান (২x-এর পর আবার ০.৫x); বাজছে থাকলে এখনই লাগে। */
+  const cycleSpeed = () => {
+    const next = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]
+    setSpeed(next)
+    try {
+      localStorage.setItem(SPEED_KEY, String(next))
+    } catch {
+      /* পছন্দ না থাকলেও শোনা যাবে */
+    }
+    const a = audioRef.current
+    if (a) a.playbackRate = next
+  }
 
   const stopAudio = () => {
     const a = audioRef.current
@@ -321,6 +377,7 @@ export default function QuranPage() {
     if (!selected || !ayahs) return
     const a = audioRef.current ?? (audioRef.current = new Audio())
     a.src = audioUrl(selected.n, n)
+    a.playbackRate = speed
     a.onended = () => {
       if (mode === 'all' && n < ayahs.length) playAyahAudio(n + 1, 'all')
       else stopAudio()
@@ -473,7 +530,7 @@ export default function QuranPage() {
     const fallback: FallbackAyah[] | undefined = FALLBACK_AYAH[selected.n]
     setLoading(true)
     fetch(
-      `https://api.alquran.cloud/v1/surah/${selected.n}/editions/quran-uthmani,bn.bengali,en.transliteration`,
+      `https://api.alquran.cloud/v1/surah/${selected.n}/editions/quran-uthmani,bn.bengali,en.transliteration,en.sahih`,
     )
       .then((res) => {
         if (!res.ok) throw new Error('fetch failed')
@@ -489,13 +546,15 @@ export default function QuranPage() {
         const ar = byId.get('quran-uthmani') ?? []
         const bnText = byId.get('bn.bengali') ?? []
         const tr = byId.get('en.transliteration') ?? []
-        const count = Math.min(ar.length, bnText.length, tr.length)
+        const enText = byId.get('en.sahih') ?? []
+        const count = Math.min(ar.length, bnText.length, tr.length, enText.length)
         const texts: AyahText[] = []
         for (let i = 0; i < count; i++) {
           const a = cleanAr(ar[i]?.text ?? '')
           const b = bnText[i]?.text ?? ''
           const t = tr[i]?.text ?? ''
-          if (a.length > 0 && b.length > 0) texts.push({ ar: a, tr: t, bn: b })
+          const e = enText[i]?.text ?? ''
+          if (a.length > 0 && b.length > 0) texts.push({ ar: a, tr: t, bn: b, en: e })
         }
         if (texts.length === 0) throw new Error('empty')
         try {
@@ -508,7 +567,8 @@ export default function QuranPage() {
       .catch(() => {
         if (cancelled) return
         if (fallback) {
-          setAyahs(fallback)
+          // অফলাইন ফলব্যাক (১১ ছোট সূরা) — ইংরেজি এতে নেই, খালি থাকে।
+          setAyahs(fallback.map((f) => ({ ...f, en: '' })))
         } else {
           setLoadError(true)
         }
@@ -585,8 +645,8 @@ export default function QuranPage() {
             {bn(selected.n)}. {selected.bn}
           </h2>
           <p className="muted" style={{ margin: '4px 0 0' }}>
-            {bn(selected.ayahs)} আয়াত · {selected.type} · আরবি, উচ্চারণ ও
-            বাংলা অনুবাদ
+            {bn(selected.ayahs)} আয়াত · {selected.type} · আরবি, উচ্চারণ,
+            বাংলা ও ইংরেজি অনুবাদ
           </p>
           <div
             className="q-layer-toggles"
@@ -598,6 +658,7 @@ export default function QuranPage() {
                 ['ar', 'আরবি'],
                 ['tr', 'উচ্চারণ'],
                 ['bn', 'অনুবাদ'],
+                ['en', 'ইংরেজি'],
               ] as [keyof LayerPrefs, string][]
             ).map(([key, label]) => (
               <button
@@ -651,7 +712,16 @@ export default function QuranPage() {
                   ? 'বিরতি'
                   : playingAyah != null
                     ? 'আবার শুনুন'
-                    : 'শুনুন — আলাফাসী'}
+                    : `শুনুন — ${reciter.short}`}
+              </button>
+              <button
+                type="button"
+                className="btn-mini"
+                style={{ minHeight: 48, whiteSpace: 'nowrap' }}
+                onClick={cycleSpeed}
+                aria-label={`তিলাওয়াতের গতি ${toBanglaDigits(String(speed))} গুণ — চাপলে বদলাবে`}
+              >
+                গতি {toBanglaDigits(String(speed))}x
               </button>
               {playingAyah != null && (
                 <button
@@ -663,6 +733,21 @@ export default function QuranPage() {
                 </button>
               )}
             </div>
+          )}
+          {ayahs && (
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10 }}>
+              <span style={{ fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap' }}>ক্বারী</span>
+              <select
+                value={reciterId}
+                onChange={(e) => chooseReciter(e.target.value)}
+                aria-label="ক্বারী নির্বাচন"
+                style={{ flex: 1, minHeight: 48, minWidth: 0, fontSize: 16, fontFamily: 'inherit', borderRadius: 12, border: '1px solid var(--border-strong)', background: 'var(--card)', color: 'var(--text)', padding: '0 12px' }}
+              >
+                {QURAN_RECITERS.map((r) => (
+                  <option key={r.id} value={r.id}>{r.bn}</option>
+                ))}
+              </select>
+            </label>
           )}
           {audioError && (
             <p className="q-tr-note">
@@ -758,11 +843,16 @@ export default function QuranPage() {
                       </p>
                     )}
                     {layers.bn && <p className="q-bn">{a.bn}</p>}
+                    {layers.en && a.en && (
+                      <p className="q-en">
+                        <span className="q-tr-label">ইংরেজি</span> {a.en}
+                      </p>
+                    )}
                   </article>
                 )
               })}
               <p className="q-credit">
-                আরবি: Tanzil.net · অনুবাদ: মুহিউদ্দিন খান
+                আরবি: Tanzil.net · অনুবাদ: মুহিউদ্দিন খান · ইংরেজি: Sahih International
               </p>
               <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
                 <button
