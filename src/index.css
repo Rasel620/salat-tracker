@@ -136,7 +136,7 @@ strong, b,
   font-family: "Noto Sans Bengali", "Hind Siliguri", sans-serif;
 }
 
-.app { max-width: 480px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; background: var(--bg); padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+.app { max-width: 480px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; background: var(--bg); padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
 
 /* ---------- Hero — top bar (location pill + theme/menu buttons) ---------- */
 .hero {
@@ -918,3 +918,56 @@ section.stat-grid { padding: 0; border: 0; background: none; box-shadow: none; }
 .nd-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
 .nd-source { font-size: 12px; color: var(--muted); line-height: 1.6; }
 .nd-play-btn { flex-shrink: 0; }
+
+/* ---------- One-screen pass (2026-12-11, Rasel) ----------
+   Phone screens that CAN fit on one screen should fit — no scroll.
+   Long-content screens (Quran list/reader, Hadith list, 99 Names,
+   Namaz Duas, Hajj steps, calendars, stats) keep scrolling.
+   Nothing here shrinks text below readable size or tap targets below
+   44px; the savings come from tighter padding/gaps, a capped sky arc,
+   and the date line flowing on one wrapped row instead of three lines.
+   Home's main part (hero + five rows + Qibla + progress) fits at
+   390x844; Tahajjud/Witr + Jamaat cards stay below the fold — fitting
+   them too would need unreadable text or dropped content. */
+@media (max-width: 480px) {
+  .sky-hero { padding: 10px 12px 12px; margin-top: 8px; }
+  .sky-arc { max-height: 72px; }
+  .sky-next-name { font-size: 22px; }
+  .sky-next-time { font-size: 17px; }
+  .sky-pill { margin-top: 6px; padding: 6px 14px; }
+  .date-line { margin-top: 8px; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+  .date-line-bn { font-size: 15px; line-height: 1.45; }
+  .date-line-hijri { font-size: 14px; line-height: 1.45; }
+  .date-line-en { font-size: 12px; line-height: 1.45; }
+  .method-chip { margin-top: 4px; }
+  .content { padding: 12px 12px 0; gap: 10px; }
+  .content > div:not(.geo-divider) { gap: 10px; }
+  .prayer-row { min-height: 64px; padding: 10px 8px; }
+  .prayer-row.now { padding: 9px 7px; }
+  .prayer-name { font-size: 18px; }
+  .prayer-waqt { font-size: 19px; }
+  .day-progress { margin-top: 8px; }
+  .qibla-quick { min-height: 48px; padding: 6px 12px; }
+  .card { padding: 14px; }
+  .page-stack { gap: 12px; }
+  .page-head { padding: calc(10px + env(safe-area-inset-top)) 12px 10px; }
+  .jamaat-row { padding: 12px; gap: 10px; }
+  .ramadan-banner { padding: 12px; }
+  .fast-editor { margin-top: 12px; }
+}
+
+/* Short phones (e.g. 360x640): tighten further. The English date line
+   is the secondary line, so it hides here only — Bangla + Hijri stay. */
+@media (max-width: 480px) and (max-height: 720px) {
+  .sky-arc { max-height: 56px; }
+  .sky-next-name { font-size: 20px; }
+  .sky-next-time { font-size: 16px; }
+  .date-line-en { display: none; }
+  .prayer-row { min-height: 60px; padding: 8px; }
+  .prayer-name { font-size: 17px; }
+  .prayer-waqt { font-size: 18px; }
+  .qibla-quick { min-height: 48px; }
+  .qibla-dial svg { width: 150px; height: 150px; }
+  .card { padding: 12px; }
+  .page-stack { gap: 10px; }
+}
