@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import type { PrayerKey, PrayerStatus, PrayerTimes } from '../lib/types'
 import { PRAYERS, STATUS_LINES } from '../lib/types'
-import { formatTime12, toBanglaDigits } from '../lib/storage'
+import { formatTime12 } from '../lib/storage'
 import { toMinutes, waqtEnd } from '../lib/prayerApi'
 import { tapHaptic } from '../lib/haptics'
 import Icon from './Icon'
@@ -39,11 +39,6 @@ export default function PrayerCard({ times, jamaat, status, onChange, loadFailed
     return cur
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [times, Math.floor(nowMins / 5)])
-
-  // "আজ ২/৫" — jamaat or alone counts as prayed today.
-  const doneCount = (Object.values(status) as PrayerStatus[]).filter(
-    (s) => s === 'jamaat' || s === 'eka',
-  ).length
 
   const pick = (key: PrayerKey, s: PrayerStatus) => {
     tapHaptic()
@@ -138,20 +133,6 @@ export default function PrayerCard({ times, jamaat, status, onChange, loadFailed
             </button>
           )
         })}
-      </div>
-
-      <div className="day-progress">
-        <span className="day-progress-text">আজ {toBanglaDigits(String(doneCount))}/৫</span>
-        <div
-          className="day-progress-track"
-          role="progressbar"
-          aria-valuenow={doneCount}
-          aria-valuemin={0}
-          aria-valuemax={5}
-          aria-label={`আজ ${doneCount} ওয়াক্ত পড়া হয়েছে`}
-        >
-          <div className="day-progress-fill" style={{ width: `${(doneCount / 5) * 100}%` }} />
-        </div>
       </div>
 
       {lastChange && (

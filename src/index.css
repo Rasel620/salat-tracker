@@ -971,3 +971,53 @@ section.stat-grid { padding: 0; border: 0; background: none; box-shadow: none; }
   .card { padding: 12px; }
   .page-stack { gap: 10px; }
 }
+
+/* ---------- Namaz tab on one screen (2026-12-12, Rasel) ----------
+   The whole Namaz tab — hero, five rows, progress+Qibla, jamaat summary,
+   Tahajjud/Witr — fits one phone screen. The full jamaat editor is a
+   collapsed summary row on home (tap expands in place); progress lives
+   inside the Qibla row; Tahajjud/Witr is a compact card. Text stays
+   readable, tap targets stay >= 44px. Very short phones (360x640) may
+   still scroll a little — fitting those too would need unreadable text. */
+.jamaat-collapsed { padding: 0; }
+.jamaat-summary {
+  display: flex; flex-direction: column; gap: 4px; width: 100%;
+  background: none; border: 0; padding: 12px 14px; min-height: 56px;
+  color: var(--text); text-align: left; font-family: inherit; cursor: pointer;
+}
+.jamaat-summary:active { transform: scale(0.99); }
+.jamaat-summary-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+}
+.jamaat-summary-title { font-size: 17px; font-weight: 600; }
+.jamaat-summary-times { font-size: 13px; color: var(--muted); line-height: 1.6; font-variant-numeric: tabular-nums; }
+.jamaat-summary-chev { color: var(--muted); flex-shrink: 0; }
+.jamaat-collapse-btn {
+  background: none; border: 0; padding: 0; min-height: 44px;
+  color: var(--text); font-family: inherit; cursor: pointer; text-align: left;
+}
+.qibla-quick-progress {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0;
+}
+.qibla-quick-progress .day-progress-track { width: 64px; flex: none; display: block; }
+.qibla-quick-progress .day-progress-fill { display: block; }
+.tahajjud-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.tahajjud-head h2 { margin: 0; }
+.tahajjud-third { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 480px) {
+  .app { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .sky-arc { max-height: 60px; }
+  .content { gap: 8px; }
+  .content > div:not(.geo-divider) { gap: 8px; }
+  .prayer-row { min-height: 60px; padding: 8px; }
+  .prayer-row.now { padding: 7px; }
+  .toggle-btn { min-height: 56px; padding: 8px; }
+  .toggle-row { margin-top: 6px; }
+}
+@media (max-width: 480px) and (max-height: 720px) {
+  .sky-arc { max-height: 48px; }
+  .prayer-row { min-height: 56px; }
+}

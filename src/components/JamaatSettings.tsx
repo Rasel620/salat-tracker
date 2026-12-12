@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { JamaatTimes, MosqueProfile, PrayerKey, PrayerTimes } from '../lib/types'
 import { DEFAULT_JAMAAT_TIMES, PRAYERS } from '../lib/types'
 import { formatTime12 } from '../lib/storage'
@@ -18,6 +19,12 @@ interface Props {
   profiles?: MosqueProfile[]
   activeProfileId?: string
   onSwitchProfile?: (id: string) => void
+  /**
+   * Home only: start as a one-line summary row so the whole Namaz tab
+   * fits one screen (Rasel, 2026-12-12). Tap expands the full editor
+   * in place; tap again collapses. Jamaat/Profiles pages stay open.
+   */
+  collapsible?: boolean
 }
 
 export default function JamaatSettings({
@@ -30,15 +37,58 @@ export default function JamaatSettings({
   profiles,
   activeProfileId,
   onSwitchProfile,
+  collapsible,
 }: Props) {
+  const [open, setOpen] = useState(false)
   const isDefault =
     (Object.keys(DEFAULT_JAMAAT_TIMES) as PrayerKey[]).every(
       (k) => jamaat[k] === DEFAULT_JAMAAT_TIMES[k],
     )
+  const heading = title ?? 'জামাতের সময়'
+  const summary = PRAYERS.map(
+    (p) => `${p.bn} ${formatTime12(p.key === 'maghrib' && !jamaat.maghrib ? maghribAuto : jamaat[p.key])}`,
+  ).join(' · ')
+
+  if (collapsible && !open) {
+    return (
+      <section className="card jamaat-collapsed">
+        <button
+          type="button"
+          className="jamaat-summary"
+          onClick={() => setOpen(true)}
+          aria-expanded={false}
+          aria-label="জামাতের সময় বদলাতে খুলুন"
+        >
+          <span className="jamaat-summary-head">
+            <span className="h2-icon jamaat-summary-title">
+              <Icon name="users" size={20} /> {heading}
+            </span>
+            <Icon name="chevron-down" size={18} className="jamaat-summary-chev" />
+          </span>
+          <span className="jamaat-summary-times">{summary}</span>
+        </button>
+      </section>
+    )
+  }
 
   return (
     <section className="card">
-      <h2 className="h2-icon"><Icon name="users" size={20} /> {title ?? 'জামাতের সময়'}</h2>
+      {collapsible ? (
+        <button
+          type="button"
+          className="jamaat-summary-head jamaat-collapse-btn"
+          onClick={() => setOpen(false)}
+          aria-expanded={true}
+          aria-label="জামাতের সময় বন্ধ করুন"
+        >
+          <span className="h2-icon jamaat-summary-title">
+            <Icon name="users" size={20} /> {heading}
+          </span>
+          <Icon name="chevron-up" size={18} className="jamaat-summary-chev" />
+        </button>
+      ) : (
+        <h2 className="h2-icon"><Icon name="users" size={20} /> {heading}</h2>
+      )}
       {profiles && profiles.length > 1 && onSwitchProfile && (
         <div className="chip-row" role="group" aria-label="মসজিদ প্রোফাইল বদলান">
           <span className="chip-row-label">মসজিদ:</span>

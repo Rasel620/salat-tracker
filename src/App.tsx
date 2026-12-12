@@ -9,7 +9,6 @@ import AmolTab from './components/AmolTab'
 import StatsTab from './components/StatsTab'
 import DuaLibrary from './components/DuaLibrary'
 import Icon from './components/Icon'
-import GeoDivider from './components/GeoDivider'
 import HamburgerMenu, { PAGE_TITLES, type Page } from './components/HamburgerMenu'
 import QazaPage from './pages/QazaPage'
 import RamadanPage from './pages/RamadanPage'
@@ -343,7 +342,7 @@ export default function App() {
             {tab === 'namaz' && (
               <>
                 <PrayerCard times={times} jamaat={jamaatResolved} status={today.prayers} onChange={changePrayer} loadFailed={loadFailed} onRetry={retryTimes} />
-                <QiblaQuickRow location={location} onOpen={() => navigate('qibla')} />
+                <QiblaQuickRow location={location} doneCount={doneCount} onOpen={() => navigate('qibla')} />
                 <JamaatSettings
                   jamaat={jamaatTimes}
                   maghribAuto={jamaatResolved.maghrib}
@@ -353,14 +352,15 @@ export default function App() {
                   profiles={profiles.list}
                   activeProfileId={profiles.activeId}
                   onSwitchProfile={switchProfile}
+                  collapsible
                 />
-                <GeoDivider />
-                <section className="card">
-                  <h2 className="h2-icon"><Icon name="moon" size={20} /> তাহাজ্জুদ ও বিতর</h2>
-                  <p className="muted">
-                    রাতের শেষ তৃতীয়াংশ শুরু {lastThird ? formatTime12(lastThird) : '…'} — এই সময়ে
-                    তাহাজ্জুদ পড়া সবচেয়ে ফজিলতপূর্ণ।
-                  </p>
+                <section className="card tahajjud-card">
+                  <div className="tahajjud-head">
+                    <h2 className="h2-icon"><Icon name="moon" size={20} /> তাহাজ্জুদ ও বিতর</h2>
+                    <span className="tahajjud-third">
+                      শেষ তৃতীয়াংশ শুরু {lastThird ? formatTime12(lastThird) : '…'}
+                    </span>
+                  </div>
                   <div className="toggle-row">
                     <button type="button" className={`toggle-btn ${today.tahajjud ? 'on' : ''}`} aria-pressed={today.tahajjud} onClick={() => changeLog({ ...today, tahajjud: !today.tahajjud })}>
                       {today.tahajjud ? (
