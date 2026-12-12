@@ -1059,3 +1059,53 @@ section.stat-grid { padding: 0; border: 0; background: none; box-shadow: none; }
   font-size: 17px; font-weight: 600; font-family: inherit; cursor: pointer;
 }
 .waqt-option:active { transform: scale(0.98); background: var(--accent); color: var(--on-accent); }
+
+/* ---------- Smaller hero + tappable date (2026-12-12, Rasel) ----------
+   Hero shrinks so hero + five toggle rows fit one screen. The date
+   line is a button now: tap it to pick any date and change that
+   date's prayer status. The chip shows only the place name. */
+.hero { padding: calc(10px + env(safe-area-inset-top)) 16px 4px; }
+.sky-hero { margin-top: 8px; padding: 8px 16px 12px; }
+.sky-arc { max-height: 52px; }
+.sky-next { margin-top: 0; }
+.sky-next-name { font-size: 26px; }
+.sky-next-time { font-size: 19px; }
+.sky-pill { margin-top: 8px; padding: 6px 14px; }
+.sky-pill-btn { font-family: inherit; cursor: pointer; color: var(--accent-ink); }
+.sky-pill-btn:active { transform: scale(0.97); }
+.date-line {
+  margin-top: 8px; width: 100%; text-align: left;
+  background: none; border: 0; font-family: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.date-line:active { opacity: 0.7; }
+.date-line-bn { display: inline-flex; align-items: center; gap: 6px; }
+.date-line-bn svg { color: var(--accent-ink); }
+.method-chip { margin-top: 4px; }
+
+/* Date picker sheet */
+.datepicker-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.datepicker-head h2 { margin: 0; font-size: 19px; }
+.datepicker-nav {
+  width: 44px; height: 44px; display: grid; place-items: center;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: var(--card); color: var(--accent-ink); cursor: pointer;
+}
+.datepicker-nav:active { transform: scale(0.96); }
+.datepicker-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 12px;
+}
+.datepicker-weekday {
+  text-align: center; font-size: 13px; font-weight: 600; color: var(--muted);
+  padding: 4px 0;
+}
+.datepicker-day {
+  min-height: 44px; border: 0; border-radius: 10px; background: none;
+  font-family: inherit; font-size: 16px; color: var(--text); cursor: pointer;
+}
+.datepicker-day:active { transform: scale(0.94); }
+.datepicker-day.today { box-shadow: inset 0 0 0 1.5px var(--gold); font-weight: 700; }
+.datepicker-day.selected { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.datepicker-actions { display: flex; flex-direction: column; gap: 4px; margin-top: 14px; }

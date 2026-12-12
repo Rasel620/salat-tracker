@@ -15,6 +15,10 @@ interface Props {
   /** Fresh fetch failed with no times at all — show retry, not dashes. */
   loadFailed?: boolean
   onRetry?: () => void
+  /** Viewing today (current-waqt highlight + missed hints) vs another date. */
+  isToday: boolean
+  /** Viewing a past date — an off waqt reads "পড়া হয়নি". */
+  isPast: boolean
 }
 
 /**
@@ -24,7 +28,7 @@ interface Props {
  * off counts as owed in the Qaza tracker once the day is finished
  * (the Qaza page's suggestion reads unmarked past prayers).
  */
-export default function PrayerCard({ times, jamaat, status, onChange, loadFailed, onRetry }: Props) {
+export default function PrayerCard({ times, jamaat, status, onChange, loadFailed, onRetry, isToday, isPast }: Props) {
   const [optionsFor, setOptionsFor] = useState<PrayerKey | null>(null)
 
   const nowMins = new Date().getHours() * 60 + new Date().getMinutes()
@@ -93,9 +97,9 @@ export default function PrayerCard({ times, jamaat, status, onChange, loadFailed
           // "এখন পড়ার সময়" all morning (currentKey stays 'fajr' until
           // Dhuhr) while the hero correctly said Fajr's waqt was over.
           const fajrEnded = p.key === 'fajr' && nowMins >= toMinutes(times.sunrise)
-          const isCurrent = p.key === currentKey && !fajrEnded
+          const isCurrent = isToday && p.key === currentKey && !fajrEnded
           const prayed = cur === 'jamaat' || cur === 'eka' || cur === 'qaza'
-          const missed = waqtStarted && !prayed && !isCurrent
+          const missed = isToday && waqtStarted && !prayed && !isCurrent
           const end = waqtEnd(p.key, times, times.fajr)
           const detail = prayed
             ? STATUS_LINES[cur].replace(/^[✓✗] /, '')
@@ -103,7 +107,9 @@ export default function PrayerCard({ times, jamaat, status, onChange, loadFailed
               ? 'এখন পড়ার সময়'
               : missed
                 ? 'ওয়াক্ত শেষ — কাজা পড়ে নিন'
-                : `শেষ ${formatTime12(end)}${p.key === 'isha' ? ' (ভোর)' : ''}`
+                : isPast
+                  ? 'পড়া হয়নি'
+                  : `শেষ ${formatTime12(end)}${p.key === 'isha' ? ' (ভোর)' : ''}`
           return (
             <div key={p.key} className="prayer-block">
               <div
@@ -111,7 +117,7 @@ export default function PrayerCard({ times, jamaat, status, onChange, loadFailed
               >
                 <span className="prayer-main">
                   <span className="prayer-name">{p.bn}</span>
-                  <span className={`prayer-sub ${missed ? 'sub-hoyni' : cur === 'qaza' ? 'sub-qaza' : ''}`}>{detail}</span>
+                  <span className={`prayer-sub ${missed || (isPast && !prayed) ? 'sub-hoyni' : cur === 'qaza' ? 'sub-qaza' : ''}`}>{detail}</span>
                 </span>
                 <span className="prayer-times">
                   <span className="prayer-waqt">{formatTime12(times[p.key])}</span>

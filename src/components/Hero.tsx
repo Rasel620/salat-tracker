@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { PrayerKey, PrayerTimes } from '../lib/types'
+import type { PrayerKey, PrayerStatus, PrayerTimes } from '../lib/types'
 import { PRAYERS } from '../lib/types'
 import { banglaDate, formatTime12, toBanglaDigits } from '../lib/storage'
 import { formatCountdown, toMinutes } from '../lib/prayerApi'
@@ -21,6 +21,13 @@ interface Props {
   /** Fresh fetch failed with no times at all — loading card + retry. */
   loadFailed?: boolean
   onRetry?: () => void
+  /** Date being viewed on the Namaz tab, YYYY-MM-DD (Rasel, 2026-12-12). */
+  viewDate: string
+  isToday: boolean
+  /** That date's prayer statuses — arc dots turn gold where prayed. */
+  viewStatus: Record<PrayerKey, PrayerStatus>
+  onPickDate: () => void
+  onBackToToday: () => void
 }
 
 /** Approximate Dhaka times (Karachi + Hanafi) — only for placing the
@@ -109,7 +116,7 @@ function starPoints(cx: number, cy: number, r: number): string {
   return pts.join(' ')
 }
 
-export default function Hero({ times, locationLabel, doneCount, onPickLocation, theme, onToggleTheme, onOpenMenu, refreshing, refreshFailed, loadFailed, onRetry }: Props) {
+export default function Hero({ times, locationLabel, doneCount, onPickLocation, theme, onToggleTheme, onOpenMenu, refreshing, refreshFailed, loadFailed, onRetry, viewDate, isToday, viewStatus, onPickDate, onBackToToday }: Props) {
   // The pill speaks in whole minutes ("২ ঘণ্টা ২৬ মিনিট"), never ticking
   // seconds — a 15-second refresh is plenty and keeps waqt boundaries
   // (and the day/night flip) within a few seconds of on-time.
@@ -120,6 +127,8 @@ export default function Hero({ times, locationLabel, doneCount, onPickLocation, 
   }, [])
 
   const now = new Date()
+  const [vy, vm, vd] = viewDate.split('-').map(Number)
+  const viewDateObj = new Date(vy, vm - 1, vd)
   const nowMins = now.getHours() * 60 + now.getMinutes()
   const fajrMins = times ? toMinutes(times.fajr) : 5 * 60 + 6
   const ishaMins = times ? toMinutes(times.isha) : 18 * 60 + 31
@@ -162,7 +171,7 @@ export default function Hero({ times, locationLabel, doneCount, onPickLocation, 
 
       <section
         className="sky-hero"
-        aria-label={nextWaqt ? `পরবর্তী নামাজ ${nextWaqt.label}, ${genitive(nextWaqt.label)} আর ${countdownWords(nextWaqt.countdown)}` : 'নামাজের সময় আনছি'}
+        aria-label={!isToday ? `${banglaDate(viewDateObj)}-এর নামাজ` : nextWaqt ? `পরবর্তী নামাজ ${nextWaqt.label}, ${genitive(nextWaqt.label)} আর ${countdownWords(nextWaqt.countdown)}` : 'নামাজের সময় আনছি'}
       >
         <svg className="sky-arc" viewBox="0 0 360 116" aria-hidden="true" focusable="false">
           <path d="M16 104 Q180 -28 344 104" className="sky-arc-path" fill="none" />
@@ -170,8 +179,12 @@ export default function Hero({ times, locationLabel, doneCount, onPickLocation, 
             PRAYERS.map((p) => {
               const t = dayT(toMinutes(times[p.key]))
               const pt = arcPoint(t)
-              const passed = toMinutes(times[p.key]) <= nowMins
-              const isNext = nextWaqt?.key === p.key
+              // Today: gold once the waqt has passed. Another date: gold
+              // where that day's prayer is logged as prayed.
+              const passed = isToday
+                ? toMinutes(times[p.key]) <= nowMins
+                : viewStatus[p.key] === 'jamaat' || viewStatus[p.key] === 'eka' || viewStatus[p.key] === 'qaza'
+              const isNext = isToday && nextWaqt?.key === p.key
               if (allDone) {
                 return <polygon key={p.key} points={starPoints(pt.x, pt.y, 7)} className="sky-star" />
               }
@@ -208,7 +221,15 @@ export default function Hero({ times, locationLabel, doneCount, onPickLocation, 
             </g>
           )}
         </svg>
-        {nextWaqt ? (
+        {!isToday ? (
+          <div className="sky-next">
+            <div className="sky-next-label">যে তারিখ দেখছেন</div>
+            <div className="sky-next-name">{banglaDate(viewDateObj)}</div>
+            <button type="button" className="sky-pill sky-pill-btn" onClick={onBackToToday}>
+              আজকের দিনে ফিরুন
+            </button>
+          </div>
+        ) : nextWaqt ? (
           <div className="sky-next">
             <div className="sky-next-label">পরবর্তী নামাজ</div>
             <div className="sky-next-name">{nextWaqt.label}</div>
@@ -243,12 +264,14 @@ export default function Hero({ times, locationLabel, doneCount, onPickLocation, 
         )}
       </section>
 
-      <div className="date-line">
-        <span className="date-line-bn">{banglaDate(now)}</span>
+      <button type="button" className="date-line" onClick={onPickDate} aria-label="তারিখ বদলান">
+        <span className="date-line-bn">
+          <Icon name="calendar" size={16} /> {banglaDate(viewDateObj)}
+        </span>
         {times?.hijri ? <span className="date-line-hijri">{times.hijri}</span> : null}
-        <span className="date-line-en">{englishDate(now)}</span>
-        <span className="method-chip">{locationLabel} · করাচি পদ্ধতি · হানাফি আসর</span>
-      </div>
+        <span className="date-line-en">{englishDate(viewDateObj)}</span>
+        <span className="method-chip">{locationLabel}</span>
+      </button>
     </header>
   )
 }

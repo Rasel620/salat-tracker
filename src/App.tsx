@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Hero from './components/Hero'
 import PrayerCard from './components/PrayerCard'
 import LocationPicker from './components/LocationPicker'
+import DatePicker from './components/DatePicker'
 import BottomNav, { type Tab } from './components/BottomNav'
 import AmolTab from './components/AmolTab'
 import StatsTab from './components/StatsTab'
@@ -77,13 +78,22 @@ export default function App() {
   const [location, setLocation] = useState<LocationSetting>(() => getLocation())
   const [showPicker, setShowPicker] = useState(false)
   const [today, setToday] = useState<DayLog>(() => getDay(dateKey()))
+  // Namaz tab can view any date (Rasel, 2026-12-12): tap the hero date,
+  // pick a day, change that day's prayer status with the toggles.
+  const [viewDate, setViewDate] = useState<string>(() => dateKey())
+  const [viewLog, setViewLog] = useState<DayLog>(() => getDay(dateKey()))
+  const [viewTimes, setViewTimes] = useState<PrayerTimes | null>(null)
+  const [showDatePicker, setShowDatePicker] = useState(false)
+  const viewTimesCache = useRef<Map<string, PrayerTimes>>(new Map())
+  const isToday = viewDate === dateKey()
+  const shownTimes = isToday ? times : viewTimes
   const [profiles, setProfiles] = useState<ProfilesState>(() => getProfilesState())
   const [reminders, setReminders] = useState<ReminderSettings>(() => getReminderSettings())
   const [theme, setTheme] = useState<Theme>(() => getTheme())
 
   const profile = activeProfile(profiles)
   const jamaatTimes: JamaatTimes = profile.times
-  const jamaatResolved = resolveJamaatTimes(times, jamaatTimes)
+  const jamaatResolved = resolveJamaatTimes(shownTimes, jamaatTimes)
 
   // Day/night is the app's own rhythm, not a separate theme: night is
   // Maghrib → sunrise, so Fajr at 4:40am is night and never flashes
@@ -109,11 +119,14 @@ export default function App() {
   // returning the same `today` object from the updater makes React bail
   // out without re-rendering, so PrayerCard's hints went stale.
   const [, setTick] = useState(0)
+  const todayKeyRef = useRef(dateKey())
   useEffect(() => {
     const id = window.setInterval(() => {
       setTick((t) => t + 1)
       const k = dateKey()
       setToday((prev) => (prev.date === k ? prev : getDay(k)))
+      setViewDate((prev) => (prev === todayKeyRef.current ? k : prev))
+      todayKeyRef.current = k
     }, 30000)
     return () => window.clearInterval(id)
   }, [])
@@ -146,6 +159,29 @@ export default function App() {
     }
   }, [location, retryTick])
 
+  // Viewing another date: load that date's log + its own waqt times
+  // (cached per location+date for the session).
+  useEffect(() => {
+    setViewLog(getDay(viewDate))
+    if (viewDate === dateKey()) return
+    const cacheKey = `${locationKey(location)}|${viewDate}`
+    const cached = viewTimesCache.current.get(cacheKey)
+    if (cached) {
+      setViewTimes(cached)
+      return
+    }
+    let cancelled = false
+    const [y, m, d] = viewDate.split('-').map(Number)
+    fetchPrayerTimesLive(location, new Date(y, m - 1, d)).then((t) => {
+      if (cancelled || !t) return
+      viewTimesCache.current.set(cacheKey, t)
+      setViewTimes(t)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [viewDate, location])
+
   // One-time backfill: a GPS location saved before reverse geocoding
   // existed has no resolved name (label "আমার লোকেশন" or a stale preset
   // name). Resolve it once for the stored coordinates and persist it, so
@@ -172,7 +208,7 @@ export default function App() {
 
   // Waqt + jamaat reminders (web notifications while open; native local
   // notifications on Android). Uses the ACTIVE mosque profile's times.
-  useReminders(times, jamaatResolved, reminders, today.date)
+  useReminders(times, resolveJamaatTimes(times, jamaatTimes), reminders, today.date)
 
   const changeLocation = useCallback((loc: LocationSetting) => {
     saveLocation(loc)
@@ -183,13 +219,14 @@ export default function App() {
   /** Gentle retry for a failed times fetch (hero note / loading card). */
   const retryTimes = useCallback(() => setRetryTick((t) => t + 1), [])
 
-  const doneCount = (Object.values(today.prayers) as PrayerStatus[]).filter(
+  const doneCount = (Object.values(viewLog.prayers) as PrayerStatus[]).filter(
     (s) => s === 'jamaat' || s === 'eka',
   ).length
 
   const changePrayer = (key: PrayerKey, status: PrayerStatus) => {
-    const next = { ...today, prayers: { ...today.prayers, [key]: status } }
-    setToday(next)
+    const next = { ...viewLog, prayers: { ...viewLog.prayers, [key]: status } }
+    setViewLog(next)
+    if (isToday) setToday(next)
     saveDay(next)
   }
 
@@ -309,9 +346,14 @@ export default function App() {
     <div className="app">
       {page === 'home' ? (
         <Hero
-          times={times}
+          times={shownTimes}
           locationLabel={location.label}
           doneCount={doneCount}
+          viewDate={viewDate}
+          isToday={isToday}
+          viewStatus={viewLog.prayers}
+          onPickDate={() => setShowDatePicker(true)}
+          onBackToToday={() => { setViewDate(dateKey()); setViewLog(getDay(dateKey())) }}
           onPickLocation={() => setShowPicker(true)}
           theme={isDark ? 'dark' : 'light'}
           onToggleTheme={toggleTheme}
@@ -337,7 +379,7 @@ export default function App() {
         {page === 'home' && (
           <>
             {tab === 'namaz' && (
-              <PrayerCard times={times} jamaat={jamaatResolved} status={today.prayers} onChange={changePrayer} loadFailed={loadFailed} onRetry={retryTimes} />
+              <PrayerCard times={shownTimes} jamaat={jamaatResolved} status={viewLog.prayers} onChange={changePrayer} loadFailed={isToday ? loadFailed : false} onRetry={retryTimes} isToday={isToday} isPast={viewDate < dateKey()} />
             )}
             {tab === 'amol' && <AmolTab log={today} onChange={changeLog} lastThird={lastThird} />}
             {tab === 'stats' && <StatsTab />}
@@ -412,6 +454,13 @@ export default function App() {
         onNavigate={navigateTarget}
       />
       {showPicker && <LocationPicker current={location} onSave={changeLocation} onClose={() => setShowPicker(false)} />}
+      {showDatePicker && (
+        <DatePicker
+          viewDate={viewDate}
+          onPick={(d) => { setViewDate(d); setViewLog(getDay(d)); setShowDatePicker(false) }}
+          onClose={() => setShowDatePicker(false)}
+        />
+      )}
     </div>
   )
 }
