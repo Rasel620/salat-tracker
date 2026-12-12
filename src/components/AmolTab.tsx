@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import type { DayLog } from '../lib/types'
 import { AMOL_ITEMS, ZIKIRS } from '../lib/types'
-import { clampZikir, clampZikirCount, toBanglaDigits } from '../lib/storage'
+import { clampZikir, clampZikirCount, formatTime12, toBanglaDigits } from '../lib/storage'
 import { tapHaptic } from '../lib/haptics'
 import Icon from './Icon'
 
 interface Props {
   log: DayLog
   onChange: (log: DayLog) => void
+  /** Last-third-of-night start (HH:MM), for the Tahajjud card. */
+  lastThird: string | null
 }
 
 const GROUPS: { title: string; ids: string[] }[] = [
@@ -16,7 +18,7 @@ const GROUPS: { title: string; ids: string[] }[] = [
   { title: 'কুরআন ও দরুদ', ids: ['quran', 'durud', 'istighfar'] },
 ]
 
-export default function AmolTab({ log, onChange }: Props) {
+export default function AmolTab({ log, onChange, lastThird }: Props) {
   const [activeZikir, setActiveZikir] = useState(ZIKIRS[0].id)
   const [shaking, setShaking] = useState(false)
 
@@ -95,6 +97,50 @@ export default function AmolTab({ log, onChange }: Props) {
 
   return (
     <div>
+      {/* Tahajjud/Witr live here since 2026-12-12 — home's Namaz tab is
+          only the five waqt toggles now (Rasel). */}
+      <section className="card tahajjud-card">
+        <div className="tahajjud-head">
+          <h2 className="h2-icon"><Icon name="moon" size={20} /> তাহাজ্জুদ ও বিতর</h2>
+          <span className="tahajjud-third">
+            শেষ তৃতীয়াংশ শুরু {lastThird ? formatTime12(lastThird) : '…'}
+          </span>
+        </div>
+        <div className="toggle-row">
+          <button type="button" className={`toggle-btn ${log.tahajjud ? 'on' : ''}`} aria-pressed={log.tahajjud} onClick={() => onChange({ ...log, tahajjud: !log.tahajjud })}>
+            {log.tahajjud ? (
+              <>
+                <span className="toggle-state">আবার ট্যাপ করলে উঠে যাবে</span>
+                <span className="toggle-action"><Icon name="check" size={17} /> তাহাজ্জুদ পড়া হয়েছে</span>
+              </>
+            ) : (
+              <>
+                <span className="toggle-state">পড়া হয়নি</span>
+                <span className="toggle-action"><Icon name="circle" size={17} /> তাহাজ্জুদ পড়েছি</span>
+              </>
+            )}
+          </button>
+          <button type="button" className={`toggle-btn ${log.witr ? 'on' : ''}`} aria-pressed={log.witr} onClick={() => onChange({ ...log, witr: !log.witr })}>
+            {log.witr ? (
+              <>
+                <span className="toggle-state">আবার ট্যাপ করলে উঠে যাবে</span>
+                <span className="toggle-action"><Icon name="check" size={17} /> বিতর পড়া হয়েছে</span>
+              </>
+            ) : (
+              <>
+                <span className="toggle-state">পড়া হয়নি</span>
+                <span className="toggle-action"><Icon name="circle" size={17} /> বিতর পড়েছি</span>
+              </>
+            )}
+          </button>
+        </div>
+        {log.tahajjud && (
+          <label className="field">
+            তাহাজ্জুদের রাকাত
+            <input type="number" min={0} max={12} value={log.tahajjudRakat ?? 0} onChange={(e) => onChange({ ...log, tahajjudRakat: Math.min(12, Math.max(0, Number(e.target.value) || 0)) })} />
+          </label>
+        )}
+      </section>
       <section className="card">
         <h2>আজকের আমল</h2>
         <div className="lantern-wrap">

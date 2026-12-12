@@ -277,7 +277,7 @@ button.sky-updating { border: 0; background: none; color: var(--accent-ink); tex
   background: transparent; text-align: left; width: 100%; min-height: 76px; color: var(--text);
 }
 .prayer-row:last-child { border-bottom-color: transparent; }
-.prayer-row:active { transform: scale(0.99); }
+/* Row itself is not a button anymore (the toggle switch is) — no press scale. */
 .prayer-row.now { border: 2px solid var(--accent); background: var(--accent-soft); padding: 13px 7px; }
 .prayer-row.done .prayer-name { color: var(--text-2); }
 .prayer-state { width: 24px; flex-shrink: 0; display: grid; place-items: center; font-size: 18px; font-weight: 600; color: var(--accent-ink); }
@@ -1021,3 +1021,41 @@ section.stat-grid { padding: 0; border: 0; background: none; box-shadow: none; }
   .sky-arc { max-height: 48px; }
   .prayer-row { min-height: 56px; }
 }
+
+/* ---------- Waqt toggle switches (2026-12-12, Rasel) ----------
+   Home's Namaz tab is hero + five waqt rows only. Each row carries a
+   big pill switch: off = muted sage track, white knob left; on =
+   emerald track, knob right. Off + tap opens জামাতে/একা under the row;
+   on + tap turns off (the waqt then counts toward Qaza). */
+.prayer-block { display: flex; flex-direction: column; }
+.waqt-switch {
+  flex-shrink: 0; width: 68px; height: 44px; padding: 3px;
+  border: 0; border-radius: 999px; cursor: pointer;
+  display: flex; align-items: center;
+  background: #c3d2c8;
+  transition: background-color 0.2s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.waqt-switch.on { background: var(--accent); }
+.waqt-switch-knob {
+  width: 32px; height: 32px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 4px rgba(23, 32, 27, 0.3);
+  transform: translateX(0);
+  transition: transform 0.2s var(--ease);
+}
+.waqt-switch.on .waqt-switch-knob { transform: translateX(30px); }
+.waqt-switch:active .waqt-switch-knob { transform: scale(0.94); }
+.waqt-switch.on:active .waqt-switch-knob { transform: translateX(30px) scale(0.94); }
+[data-theme="dark"] .waqt-switch { background: #3d5546; }
+[data-theme="dark"] .waqt-switch.on { background: var(--accent); }
+.waqt-options {
+  display: flex; gap: 8px; padding: 4px 8px 12px 8px;
+  animation: sheet-in 0.18s var(--ease);
+}
+.waqt-option {
+  flex: 1; min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid var(--accent-line); border-radius: 12px;
+  background: var(--accent-soft); color: var(--accent-ink);
+  font-size: 17px; font-weight: 600; font-family: inherit; cursor: pointer;
+}
+.waqt-option:active { transform: scale(0.98); background: var(--accent); color: var(--on-accent); }

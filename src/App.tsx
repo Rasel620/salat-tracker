@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Hero from './components/Hero'
 import PrayerCard from './components/PrayerCard'
-import JamaatSettings from './components/JamaatSettings'
 import LocationPicker from './components/LocationPicker'
-import QiblaQuickRow from './components/QiblaQuickRow'
 import BottomNav, { type Tab } from './components/BottomNav'
 import AmolTab from './components/AmolTab'
 import StatsTab from './components/StatsTab'
@@ -38,7 +36,6 @@ import { useReminders } from './lib/reminders'
 import {
   activeProfile,
   dateKey,
-  formatTime12,
   getCachedTimes,
   getDay,
   getLocation,
@@ -340,65 +337,9 @@ export default function App() {
         {page === 'home' && (
           <>
             {tab === 'namaz' && (
-              <>
-                <PrayerCard times={times} jamaat={jamaatResolved} status={today.prayers} onChange={changePrayer} loadFailed={loadFailed} onRetry={retryTimes} />
-                <QiblaQuickRow location={location} doneCount={doneCount} onOpen={() => navigate('qibla')} />
-                <JamaatSettings
-                  jamaat={jamaatTimes}
-                  maghribAuto={jamaatResolved.maghrib}
-                  waqt={times}
-                  onChange={changeJamaat}
-                  onReset={resetJamaat}
-                  profiles={profiles.list}
-                  activeProfileId={profiles.activeId}
-                  onSwitchProfile={switchProfile}
-                  collapsible
-                />
-                <section className="card tahajjud-card">
-                  <div className="tahajjud-head">
-                    <h2 className="h2-icon"><Icon name="moon" size={20} /> তাহাজ্জুদ ও বিতর</h2>
-                    <span className="tahajjud-third">
-                      শেষ তৃতীয়াংশ শুরু {lastThird ? formatTime12(lastThird) : '…'}
-                    </span>
-                  </div>
-                  <div className="toggle-row">
-                    <button type="button" className={`toggle-btn ${today.tahajjud ? 'on' : ''}`} aria-pressed={today.tahajjud} onClick={() => changeLog({ ...today, tahajjud: !today.tahajjud })}>
-                      {today.tahajjud ? (
-                        <>
-                          <span className="toggle-state">আবার ট্যাপ করলে উঠে যাবে</span>
-                          <span className="toggle-action"><Icon name="check" size={17} /> তাহাজ্জুদ পড়া হয়েছে</span>
-                        </>
-                      ) : (
-                        <>
-                          <span className="toggle-state">পড়া হয়নি</span>
-                          <span className="toggle-action"><Icon name="circle" size={17} /> তাহাজ্জুদ পড়েছি</span>
-                        </>
-                      )}
-                    </button>
-                    <button type="button" className={`toggle-btn ${today.witr ? 'on' : ''}`} aria-pressed={today.witr} onClick={() => changeLog({ ...today, witr: !today.witr })}>
-                      {today.witr ? (
-                        <>
-                          <span className="toggle-state">আবার ট্যাপ করলে উঠে যাবে</span>
-                          <span className="toggle-action"><Icon name="check" size={17} /> বিতর পড়া হয়েছে</span>
-                        </>
-                      ) : (
-                        <>
-                          <span className="toggle-state">পড়া হয়নি</span>
-                          <span className="toggle-action"><Icon name="circle" size={17} /> বিতর পড়েছি</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                  {today.tahajjud && (
-                    <label className="field">
-                      তাহাজ্জুদের রাকাত
-                      <input type="number" min={0} max={12} value={today.tahajjudRakat ?? 0} onChange={(e) => changeLog({ ...today, tahajjudRakat: Math.min(12, Math.max(0, Number(e.target.value) || 0)) })} />
-                    </label>
-                  )}
-                </section>
-              </>
+              <PrayerCard times={times} jamaat={jamaatResolved} status={today.prayers} onChange={changePrayer} loadFailed={loadFailed} onRetry={retryTimes} />
             )}
-            {tab === 'amol' && <AmolTab log={today} onChange={changeLog} />}
+            {tab === 'amol' && <AmolTab log={today} onChange={changeLog} lastThird={lastThird} />}
             {tab === 'stats' && <StatsTab />}
             {tab === 'dua' && <DuaLibrary />}
           </>
